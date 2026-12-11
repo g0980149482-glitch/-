@@ -351,6 +351,83 @@
             background: rgba(245,200,66,.09); border: 1px solid rgba(245,200,66,.35);
             border-radius: 10px; font-size: 12px; color: #fce8a6; line-height: 1.6;
         }
+
+        /* ── 警語框（STEP 內共用） ── */
+        .alert-box {
+            background: rgba(255,77,109,.08);
+            border-left: 3px solid var(--red);
+            padding: 10px 14px; border-radius: 0 8px 8px 0;
+            font-size: 12px; color: #ffb3c1; line-height: 1.7;
+            margin: 12px 0;
+        }
+        .alert-box.gold { background: rgba(245,200,66,.08); border-left-color: var(--gold); color: #fce8a6; }
+        .alert-box.blue { background: rgba(59,158,255,.08); border-left-color: var(--blue); color: #b8dcff; }
+        .alert-box a { color: inherit; }
+        .alert-box b { color: #fff; }
+
+        /* ── 招租／直媒切換 ── */
+        [hidden] { display: none !important; }
+        .mode-switch {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 6px; margin-bottom: 10px;
+        }
+        .mode-btn {
+            border: 1px solid transparent; background: none; color: var(--muted);
+            padding: 12px 8px; border-radius: 9px; cursor: pointer;
+            font-family: inherit; font-size: 15px; font-weight: 900; line-height: 1.3;
+        }
+        .mode-btn small { display: block; font-size: 11px; font-weight: 500; margin-top: 2px; }
+        .mode-btn.active[data-mode="lease"] { background: rgba(108,99,255,.2); border-color: var(--accent); color: #fff; }
+        .mode-btn.active[data-mode="direct"] { background: rgba(255,140,66,.18); border-color: var(--orange); color: #fff; }
+        .mode-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .mode-tag {
+            display: inline-block; margin-top: 10px; margin-left: 6px;
+            font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 20px;
+            border: 1px solid var(--accent); color: #c3bdff; background: rgba(108,99,255,.12);
+        }
+        body.mode-direct .mode-tag { border-color: var(--orange); color: #ffc49b; background: rgba(255,140,66,.12); }
+        .sub-block {
+            border: 1px dashed rgba(255,140,66,.5); border-radius: 10px;
+            padding: 4px 12px 10px; margin: 14px 0; background: rgba(255,140,66,.04);
+        }
+
+        /* ── 本案收件清單 ── */
+        .docs-card { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 20px 14px; }
+        .docs-toggle {
+            width: 100%; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,212,170,.08); border: 1px solid rgba(0,212,170,.35); color: #7fffd4;
+            padding: 12px 14px; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer;
+        }
+        .docs-body { margin-top: 12px; }
+        .docs-cond { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+        .cond-group { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+        .cond-group legend, .cond-title { font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+        .cond-group label {
+            display: flex; align-items: center; gap: 8px; font-size: 13px; color: #c5c9e6;
+            padding: 5px 0; cursor: pointer; line-height: 1.4;
+        }
+        .cond-group input { width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; }
+        .docs-out { margin-top: 14px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .doc-group { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+        .doc-group h3 { font-size: 13px; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+        .doc-list { list-style: none; }
+        .doc-list li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: 13px; color: #c5c9e6; line-height: 1.5; }
+        .doc-list li:last-child { border-bottom: none; }
+        .doc-list input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
+        .doc-list label { cursor: pointer; flex: 1; }
+        .doc-list input:checked + label { color: var(--muted); text-decoration: line-through; }
+        .docs-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+        .docs-btn {
+            background: linear-gradient(135deg, #06C755, #00A74A); color: #fff; border: none;
+            padding: 10px 14px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+        }
+        .docs-note { font-size: 11px; color: var(--muted); }
+        .step-link-btn {
+            display: block; width: 100%; text-align: left; font-family: inherit; cursor: pointer;
+            background: rgba(0,212,170,.1); border: 1px solid rgba(0,212,170,.3); color: #7fffd4;
+            padding: 10px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; margin-bottom: 8px;
+        }
     </style>
 </head>
 <body>
@@ -361,6 +438,7 @@
     <h1>🌟 星鴻新人業績地圖</h1>
     <p>結訓後 32 天，從零到第一張合約完成</p>
     <div class="hero-creed">唯一信條：「誠信」</div>
+    <div class="mode-tag" id="modeTag">目前流程：🏠 招租件</div>
 </div>
 
 <!-- ── 整體進度 ── -->
@@ -423,6 +501,11 @@
         <span style="font-size: 13px; font-weight: 700; color: var(--gold);">🏢 業務案件進度切換器</span>
         <button onclick="createNewCase()" style="background: var(--accent); color: white; border: none; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">➕ 新增案件</button>
     </div>
+    <!-- 招租／直媒切換（依案件記住） -->
+    <div class="mode-switch" role="group" aria-label="案件流程類型">
+        <button type="button" class="mode-btn active" data-mode="lease" onclick="setMode('lease')" aria-pressed="true">🏠 招租件<small>還沒有房客，要招租帶看</small></button>
+        <button type="button" class="mode-btn" data-mode="direct" onclick="setMode('direct')" aria-pressed="false">🤝 直媒件<small>屋主已有房客，免帶看</small></button>
+    </div>
     <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px;">
         <select id="caseSelect" onchange="switchCase(this.value)" style="flex: 1; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;">
             <!-- JS 動態生成案件清單 -->
@@ -434,6 +517,21 @@
         💬 複製此案件進度報告（傳送至 LINE 給主管）
     </button>
 </div>
+
+<!-- ── 本案收件清單 ── -->
+<section class="docs-card" id="docsCard">
+    <button type="button" class="docs-toggle" id="docsToggle" onclick="toggleDocs()" aria-expanded="false" aria-controls="docsBody">
+        <span>📋 本案收件清單（勾條件，列出這案要收的文件）</span><span id="docsArrow">▼</span>
+    </button>
+    <div class="docs-body" id="docsBody" hidden>
+        <div class="docs-cond" id="docsCond"></div>
+        <div class="docs-out" id="docsOut"></div>
+        <div class="docs-actions">
+            <button type="button" class="docs-btn" onclick="copyMissingDocs(this)">💬 複製缺件清單（只列未勾）</button>
+            <span class="docs-note" id="docsCount"></span>
+        </div>
+    </div>
+</section>
 
 <!-- ── 主容器 ── -->
 <div class="container">
@@ -490,8 +588,8 @@
             <div class="concept-box">建立與潛在房東的第一線聯繫，初步篩選合作對象。登入 591 租屋網，篩選「屋主刊登」物件後開始撥打。</div>
             <div class="mini-label">✅ 執行檢核</div>
             <ul class="checklist" id="list2">
-                <li><input type="checkbox" id="s2c1" onchange="updateProgress()"><label for="s2c1">完成 20 通以上（不含未接通）聯繫並記錄結果</label></li>
-                <li><input type="checkbox" id="s2c2" onchange="updateProgress()"><label for="s2c2">確認屋主直租（非仲介二房東）</label></li>
+                <li data-only="lease"><input type="checkbox" id="s2c1" onchange="updateProgress()"><label for="s2c1">完成 20 通以上（不含未接通）聯繫並記錄結果</label></li>
+                <li data-only="lease"><input type="checkbox" id="s2c2" onchange="updateProgress()"><label for="s2c2">確認屋主直租（非仲介二房東）</label></li>
                 <li><input type="checkbox" id="s2c3" onchange="updateProgress()"><label for="s2c3">確認基本物件條件（水電、管理費、停車）後再導入社宅介紹</label></li>
                 <li><input type="checkbox" id="s2c4" onchange="updateProgress()"><label for="s2c4">話術中有帶入：包租333、信任租、免服務費</label></li>
             </ul>
@@ -532,7 +630,7 @@
                 <li><input type="checkbox" id="s3c1" onchange="updateProgress()"><label for="s3c1">完成至少 3 場實地拜訪</label></li>
                 <li><input type="checkbox" id="s3c2" onchange="updateProgress()"><label for="s3c2">有主管或學長姐陪同</label></li>
                 <li><input type="checkbox" id="s3c3" onchange="updateProgress()"><label for="s3c3">做場勘紀錄、簽到委託並拍照存證</label></li>
-                <li><input type="checkbox" id="s3c4" onchange="updateProgress()"><label for="s3c4">直媒案件（免簽委託）：確認條件後可直接跳至『STEP 06 收齊房東客資料』</label></li>
+                <li data-only="direct"><input type="checkbox" id="s3c4" onchange="updateProgress()"><label for="s3c4">直媒案件（免簽委託）：確認條件後可直接跳至『STEP 06 收齊房東客資料』</label></li>
             </ul>
             <div class="mini-label">🗂️ 任務資源</div>
             <a href="download.html" class="res-btn teal">
@@ -544,7 +642,7 @@
 </div>
 
 <!-- ══ STEP 4 ══ -->
-<div class="step-card active" id="step4">
+<div class="step-card active" id="step4" data-only="lease">
     <div class="step-header" onclick="toggleStep('step4')">
         <div class="step-num">📣</div>
         <div class="step-info">
@@ -570,7 +668,7 @@
 </div>
 
 <!-- ══ STEP 5 ══ -->
-<div class="step-card active" id="step5">
+<div class="step-card active" id="step5" data-only="lease">
     <div class="step-header" onclick="toggleStep('step5')">
         <div class="step-num">👥</div>
         <div class="step-info">
@@ -590,7 +688,15 @@
                 <li><input type="checkbox" id="s5c2" onchange="updateProgress()"><label for="s5c2">完成帶看並初步訪談租客背景</label></li>
                 <li><input type="checkbox" id="s5c3" onchange="updateProgress()"><label for="s5c3">完成信任租程序（現場簽同意書、拍身份證）</label></li>
                 <li><input type="checkbox" id="s5c4" onchange="updateProgress()"><label for="s5c4">帶看後完成回報房東（篩選結果與租客基本資訊）</label></li>
+                <li><input type="checkbox" id="s5c5" onchange="updateProgress()"><label for="s5c5">房客確定承租後，每位成年入住者都收身分證正反面＋信任租同意書</label></li>
+                <li><input type="checkbox" id="s5c6" onchange="updateProgress()"><label for="s5c6">包租：已核近六個月轉帳繳租證明（缺件依下方分支處理）</label></li>
             </ul>
+            <div class="alert-box gold">
+                <b>包租</b>要核近六個月<b>銀行轉帳</b>繳租證明（不收簽收單、手寫收據）：<br>
+                • 缺部分月份，或信任租 <b>C 含以下</b> → 上簽呈＋3 名緊急聯絡人截圖＋其餘月份轉帳截圖＋信任租畫面；要不要保證人當下問主管<br>
+                • 完全拿不出來 → <b>保證人＋簽呈</b>，承租人與保證人都調信任租，保證人一起公證<br>
+                <b>代管</b>：一年期一定要上簽呈。簽呈範本在 <a href="index.html">收件流程</a>。
+            </div>
             <div class="mini-label">🗂️ 任務資源</div>
             
             <a href="index.html" class="res-btn purple">
@@ -664,10 +770,36 @@
     <div class="step-body" id="body6">
         <div class="step-body-inner">
             <div class="concept-box">收件是打 BOSS 前蒐集道具的過程。每一份文件都缺一不可，缺件將影響後續審查進度。</div>
+
+            <!-- 直媒前置（直媒件才顯示） -->
+            <div class="sub-block" data-only="direct">
+                <div class="mini-label">🤝 直媒前置：先確認原房客</div>
+                <ul class="checklist" id="list6d">
+                    <li><input type="checkbox" id="s6d1" onchange="updateProgress()"><label for="s6d1">收原租賃契約</label></li>
+                    <li><input type="checkbox" id="s6d2" onchange="updateProgress()"><label for="s6d2">核對原起租日、每月繳租日、已付租金</label></li>
+                    <li><input type="checkbox" id="s6d3" onchange="updateProgress()"><label for="s6d3">請屋主聯絡原房客，確認續租意願</label></li>
+                    <li><input type="checkbox" id="s6d4" onchange="updateProgress()"><label for="s6d4">房客確定承租後，每位成年入住者都收身分證正反面＋信任租同意書</label></li>
+                    <li><input type="checkbox" id="s6d5" onchange="updateProgress()"><label for="s6d5">包租：已核近六個月轉帳繳租證明（缺件依下方分支處理）</label></li>
+                </ul>
+                <div class="alert-box gold">
+                    <b>包租</b>要核近六個月<b>銀行轉帳</b>繳租證明（不收簽收單、手寫收據）：<br>
+                • 缺部分月份，或信任租 <b>C 含以下</b> → 上簽呈＋3 名緊急聯絡人截圖＋其餘月份轉帳截圖＋信任租畫面；要不要保證人當下問主管<br>
+                • 完全拿不出來 → <b>保證人＋簽呈</b>，承租人與保證人都調信任租，保證人一起公證<br>
+                <b>代管</b>：一年期一定要上簽呈。簽呈範本在 <a href="index.html">收件流程</a>。
+                </div>
+                <div style="background: rgba(108,99,255,.08); border: 1px solid rgba(108,99,255,.3); border-radius: 10px; padding: 12px; margin-bottom: 4px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+                        <span style="font-size: 13px; font-weight: 700; color: #c3bdff;">💬 信任租對話話術稿（向房東說明）</span>
+                        <button onclick="copyTrustScript(this, 'trustScriptTextD')" style="background: var(--accent); color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 700; flex-shrink: 0;">📋 複製話術</button>
+                    </div>
+                    <pre id="trustScriptTextD" style="font-family: inherit; font-size: 12px; color: #e8eaf6; white-space: pre-wrap; word-break: break-all; margin: 0; line-height: 1.6; background: rgba(0,0,0,.25); padding: 10px; border-radius: 6px;"></pre>
+                </div>
+            </div>
+
             <div class="alert-box gold" style="margin-bottom: 12px; font-weight: 700; line-height: 1.6;">
                 ⚠️ 重要提醒與警語：<br>
                 1. 可與租客確認發薪日，能夠進一步確認往後繳租不會有遲繳問題。<br>
-                2. 包租約的定金務必是匯款到公司虛擬帳戶，屆時會定轉押，於簽約完成後 7-14 天內匯款 2 押 1 租給房東。
+                <span data-only="lease">2. 包租約的定金務必是匯款到公司虛擬帳戶，屆時會定轉押，於簽約完成後 7-14 天內匯款 2 押 1 租給房東。</span>
             </div>
 
             <div class="mini-label">✅ 執行檢核</div>
@@ -676,7 +808,26 @@
                 <li><input type="checkbox" id="s6c2" onchange="updateProgress()"><label for="s6c2">房客資料齊全：身份證正反、存摺封面、戶籍謄本（全戶記事1個月內）、信任租同意書、健保卡</label></li>
                 <li><input type="checkbox" id="s6c3" onchange="updateProgress()"><label for="s6c3">物件資料：滅火器、偵煙器、安全檢核照片</label></li>
                 <li><input type="checkbox" id="s6c4" onchange="updateProgress()"><label for="s6c4">已告知包租約是得提前終止租約及不代墊租金</label></li>
+                <li><input type="checkbox" id="s6c5" onchange="updateProgress()"><label for="s6c5">房東特殊情況文件已補齊（沒有特殊情況直接勾）</label></li>
+                <li><input type="checkbox" id="s6c6" onchange="updateProgress()"><label for="s6c6">房客逐人特殊文件已補齊（沒有特殊情況直接勾）</label></li>
             </ul>
+            <div class="alert-box blue">
+                <b>房東特殊情況</b><br>
+                • 找不到當年稅單 → 授權申請房屋稅繳納證明或課稅明細<br>
+                • 免稅、沒有繳納證明 → 申請課稅明細<br>
+                • 新屋或當年度過戶 → 申請使用情形為出租／非自住的公文（約 1 週）<br>
+                • 稅單是營業用或非住非營 → 先確認實際用途；仍在營業先問主管，已不營業才改正稅籍（約 7–14 天）<br>
+                • 房子共有或由代理人出面 → 每位所有權人證件＋共有人授權書／代理人委託書<br>
+                <b>房客逐人</b><br>
+                • 配偶或未成年子女不同戶籍 → 補他們的戶籍謄本（子女可部分限戶）<br>
+                • 弱勢身分 → 補有效證明（見 <a href="index.html">收件流程</a> 弱勢戶）<br>
+                • 外籍配偶 → 居留證正反面＋護照基本資料頁<br>
+                • 用非本人帳戶 → 收款人身分證＋存摺封面，簽約加簽金融帳戶變更切結書（純網銀帳戶不收）<br>
+                <b>物件</b><br>
+                • 照片照 <a href="photo.html">六大類</a> 拍齊；缺偵煙器或滅火器，請房東自備或代購後再拍<br>
+                • 沒有正式門牌 → 到戶政事務所申請臨時門牌
+            </div>
+            <button type="button" class="step-link-btn" onclick="openDocs()">📋 開啟「本案收件清單」，依這案條件逐項勾</button>
             <div class="mini-label">🗂️ 任務資源</div>
             <a href="photo.html" class="res-btn gold">
                 <span class="ri">📷</span><span class="rt">社宅收件拍照規範與指南</span><span class="ra">→</span>
@@ -715,6 +866,7 @@
                 <li><input type="checkbox" id="s7c4" onchange="updateProgress()"><label for="s7c4">按下「送出」並系統顯示送出成功</label></li>
                 <li><input type="checkbox" id="s7c5" onchange="updateProgress()"><label for="s7c5">登入系統查詢審核進度，注意有無補件通知</label></li>
             </ul>
+            <div class="alert-box blue">房東建檔、房客審核、物件審核三關都通過，才能新增媒合。</div>
             <div class="goal-box">🏁 <span>完成條件：系統顯示「送出成功」，開始等待1～3個工作天審核結果。</span></div>
         </div>
     </div>
@@ -741,6 +893,11 @@
                 <li><input type="checkbox" id="s8c2" onchange="updateProgress()"><label for="s8c2">簽約資料備齊（合約、身份證、授權書等，需彩色列印表2）</label></li>
                 <li><input type="checkbox" id="s8c3" onchange="updateProgress()"><label for="s8c3">合約雙方皆簽章完備</label></li>
                 <li><input type="checkbox" id="s8c4" onchange="updateProgress()"><label for="s8c4">房東與房客已加入地區官方LINE群</label></li>
+                <li><input type="checkbox" id="s8c5" onchange="updateProgress()"><label for="s8c5">合約行政送審通過、印製、公司用印，附約（車位、寵物、生活公約）視需要備齊</label></li>
+                <li><input type="checkbox" id="s8c6" onchange="updateProgress()"><label for="s8c6">契約最晚簽約前 3 天送到雙方手上；簽約日與起租日中間隔 3 個完整工作日</label></li>
+                <li><input type="checkbox" id="s8c7" onchange="updateProgress()"><label for="s8c7">包租一定公證（代管看雙方需求）；當事人或保證人不能到，備授權書＋半年內印鑑證明</label></li>
+                <li data-only="lease"><input type="checkbox" id="s8c8" onchange="updateProgress()"><label for="s8c8">簽約前拍水、電、瓦斯錶位與度數，辦中斷結清並留收據</label></li>
+                <li><input type="checkbox" id="s8c9" onchange="updateProgress()"><label for="s8c9">點交表、設備照片、鑰匙清單備妥並完成點交</label></li>
             </ul>
             <div class="goal-box">🏁 <span>完成條件：合約雙方完整簽署，公證完成（如需公證），資料整理備好繳回公司。</span></div>
         </div>
@@ -767,7 +924,14 @@
                 <li><input type="checkbox" id="s9c1" onchange="updateProgress()"><label for="s9c1">複審資料齊全（行政檢核表、身份證、存摺、謄本、稅單、合約等全數到位）</label></li>
                 <li><input type="checkbox" id="s9c2" onchange="updateProgress()"><label for="s9c2">公證完成後當天在系統申請公證費（收據上需手寫房東姓名與物件地址）</label></li>
                 <li><input type="checkbox" id="s9c3" onchange="updateProgress()"><label for="s9c3">幫房客上傳 300E 試算至系統</label></li>
+                <li><input type="checkbox" id="s9c4" onchange="updateProgress()"><label for="s9c4">房客委託代申請租補：掃描已簽租約，在公司系統申請</label></li>
+                <li><input type="checkbox" id="s9c5" onchange="updateProgress()"><label for="s9c5">保險（包租一定送；代管看房東要不要）：填第一產險 Google 表單 → LINE 保險群送需求 → 提醒房東約 1–2 週收帳單、繳費後回傳收據 → 拿到保單再申請保險補助</label></li>
+                <li><input type="checkbox" id="s9c6" onchange="updateProgress()"><label for="s9c6">建立房東房客小群並加入星鴻官方帳號，截圖留存</label></li>
             </ul>
+            <div class="alert-box blue">
+                紙本複審照順序排：<b>包租 1–17、代管 1–15</b>。代管一年期的簽呈核准截圖，放在協議書後面。<br>
+                租補、公證費、保險三件事各自進行，不用等全部完成才送複審。
+            </div>
             <div class="goal-box">🏁 <span>完成條件：所有資料整理完畢並繳回公司，公證費申請完成，等待複審通過。</span></div>
         </div>
     </div>
@@ -793,6 +957,7 @@
                 <li><input type="checkbox" id="s10c1" onchange="updateProgress()"><label for="s10c1">確認是否有被複審退件記錄，若有則立即補正</label></li>
                 <li><input type="checkbox" id="s10c2" onchange="updateProgress()"><label for="s10c2">系統確認業績認列成功</label></li>
                 <li><input type="checkbox" id="s10c3" onchange="updateProgress()"><label for="s10c3">確認媒合費與獎金金額正確無誤</label></li>
+                <li><input type="checkbox" id="s10c4" onchange="updateProgress()"><label for="s10c4">複審通過後確認已產編、公司生效（業績與媒合費入帳分開核對）</label></li>
             </ul>
             <div class="goal-box">🏁 <span>完成條件：業績成功認列，獎金入帳！🎉 恭喜完成第一個完整案件，繼續打下一個！</span></div>
         </div>
@@ -814,20 +979,28 @@
     // ─── 多案件管理與切換邏輯 ───
     let currentCaseId = 'default_case';
     let cases = { 'default_case': '案件 A（預設案件）' };
+    let currentMode = 'lease'; // lease＝招租件、direct＝直媒件（依案件分開記）
+
+    // 只算 10 關裡的勾選項，不含「本案收件清單」的勾選
+    const STEP_CHECKS = '.steps-grid .checklist input[type=checkbox]';
+
+    function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function lsSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+    function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
 
     function getStorageCases() {
-        const rawCases = localStorage.getItem('quest_cases_list');
+        const rawCases = lsGet('quest_cases_list');
         if (rawCases) {
             cases = JSON.parse(rawCases);
         } else {
-            localStorage.setItem('quest_cases_list', JSON.stringify(cases));
+            lsSet('quest_cases_list', JSON.stringify(cases));
         }
-        const activeId = localStorage.getItem('quest_active_case_id');
+        const activeId = lsGet('quest_active_case_id');
         if (activeId && cases[activeId]) {
             currentCaseId = activeId;
         } else {
             currentCaseId = Object.keys(cases)[0] || 'default_case';
-            localStorage.setItem('quest_active_case_id', currentCaseId);
+            lsSet('quest_active_case_id', currentCaseId);
         }
     }
 
@@ -849,18 +1022,22 @@
         if (!name || !name.trim()) return;
         const newId = 'case_' + Date.now();
         cases[newId] = name.trim();
-        localStorage.setItem('quest_cases_list', JSON.stringify(cases));
+        lsSet('quest_cases_list', JSON.stringify(cases));
         currentCaseId = newId;
-        localStorage.setItem('quest_active_case_id', currentCaseId);
+        lsSet('quest_active_case_id', currentCaseId);
         renderCaseSelect();
-        // 清空新案件勾選
-        document.querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false);
+        // 清空新案件勾選，新案件預設招租
+        document.querySelectorAll(STEP_CHECKS).forEach(c => c.checked = false);
+        currentMode = 'lease';
+        lsSet('quest_case_mode_' + currentCaseId, currentMode);
+        applyMode();
+        loadDocs();
         updateProgress();
     }
 
     function switchCase(caseId) {
         currentCaseId = caseId;
-        localStorage.setItem('quest_active_case_id', currentCaseId);
+        lsSet('quest_active_case_id', currentCaseId);
         loadAll();
         updateProgress();
     }
@@ -873,11 +1050,13 @@
             return;
         }
         if (confirm(`確定要刪除案件「${caseName}」及該案件的所有勾選進度嗎？`)) {
-            localStorage.removeItem('quest_map_data_' + currentCaseId);
+            lsDel('quest_map_data_' + currentCaseId);
+            lsDel('quest_case_mode_' + currentCaseId);
+            lsDel('quest_docs_' + currentCaseId);
             delete cases[currentCaseId];
-            localStorage.setItem('quest_cases_list', JSON.stringify(cases));
+            lsSet('quest_cases_list', JSON.stringify(cases));
             currentCaseId = Object.keys(cases)[0];
-            localStorage.setItem('quest_active_case_id', currentCaseId);
+            lsSet('quest_active_case_id', currentCaseId);
             renderCaseSelect();
             loadAll();
             updateProgress();
@@ -886,24 +1065,59 @@
 
     // ─── 儲存 / 讀取特定案件勾選進度 ───
     function saveAll() {
-        const checks = document.querySelectorAll('input[type=checkbox]');
+        const checks = document.querySelectorAll(STEP_CHECKS);
         const data = {};
         checks.forEach(c => { data[c.id] = c.checked; });
-        localStorage.setItem('quest_map_data_' + currentCaseId, JSON.stringify(data));
+        lsSet('quest_map_data_' + currentCaseId, JSON.stringify(data));
     }
 
     function loadAll() {
         getStorageCases();
         renderCaseSelect();
+        currentMode = lsGet('quest_case_mode_' + currentCaseId) === 'direct' ? 'direct' : 'lease';
+        applyMode();
+        loadDocs();
         // 清空
-        document.querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false);
-        const raw = localStorage.getItem('quest_map_data_' + currentCaseId);
+        document.querySelectorAll(STEP_CHECKS).forEach(c => c.checked = false);
+        const raw = lsGet('quest_map_data_' + currentCaseId);
         if (!raw) return;
         const data = JSON.parse(raw);
         Object.keys(data).forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.checked = data[id];
+            if (el && el.matches(STEP_CHECKS)) el.checked = data[id];
         });
+    }
+
+    // ─── 招租／直媒切換 ───
+    function setMode(mode) {
+        currentMode = mode === 'direct' ? 'direct' : 'lease';
+        lsSet('quest_case_mode_' + currentCaseId, currentMode);
+        applyMode();
+        renderDocs();
+        updateProgress();
+    }
+
+    function applyMode() {
+        document.body.classList.toggle('mode-direct', currentMode === 'direct');
+        document.querySelectorAll('[data-only]').forEach(el => {
+            el.hidden = el.dataset.only !== currentMode;
+        });
+        document.querySelectorAll('.mode-btn').forEach(b => {
+            const on = b.dataset.mode === currentMode;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        const tag = document.getElementById('modeTag');
+        if (tag) tag.textContent = currentMode === 'direct' ? '目前流程：🤝 直媒件（免帶看，STEP 4、5 已略過）' : '目前流程：🏠 招租件';
+        // 已展開的關卡重算高度
+        document.querySelectorAll('.step-card.open').forEach(card => {
+            const body = document.getElementById('body' + card.id.replace('step', ''));
+            if (body) body.style.maxHeight = body.scrollHeight + 'px';
+        });
+    }
+
+    function isShown(el) {
+        return !el.closest('[hidden]');
     }
 
     // ─── 展開 / 收合 ───
@@ -920,12 +1134,12 @@
         }
     }
 
-    // ─── 計算每步進度 ───
+    // ─── 計算每步進度（只算目前流程看得到的項目） ───
     function countStep(stepN) {
-        const list = document.getElementById('list' + stepN);
-        if (!list) return { done: 0, total: 0 };
-        const all = list.querySelectorAll('input[type=checkbox]');
-        const done = list.querySelectorAll('input:checked').length;
+        const card = document.getElementById('step' + stepN);
+        if (!card || !isShown(card)) return { done: 0, total: 0 };
+        const all = Array.from(card.querySelectorAll('.checklist input[type=checkbox]')).filter(isShown);
+        const done = all.filter(c => c.checked).length;
         return { done, total: all.length };
     }
 
@@ -942,7 +1156,6 @@
             const card = document.getElementById('step' + i);
             if (!card) continue;
             const badge = card.querySelector('.step-badge');
-            const dayEl = card.querySelector('.step-day');
             if (done === total && total > 0) {
                 card.classList.remove('active'); card.classList.add('done');
                 badge.className = 'step-badge badge-done'; badge.textContent = '✅ 完成';
@@ -964,6 +1177,183 @@
         }
     }
 
+    // ─── 本案收件清單 ───
+    const DOC_CONDS = [
+        { key: 'plan', type: 'radio', title: '方案', options: [['bao', '包租'], ['dai', '代管']] },
+        { key: 'oneyear', type: 'check', title: '代管租期', label: '代管一年期', showIf: c => c.plan === 'dai' },
+        { key: 'six', type: 'radio', title: '包租：近六個月轉帳繳租證明', showIf: c => c.plan === 'bao',
+          options: [['full', '完整六個月'], ['part', '缺部分月份，或信任租 C 含以下'], ['none', '完全拿不出來']] },
+        { key: 'tax', type: 'radio', title: '房屋稅單', options: [['ok', '有當年度稅單'], ['lost', '找不到稅單'], ['exempt', '免稅、沒有繳納證明'], ['newhouse', '新屋或當年度過戶'], ['biz', '營業用或非住非營']] },
+        { key: 'owner', type: 'checks', title: '房東', options: [['co', '房子有多位所有權人（共有）'], ['agent', '由代理人出面']] },
+        { key: 'tenant', type: 'checks', title: '房客', options: [['cotenant', '共同承租（多位承租人）'], ['split', '配偶或未成年子女不同戶籍'], ['foreign', '外籍配偶'], ['payee', '租補用非本人帳戶']] },
+        { key: 'special', type: 'checks', title: '弱勢身分', options: [['preg', '懷孕第二胎'], ['disab', '身心障礙'], ['low', '低收／中低收入戶'], ['single', '特殊境遇家庭'], ['elder', '滿 60 歲或原住民']] }
+    ];
+    const DOC_DEFAULT = { plan: 'bao', oneyear: false, six: 'full', tax: 'ok', co: false, agent: false,
+        cotenant: false, split: false, foreign: false, payee: false, preg: false, disab: false, low: false, single: false, elder: false };
+
+    const DOC_GROUPS = ['房東', '房客（每位承租人各一份）', '物件照片（六大類）', '簽呈與附件'];
+    const DOC_RULES = [
+        { id: 'l_id', g: 0, t: '房東彩色身分證正反面（四角完整，壓字不可遮資料）' },
+        { id: 'l_bank', g: 0, t: '收租存摺封面（分行、帳號、戶名清楚）' },
+        { id: 'l_tax', g: 0, t: '當年度房屋稅單', w: c => c.tax === 'ok' },
+        { id: 'l_tax_lost', g: 0, t: '授權書＋申請當年房屋稅繳納證明或課稅明細（可代辦）', w: c => c.tax === 'lost' },
+        { id: 'l_tax_ex', g: 0, t: '課稅明細（向稅務機關申請）', w: c => c.tax === 'exempt' },
+        { id: 'l_tax_new', g: 0, t: '使用情形為出租／非自住的公文（約 1 週）', w: c => c.tax === 'newhouse' },
+        { id: 'l_tax_biz', g: 0, t: '先確認實際用途：仍營業先問主管；已不營業才改正稅籍並取得新公文（約 7–14 天）', w: c => c.tax === 'biz' },
+        { id: 'l_reg', g: 0, t: '第一類建物謄本（一個月內，可代調）' },
+        { id: 'l_co', g: 0, t: '每位共有人身分證正反面＋共有人授權書', w: c => c.co },
+        { id: 'l_agent', g: 0, t: '代理人身分證正反面＋代理人委託書', w: c => c.agent },
+        { id: 'l_entrust', g: 0, t: '招租委託書', w: (c, m) => m === 'lease' },
+        { id: 'l_oldlease', g: 0, t: '原租賃契約（核原起租日、每月繳租日、已付租金）', w: (c, m) => m === 'direct' },
+        { id: 't_id', g: 1, t: '彩色身分證正反面（四角完整）' },
+        { id: 't_bank', g: 1, t: '租補收款存摺封面（純網銀帳戶不收）' },
+        { id: 't_hh', g: 1, t: '戶籍謄本（全戶含詳細記事、一個月內）' },
+        { id: 't_trust', g: 1, t: '信任租同意書（每位成年入住者都要）' },
+        { id: 't_nhi', g: 1, t: '健保卡' },
+        { id: 't_co', g: 1, t: '每位共同承租人各備一套上列文件，並核親等（親屬試算頁）', w: c => c.cotenant },
+        { id: 't_split', g: 1, t: '配偶／未成年子女的戶籍謄本（子女可部分限戶）', w: c => c.split },
+        { id: 't_foreign', g: 1, t: '外籍配偶居留證正反面＋護照基本資料頁', w: c => c.foreign },
+        { id: 't_payee', g: 1, t: '收款人身分證正反面＋存摺封面；簽約加簽金融帳戶變更切結書', w: c => c.payee },
+        { id: 't_preg', g: 1, t: '孕婦健康手冊封面、封底、醫院蓋章的最新產檢紀錄', w: c => c.preg },
+        { id: 't_disab', g: 1, t: '身心障礙證明正反面（核背面效期）', w: c => c.disab },
+        { id: 't_low', g: 1, t: '最新年度低收／中低收入戶證明（「中低收老人」不算）', w: c => c.low },
+        { id: 't_single', g: 1, t: '特殊境遇家庭身分證明（公所核定函不收）', w: c => c.single },
+        { id: 't_elder', g: 1, t: '戶籍謄本上看得到出生年月日或原住民身分即可', w: c => c.elder },
+        { id: 'p_door', g: 2, t: '門牌及大門（門口不能有雜物、地墊）；沒有正式門牌先申請臨時門牌' },
+        { id: 'p_bath', g: 2, t: '衛浴三寶各一張＋合拍全景' },
+        { id: 'p_stair', g: 2, t: '出入口及梯間（向上、向下各一張）' },
+        { id: 'p_fire', g: 2, t: '滅火器 4 角度＋住警器 2 張（缺設備請房東自備或代購）' },
+        { id: 'p_heater', g: 2, t: '熱水器（白天拍，依型式拍法）' },
+        { id: 'p_room', g: 2, t: '室內設備（附屬家電、家具入鏡）' },
+        { id: 's_300e', g: 3, t: '300 億租金補貼試算截圖' },
+        { id: 's_contacts', g: 3, t: '三名緊急聯絡人（家人、朋友、同事各一）建檔', w: c => c.plan === 'bao' },
+        { id: 's_six', g: 3, t: '近六個月銀行轉帳繳租證明（不收簽收單、手寫收據）', w: c => c.plan === 'bao' && c.six === 'full' },
+        { id: 's_part', g: 3, t: '簽呈（範本一）＋緊急聯絡人截圖＋其餘月份轉帳截圖＋信任租畫面；要不要保證人問主管', w: c => c.plan === 'bao' && c.six === 'part' },
+        { id: 's_none', g: 3, t: '保證人身分證＋信任租；簽呈（範本二）＋緊急聯絡人截圖＋承租人與保證人信任租畫面；保證人一起公證', w: c => c.plan === 'bao' && c.six === 'none' },
+        { id: 's_oneyear', g: 3, t: '代管一年簽呈；核准截圖放在協議書後面', w: c => c.plan === 'dai' && c.oneyear }
+    ];
+
+    let docState = { cond: Object.assign({}, DOC_DEFAULT), done: {} };
+
+    function loadDocs() {
+        docState = { cond: Object.assign({}, DOC_DEFAULT), done: {} };
+        const raw = lsGet('quest_docs_' + currentCaseId);
+        if (raw) {
+            try {
+                const d = JSON.parse(raw);
+                Object.assign(docState.cond, d.cond || {});
+                docState.done = d.done || {};
+            } catch (e) {}
+        }
+        renderDocs();
+    }
+    function saveDocs() { lsSet('quest_docs_' + currentCaseId, JSON.stringify(docState)); }
+
+    function activeDocs() {
+        return DOC_RULES.filter(r => !r.w || r.w(docState.cond, currentMode));
+    }
+
+    function renderDocs() {
+        const condBox = document.getElementById('docsCond');
+        const outBox = document.getElementById('docsOut');
+        if (!condBox || !outBox) return;
+        const c = docState.cond;
+        condBox.innerHTML = '';
+        DOC_CONDS.forEach(def => {
+            if (def.showIf && !def.showIf(c)) return;
+            const box = document.createElement('div');
+            box.className = 'cond-group';
+            const title = document.createElement('div');
+            title.className = 'cond-title';
+            title.textContent = def.title;
+            box.appendChild(title);
+            const opts = def.type === 'check' ? [[def.key, def.label]] : def.options;
+            opts.forEach(([val, text]) => {
+                const label = document.createElement('label');
+                const input = document.createElement('input');
+                if (def.type === 'radio') {
+                    input.type = 'radio'; input.name = 'dc_' + def.key; input.checked = c[def.key] === val;
+                    input.addEventListener('change', () => { c[def.key] = val; saveDocs(); renderDocs(); });
+                } else {
+                    input.type = 'checkbox'; input.checked = !!c[val];
+                    input.addEventListener('change', () => { c[val] = input.checked; saveDocs(); renderDocs(); });
+                }
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(text));
+                box.appendChild(label);
+            });
+            condBox.appendChild(box);
+        });
+
+        outBox.innerHTML = '';
+        const list = activeDocs();
+        DOC_GROUPS.forEach((gName, gi) => {
+            const items = list.filter(r => r.g === gi);
+            if (!items.length) return;
+            const box = document.createElement('div');
+            box.className = 'doc-group';
+            const h = document.createElement('h3');
+            h.textContent = gName;
+            box.appendChild(h);
+            const ul = document.createElement('ul');
+            ul.className = 'doc-list';
+            items.forEach(r => {
+                const li = document.createElement('li');
+                const input = document.createElement('input');
+                input.type = 'checkbox'; input.id = 'doc_' + r.id; input.checked = !!docState.done[r.id];
+                input.addEventListener('change', () => { docState.done[r.id] = input.checked; saveDocs(); updateDocsCount(); });
+                const label = document.createElement('label');
+                label.htmlFor = input.id; label.textContent = r.t;
+                li.appendChild(input); li.appendChild(label); ul.appendChild(li);
+            });
+            box.appendChild(ul);
+            outBox.appendChild(box);
+        });
+        updateDocsCount();
+    }
+
+    function updateDocsCount() {
+        const list = activeDocs();
+        const done = list.filter(r => docState.done[r.id]).length;
+        const el = document.getElementById('docsCount');
+        if (el) el.textContent = '已收 ' + done + ' / ' + list.length + ' 項（不計入上方進度）';
+    }
+
+    function toggleDocs(forceOpen) {
+        const body = document.getElementById('docsBody');
+        const open = forceOpen === true ? true : body.hidden;
+        body.hidden = !open;
+        document.getElementById('docsToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.getElementById('docsArrow').textContent = open ? '▲' : '▼';
+    }
+
+    function openDocs() {
+        toggleDocs(true);
+        document.getElementById('docsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyMissingDocs(btn) {
+        const c = docState.cond;
+        const list = activeDocs();
+        let text = `📋【缺件清單】${cases[currentCaseId] || '未命名案件'}\n`;
+        text += `類型：${currentMode === 'direct' ? '直媒件' : '招租件'}・${c.plan === 'dai' ? '代管' : '包租'}\n`;
+        let missing = 0;
+        DOC_GROUPS.forEach((gName, gi) => {
+            const items = list.filter(r => r.g === gi && !docState.done[r.id]);
+            if (!items.length) return;
+            text += `\n【${gName}】\n`;
+            items.forEach(r => { text += `☐ ${r.t}\n`; missing++; });
+        });
+        if (!missing) text += '\n✅ 本案文件已全部收齊';
+        navigator.clipboard.writeText(text.trim()).then(() => {
+            const old = btn.textContent;
+            btn.textContent = '✅ 已複製，可貼到 LINE';
+            setTimeout(() => { btn.textContent = old; }, 2000);
+        }).catch(() => {
+            alert('複製失敗，請手動全選複製');
+        });
+    }
+
     // ─── 一鍵複製租客資訊範本 ───
     function copyTenantTemplate(btn) {
         const text = document.getElementById('tenantTemplateText').innerText;
@@ -981,8 +1371,8 @@
     }
 
     // ─── 一鍵複製信任租對話話術稿 ───
-    function copyTrustScript(btn) {
-        const text = document.getElementById('trustScriptText').innerText;
+    function copyTrustScript(btn, id) {
+        const text = document.getElementById(id || 'trustScriptText').innerText;
         navigator.clipboard.writeText(text).then(() => {
             const oldText = btn.textContent;
             btn.textContent = '✅ 已複製話術！';
@@ -1001,15 +1391,18 @@
         const caseName = cases[currentCaseId] || '未命名案件';
         let report = `📊【星鴻社宅 案件進度回報】\n`;
         report += `🏢 案件名稱：${caseName}\n`;
+        report += `🔀 案件類型：${currentMode === 'direct' ? '直媒件' : '招租件'}\n`;
         report += `📅 回報時間：${new Date().toLocaleDateString('zh-TW')} ${new Date().toLocaleTimeString('zh-TW', {hour: '2-digit', minute:'2-digit'})}\n`;
         report += `-----------------------------\n`;
 
         let completedCount = 0;
+        let shownCount = 0;
         let activeStageName = '';
 
         for (let i = 1; i <= 10; i++) {
             const card = document.getElementById('step' + i);
-            if (!card) continue;
+            if (!card || !isShown(card)) continue;
+            shownCount++;
             const title = card.querySelector('.step-title') ? card.querySelector('.step-title').innerText : `關卡 ${i}`;
             const { done, total } = countStep(i);
             
@@ -1026,7 +1419,7 @@
         }
 
         report += `-----------------------------\n`;
-        report += `🎯 大項總進度：已完成 ${completedCount} / 10 個大關卡\n`;
+        report += `🎯 大項總進度：已完成 ${completedCount} / ${shownCount} 個大關卡\n`;
         report += `📌 目前主要卡在 / 推進中：${activeStageName || '已全數完成！🎉'}\n`;
         report += `🔗 案件地圖：https://g0980149482-glitch.github.io/-/quest.html`;
 
@@ -1052,6 +1445,9 @@
 
     // ─── 初始化 ───
     window.onload = function () {
+        const src = document.getElementById('trustScriptText');
+        const dst = document.getElementById('trustScriptTextD');
+        if (src && dst) dst.textContent = src.textContent;
         loadAll();
         updateProgress();
     };
