@@ -635,6 +635,20 @@
         #docsArrow { font-size: 0; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
             transform: rotate(45deg); margin: 0 6px 5px 10px; flex-shrink: 0; transition: transform .2s; }
         .docs-toggle[aria-expanded="true"] #docsArrow { transform: rotate(-135deg); margin: 5px 6px 0 10px; }
+        /* 收件清單標題（加強顯眼） */
+        .docs-card { scroll-margin-top: 130px; }
+        .docs-toggle { gap: 12px; min-height: 76px; padding: 16px; border-radius: var(--r-lg);
+            background: linear-gradient(135deg, rgba(48,209,88,.20), rgba(48,209,88,.06)), var(--card);
+            box-shadow: inset 0 0 0 1.5px rgba(48,209,88,.55); }
+        .docs-toggle .dt-ic { width: 46px; height: 46px; flex-shrink: 0; border-radius: 13px; display: grid; place-items: center;
+            font-size: 24px; background: rgba(48,209,88,.22); }
+        .docs-toggle .dt-txt { flex: 1; min-width: 0; font-size: 19px; font-weight: 900; letter-spacing: .3px; color: var(--text); line-height: 1.3; }
+        .docs-toggle .dt-txt small { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 3px; letter-spacing: 0; }
+        .docs-toggle .dt-count { flex-shrink: 0; font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+            background: rgba(48,209,88,.18); color: var(--green); font-variant-numeric: tabular-nums; }
+        .docs-toggle .dt-count.full { background: var(--green); color: #03200d; }
+        .docs-toggle .dt-count:empty { display: none; }
+        .docs-toggle #docsArrow { margin-left: 0; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
         /* ══ 淺色模式（跟隨手機設定） ══ */
@@ -689,10 +703,13 @@
             .next-card.all-done { box-shadow: inset 0 0 0 1.5px #34c759; background: linear-gradient(180deg, rgba(52,199,89,.14), rgba(255,255,255,0) 85%), #fff; }
             .next-card.all-done #prog-text { color: #1d7a35; }
         }
-        .top-tools { max-width: 760px; margin: 0 auto; padding: 0 16px 14px; }
-        .top-tools .tools { margin-top: 4px; scroll-margin-top: 12px; }
-        .top-tools .tools h2 { font-size: 15px; }
-        .top-tools .tools-sub { margin: 10px 0 8px; }
+        @media (prefers-color-scheme: light) {
+            .docs-toggle { background: linear-gradient(135deg, rgba(52,199,89,.17), rgba(52,199,89,.04)), #fff;
+                box-shadow: inset 0 0 0 1.5px rgba(52,199,89,.65), 0 1px 3px rgba(0,0,0,.06); }
+            .docs-toggle .dt-ic { background: rgba(52,199,89,.18); }
+            .docs-toggle .dt-count { background: rgba(52,199,89,.16); }
+            .docs-toggle .dt-count.full { background: #34c759; color: #03200d; }
+        }
     </style>
 </head>
 <body>
@@ -702,32 +719,6 @@
     <h1>🌟 星鴻新人業績地圖</h1>
     <p>結訓後 32 天，從零到第一張合約完成</p>
     <div class="hero-creed">唯一信條：「誠信」</div>
-</div>
-
-<div class="top-tools">
-<!-- ── 常用工具 ── -->
-<section class="tools" id="tools">
-  <h2>🧰 常用工具</h2>
-  <div class="tools-sub">站內教學</div>
-  <div class="tool-grid">
-    <a class="tool" href="download.html"><span class="ti">⚔️</span><span class="tt">業務資源</span><span class="ts">話術／DM</span></a>
-    <a class="tool" href="index.html"><span class="ti">📋</span><span class="tt">收件流程</span><span class="ts">東客對話</span></a>
-    <a class="tool" href="photo.html"><span class="ti">📷</span><span class="tt">拍照規範</span><span class="ts">拍照要點</span></a>
-    <a class="tool" href="relation.html"><span class="ti">⚖️</span><span class="tt">親屬試算</span><span class="ts">五期共住</span></a>
-  </div>
-  <div class="tools-sub">外部系統（另開分頁）</div>
-  <div class="tool-grid">
-    <a class="tool ext" target="_blank" rel="noopener" href="https://skyfunsystem.com/Home/Index"><span class="ti">🏢</span><span class="tt">星鴻系統</span></a>
-    <a class="tool ext" target="_blank" rel="noopener" href="https://toolbox.skyfunsystem.com/?page=rent"><span class="ti">🧰</span><span class="tt">租金水準試算</span><span class="ts">牛牛帳號登入</span></a>
-    <a class="tool ext" target="_blank" rel="noopener" href="https://lvr.land.moi.gov.tw/"><span class="ti">🔍</span><span class="tt">實價登入查詢</span></a>
-    <a class="tool ext" target="_blank" rel="noopener" href="https://easymap.moi.gov.tw/Index"><span class="ti">🗺️</span><span class="tt">地籍圖</span></a>
-    <a class="tool ext" target="_blank" rel="noopener" href="https://pip.moi.gov.tw/Publicize/Info/B1021"><span class="ti">🧮</span><span class="tt">300 億試算</span></a>
-    <a class="tool ext" target="_blank" rel="noopener" href="https://has.nlma.gov.tw/house300e/"><span class="ti">📝</span><span class="tt">300 億申請</span></a>
-    <a class="tool ext" target="_blank" rel="noopener" href="https://judgment.judicial.gov.tw/FJUD/default.aspx"><span class="ti">⚖️</span><span class="tt">法源網查詢</span></a>
-    <a class="tool ext" target="_blank" rel="noopener" href="https://ep.land.nat.gov.tw/Home/Index2"><span class="ti">📑</span><span class="tt">調閱一類</span></a>
-    <a class="tool ext" target="_blank" rel="noopener" href="https://e-pay.hinet.net/"><span class="ti">💳</span><span class="tt">購買點數</span></a>
-  </div>
-</section>
 </div>
 
 <!-- ── 案件列（黏頂） ── -->
@@ -1192,7 +1183,7 @@
 <!-- ── 本案收件清單 ── -->
 <section class="docs-card" id="docsCard">
     <button type="button" class="docs-toggle" id="docsToggle" onclick="toggleDocs()" aria-expanded="false" aria-controls="docsBody">
-        <span>📋 本案收件清單<small>勾條件，列出這案要收的文件</small></span><span id="docsArrow">▼</span>
+        <span class="dt-ic" aria-hidden="true">📋</span><span class="dt-txt">本案收件清單<small>勾條件，列出這案要收的文件</small></span><span class="dt-count" id="docsHeadCount"></span><span id="docsArrow">▼</span>
     </button>
     <div class="docs-body" id="docsBody" hidden>
         <div class="docs-cond" id="docsCond"></div>
@@ -1213,7 +1204,29 @@
 </div>
 
 
-
+<!-- ── 常用工具 ── -->
+<section class="tools" id="tools">
+  <h2>🧰 常用工具</h2>
+  <div class="tools-sub">站內教學</div>
+  <div class="tool-grid">
+    <a class="tool" href="download.html"><span class="ti">⚔️</span><span class="tt">業務資源</span><span class="ts">話術／DM</span></a>
+    <a class="tool" href="index.html"><span class="ti">📋</span><span class="tt">收件流程</span><span class="ts">東客對話</span></a>
+    <a class="tool" href="photo.html"><span class="ti">📷</span><span class="tt">拍照規範</span><span class="ts">拍照要點</span></a>
+    <a class="tool" href="relation.html"><span class="ti">⚖️</span><span class="tt">親屬試算</span><span class="ts">五期共住</span></a>
+  </div>
+  <div class="tools-sub">外部系統（另開分頁）</div>
+  <div class="tool-grid">
+    <a class="tool ext" target="_blank" rel="noopener" href="https://skyfunsystem.com/Home/Index"><span class="ti">🏢</span><span class="tt">星鴻系統</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://toolbox.skyfunsystem.com/?page=rent"><span class="ti">🧰</span><span class="tt">租金水準試算</span><span class="ts">牛牛帳號登入</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://lvr.land.moi.gov.tw/"><span class="ti">🔍</span><span class="tt">實價登入查詢</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://easymap.moi.gov.tw/Index"><span class="ti">🗺️</span><span class="tt">地籍圖</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://pip.moi.gov.tw/Publicize/Info/B1021"><span class="ti">🧮</span><span class="tt">300 億試算</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://has.nlma.gov.tw/house300e/"><span class="ti">📝</span><span class="tt">300 億申請</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://judgment.judicial.gov.tw/FJUD/default.aspx"><span class="ti">⚖️</span><span class="tt">法源網查詢</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://ep.land.nat.gov.tw/Home/Index2"><span class="ti">📑</span><span class="tt">調閱一類</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://e-pay.hinet.net/"><span class="ti">💳</span><span class="tt">購買點數</span></a>
+  </div>
+</section>
 
 </div><!-- /container -->
 
@@ -1430,10 +1443,10 @@
         { key: 'tax', type: 'radio', title: '房屋稅單', options: [['ok', '有當年度稅單'], ['lost', '找不到稅單'], ['exempt', '免稅、沒有繳納證明'], ['newhouse', '新屋或當年度過戶'], ['biz', '營業用或非住非營']] },
         { key: 'owner', type: 'checks', title: '房東', options: [['co', '房子有多位所有權人（共有）'], ['agent', '由代理人出面']] },
         { key: 'tenant', type: 'checks', title: '房客', options: [['cotenant', '共同承租（多位承租人）'], ['split', '配偶或未成年子女不同戶籍'], ['foreign', '外籍配偶'], ['payee', '租補用非本人帳戶']] },
-        { key: 'special', type: 'checks', title: '弱勢身分', options: [['preg', '懷孕第二胎'], ['disab', '身心障礙'], ['low', '低收／中低收入戶'], ['single', '特殊境遇家庭'], ['elder', '滿 60 歲或原住民']] }
+        { key: 'special', type: 'checks', title: '弱勢身分', options: [['preg', '懷孕第二胎'], ['disab', '身心障礙'], ['low', '低收／中低收入戶'], ['single', '特殊境遇家庭'], ['elder', '滿 65 歲'], ['aborig', '原住民']] }
     ];
     const DOC_DEFAULT = { plan: 'bao', oneyear: false, six: 'full', tax: 'ok', co: false, agent: false,
-        cotenant: false, split: false, foreign: false, payee: false, preg: false, disab: false, low: false, single: false, elder: false };
+        cotenant: false, split: false, foreign: false, payee: false, preg: false, disab: false, low: false, single: false, elder: false, aborig: false };
 
     const DOC_GROUPS = ['房東', '房客（每位承租人各一份）', '物件照片（六大類）', '簽呈與附件'];
     const DOC_RULES = [
@@ -1462,7 +1475,8 @@
         { id: 't_disab', g: 1, t: '身心障礙證明正反面（核背面效期）', w: c => c.disab },
         { id: 't_low', g: 1, t: '最新年度低收／中低收入戶證明（「中低收老人」不算）', w: c => c.low },
         { id: 't_single', g: 1, t: '特殊境遇家庭身分證明（公所核定函不收）', w: c => c.single },
-        { id: 't_elder', g: 1, t: '戶籍謄本上看得到出生年月日或原住民身分即可', w: c => c.elder },
+        { id: 't_elder', g: 1, t: '滿 65 歲：戶籍謄本上看得到出生年月日即可', w: c => c.elder },
+        { id: 't_aborig', g: 1, t: '原住民：戶籍謄本上有原住民身分註記即可', w: c => c.aborig },
         { id: 'p_door', g: 2, t: '門牌及大門（門口不能有雜物、地墊）；沒有正式門牌先申請臨時門牌' },
         { id: 'p_bath', g: 2, t: '衛浴三寶各一張＋合拍全景' },
         { id: 'p_stair', g: 2, t: '出入口及梯間（向上、向下各一張）' },
@@ -1561,6 +1575,8 @@
         const done = list.filter(r => docState.done[r.id]).length;
         const el = document.getElementById('docsCount');
         if (el) el.textContent = '已收 ' + done + ' / ' + list.length + ' 項（不計入上方進度）';
+        const hc = document.getElementById('docsHeadCount');
+        if (hc) { hc.textContent = done + ' / ' + list.length; hc.classList.toggle('full', list.length > 0 && done === list.length); }
     }
 
     function toggleDocs(forceOpen) {
