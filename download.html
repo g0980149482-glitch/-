@@ -53,6 +53,38 @@
         .line-banner-btn { display: inline-block; background: white; color: #06C755; font-size: 14px; font-weight: 900; padding: 8px 22px; border-radius: 30px; text-decoration: none; border: none; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); letter-spacing: 0.5px; }
         .line-banner-active { display: block; }
     </style>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="theme.css">
+    <style id="page-theme">
+        .container { max-width: 760px; padding: 16px 16px 28px; }
+        .nav-tabs { background: var(--seg); border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 16px; }
+        .nav-btn { color: var(--muted); min-height: 42px; border-radius: 9px; font-size: 13px; font-weight: 700;
+            line-height: 1.3; padding: 8px 4px; font-family: inherit; transition: background .2s, color .2s; }
+        .nav-btn.active { background: var(--accent-solid); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+        .section-title { color: var(--text); font-size: 16px; font-weight: 800; margin: 22px 0 10px 2px; }
+        .res-card { background: var(--card); border: 0; border-radius: var(--r-lg); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+        .res-title { color: var(--text); font-size: 16px; font-weight: 800; }
+        .res-desc { color: var(--muted); font-size: 13px; }
+        .script-box { background: var(--pre-bg); border: 0; box-shadow: inset 0 0 0 1px var(--border); border-radius: var(--r-sm);
+            color: var(--text2); font-size: 14px; line-height: 1.75; padding: 12px 14px; }
+        .welcome-box { background: var(--gold-soft); border: 0; color: var(--gold-text); border-radius: var(--r-md); padding: 14px; font-size: 14px; }
+        .welcome-box strong { color: var(--text); }
+        .btn-dl { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 14px;
+            background: var(--accent-solid); color: #fff; border: 0; border-radius: 12px; font-size: 14px; font-weight: 800;
+            text-decoration: none; text-align: center; line-height: 1.4; font-family: inherit; transition: transform .12s; }
+        .btn-dl:active { transform: scale(.98); }
+        .btn-dl.btn-ok { background: var(--green-soft); color: var(--green); }
+        .btn-dl.btn-sub { background: var(--card2); color: var(--text); }
+        .dl-hint { display: block; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; }
+        .verify-img-box { background: var(--card2); border: 0; border-radius: var(--r-md); padding: 12px; }
+        .verify-title { color: var(--text); font-weight: 800; }
+        .img-link-box { background: var(--card); border: 1px dashed var(--border); border-radius: var(--r-md); }
+        .img-link-box:hover { background: var(--card); }
+        .preview-img { border-radius: var(--r-sm); }
+        .click-hint { display: block; background: var(--blue-soft); color: var(--blue-text); border-radius: 8px; font-size: 13px;
+            padding: 6px; margin-top: 8px; text-align: center; font-weight: 700; }
+        .toast { background: rgba(28,28,30,.92); border-radius: 999px; }
+    </style>
 </head>
 <body>
 
@@ -70,11 +102,21 @@
     }
 </script>
 
+<div class="site-hero">
+    <h1>業務資源與行銷DM專區</h1>
+    <p>星鴻包租代管－彰一處 內部同仁專用</p>
+</div>
+<nav class="site-nav" aria-label="網站導覽">
+    <div class="site-nav-in">
+        <a href="quest.html">🌟 新人地圖</a>
+        <a href="download.html" aria-current="page">⚔️ 業務資源</a>
+        <a href="index.html">📋 收件流程</a>
+        <a href="photo.html">📷 拍照規範</a>
+        <a href="relation.html">⚖️ 親屬試算</a>
+    </div>
+</nav>
+
 <div class="container">
-    <header>
-        <h1>業務資源與行銷DM專區</h1>
-        <p>星鴻包租代管－彰一處 內部同仁專用</p>
-    </header>
 
     <div class="nav-tabs" id="main-tabs">
         <button id="btn-gift" class="nav-btn active">1.新人小禮包開發話術</button>
@@ -144,24 +186,24 @@
             </div>
 
             <!-- 🛡️ 廠商驗證區塊（更新：三張官方得標名單圖片與官方網址） -->
-            <div class="res-card" style="border: 1px solid #3498db;">
-                <div class="res-title" style="color: #2980b9;">🛡️ 房東有疑慮？現場展示官方得標名單</div>
+            <div class="res-card">
+                <div class="res-title">🛡️ 房東有疑慮？現場展示官方得標名單</div>
                 <div class="script-box" id="sc-verify">房東，若您擔心一律可以上網搜尋「社會住宅公會版業者名單」，要記得哦!! 我們是公會版的業者名單，目前他們有分中央版及公會版，我們在公會版全台14都都有得標。</div>
-                <button onclick="copyTxt('sc-verify', '查證話術已複製！')" class="btn-dl" style="background-color: #7f8c8d; margin-bottom: 15px;">📋 複製防呆查證話術</button>
+                <button onclick="copyTxt('sc-verify', '查證話術已複製！')" class="btn-dl btn-sub" style="margin-bottom: 15px;">📋 複製防呆查證話術</button>
                 
                 <div class="verify-img-box">
                     <span class="verify-title">📋 國家住宅及都市更新中心【第五期】彰化縣名單 (共3張)</span>
                     
                     <!-- 官方名單網址連結按鈕 -->
-                    <a href="https://www.hurc.org.tw/hurc/docDetail?uid=296&pid=257&doc_id=1779&rn=1422813598" target="_blank" class="btn-dl" style="background-color: #2980b9; margin-top: 5px; margin-bottom: 15px; text-decoration: none; text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center; height: auto; padding: 12px 5px;">🔗 點此前往國家住都中心官方網站名單</a>
+                    <a href="https://www.hurc.org.tw/hurc/docDetail?uid=296&pid=257&doc_id=1779&rn=1422813598" target="_blank" class="btn-dl" style="margin-top: 5px; margin-bottom: 15px; align-items: center; justify-content: center; height: auto; padding: 12px 5px;">🔗 點此前往國家住都中心官方網站名單</a>
 
                     <!-- 圖片 1 -->
                     <div class="img-link-box" style="margin-bottom: 15px;">
                         <a href="img/555_1.png" target="_blank">
                             <img src="img/555_1.png" alt="星鴻得標官方名單截圖 1" class="preview-img" onerror="this.src='https://placehold.co/600x400?text=%E5%9C%96%E7%89%87%E4%B8%80%E8%BC%89%E5%85%A5%E4%B8%AD%EF%BC%8C%E6%88%96%E9%BB%9E%E6%AD%A4%E7%9B%B4%E6%8E%A5%E5%BC%B5%E9%96%8B%E9%80%A3%E7%B5%90';">
                         </a>
-                        <span class="click-hint" style="color: #1e3a8a; background: #dbeafe; padding: 6px; border-radius: 4px; display: block; margin-top: 6px; font-weight: bold;">💡 手機存相簿：請「長按上方圖片」➔ 選擇「儲存影像」</span>
-                        <a href="img/555_1.png" download="國家住宅中心官方名單_彰化縣_第一張.png" class="btn-dl" style="background-color: #27ae60; margin-top: 10px; text-decoration: none; text-align: center; font-size: 13px;">📥 電腦點此下載 (第一張)</a>
+                        <span class="click-hint">💡 手機存相簿：請「長按上方圖片」➔ 選擇「儲存影像」</span>
+                        <a href="img/555_1.png" download="國家住宅中心官方名單_彰化縣_第一張.png" class="btn-dl btn-ok" style="margin-top: 10px;">📥 電腦點此下載 (第一張)</a>
                     </div>
 
                     <!-- 圖片 2 -->
@@ -169,8 +211,8 @@
                         <a href="img/555_2.png" target="_blank">
                             <img src="img/555_2.png" alt="星鴻得標官方名單截圖 2" class="preview-img" onerror="this.src='https://placehold.co/600x400?text=%E5%9C%96%E7%89%87%E4%BA%8C%E8%BC%89%E5%85%A5%E4%B8%AD%EF%BC%8C%E6%88%96%E9%BB%9E%E6%AD%A4%E7%9B%B4%E6%8E%A5%E5%BC%B5%E9%96%8B%E9%80%A3%E7%B5%90';">
                         </a>
-                        <span class="click-hint" style="color: #1e3a8a; background: #dbeafe; padding: 6px; border-radius: 4px; display: block; margin-top: 6px; font-weight: bold;">💡 手機存相簿：請「長按上方圖片」➔ 選擇「儲存影像」</span>
-                        <a href="img/555_2.png" download="國家住宅中心官方名單_彰化縣_第二張.png" class="btn-dl" style="background-color: #27ae60; margin-top: 10px; text-decoration: none; text-align: center; font-size: 13px;">📥 電腦點此下載 (第二張)</a>
+                        <span class="click-hint">💡 手機存相簿：請「長按上方圖片」➔ 選擇「儲存影像」</span>
+                        <a href="img/555_2.png" download="國家住宅中心官方名單_彰化縣_第二張.png" class="btn-dl btn-ok" style="margin-top: 10px;">📥 電腦點此下載 (第二張)</a>
                     </div>
 
                     <!-- 圖片 3 -->
@@ -178,8 +220,8 @@
                         <a href="img/555_3.png" target="_blank">
                             <img src="img/555_3.png" alt="星鴻得標官方名單截圖 3" class="preview-img" onerror="this.src='https://placehold.co/600x400?text=%E5%9C%96%E7%89%87%E4%B8%89%E8%BC%89%E5%85%A5%E4%B8%AD%EF%BC%8C%E6%88%96%E9%BB%9E%E6%AD%A4%E7%9B%B4%E6%8E%A5%E5%BC%B5%E9%96%8B%E9%80%A3%E7%B5%90';">
                         </a>
-                        <span class="click-hint" style="color: #1e3a8a; background: #dbeafe; padding: 6px; border-radius: 4px; display: block; margin-top: 6px; font-weight: bold;">💡 手機存相簿：請「長按上方圖片」➔ 選擇「儲存影像」</span>
-                        <a href="img/555_3.png" download="國家住宅中心官方名單_彰化縣_第三張.png" class="btn-dl" style="background-color: #27ae60; margin-top: 10px; text-decoration: none; text-align: center; font-size: 13px;">📥 電腦點此下載 (第三張)</a>
+                        <span class="click-hint">💡 手機存相簿：請「長按上方圖片」➔ 選擇「儲存影像」</span>
+                        <a href="img/555_3.png" download="國家住宅中心官方名單_彰化縣_第三張.png" class="btn-dl btn-ok" style="margin-top: 10px;">📥 電腦點此下載 (第三張)</a>
                     </div>
                 </div>
             </div>
@@ -188,38 +230,38 @@
         <!-- 選單二 -->
         <div id="dm-tab" class="tab-content">
             <div class="section-title">🖼️ 行銷 DM 下載專區</div>
-            <div class="res-desc" style="margin: 0 0 12px 5px; font-size: 13px; color: #7f8c8d;">點選對應的 DM 類型，進入雲端資料夾後即可找到圖片並自行下載。</div>
+            <div class="res-desc" style="margin: 0 0 12px 2px;">點選對應的 DM 類型，進入雲端資料夾後即可找到圖片並自行下載。</div>
 
             <!-- 電子DM -->
-            <div class="res-card" style="border-left: 5px solid #8e44ad;">
-                <div class="res-title" style="color: #8e44ad;">📧 電子DM</div>
+            <div class="res-card">
+                <div class="res-title">📧 電子DM</div>
                 <div class="res-desc" style="margin-bottom: 12px;">電子版行銷 DM，適合透過 LINE、Email 等方式傳送給房東。</div>
-                <a href="https://drive.google.com/drive/folders/1ju75_ov-i90jdV3HG3_X93fgDBzw6NwN?usp=sharing" target="_blank" class="btn-dl" style="background-color: #8e44ad; text-decoration: none; margin-bottom: 10px;">📂 進入電子DM資料夾</a>
-                <span style="font-size: 11px; color: #7f8c8d; display: block; text-align: center; line-height: 1.4;">💡 進入後選取圖片，點右上角選單（三個點）即可下載。</span>
+                <a href="https://drive.google.com/drive/folders/1ju75_ov-i90jdV3HG3_X93fgDBzw6NwN?usp=sharing" target="_blank" class="btn-dl" style="margin-bottom: 10px;">📂 進入電子DM資料夾</a>
+                <span class="dl-hint">💡 進入後選取圖片，點右上角選單（三個點）即可下載。</span>
             </div>
 
             <!-- 信任租DM -->
-            <div class="res-card" style="border-left: 5px solid #2980b9;">
-                <div class="res-title" style="color: #2980b9;">🏠 信任租 DM</div>
+            <div class="res-card">
+                <div class="res-title">🏠 信任租 DM</div>
                 <div class="res-desc" style="margin-bottom: 12px;">信任租相關行銷素材，適合向房東介紹信任租方案時使用。</div>
-                <a href="https://drive.google.com/drive/folders/12J9nTJSLzGrYfIy8xmICSox01qhnPTnI?usp=drive_link" target="_blank" class="btn-dl" style="background-color: #2980b9; text-decoration: none; margin-bottom: 10px;">📂 進入信任租DM資料夾</a>
-                <span style="font-size: 11px; color: #7f8c8d; display: block; text-align: center; line-height: 1.4;">💡 進入後選取圖片，點右上角選單（三個點）即可下載。</span>
+                <a href="https://drive.google.com/drive/folders/12J9nTJSLzGrYfIy8xmICSox01qhnPTnI?usp=drive_link" target="_blank" class="btn-dl" style="margin-bottom: 10px;">📂 進入信任租DM資料夾</a>
+                <span class="dl-hint">💡 進入後選取圖片，點右上角選單（三個點）即可下載。</span>
             </div>
 
             <!-- 保險DM -->
-            <div class="res-card" style="border-left: 5px solid #27ae60;">
-                <div class="res-title" style="color: #27ae60;">🛡️ 保險 DM</div>
+            <div class="res-card">
+                <div class="res-title">🛡️ 保險 DM</div>
                 <div class="res-desc" style="margin-bottom: 12px;">居家保險相關行銷素材，用於向房東說明保險補助與保障內容。</div>
-                <a href="https://drive.google.com/drive/folders/19eXTVfb5NeVBzlqV8fPLEo-oVIm-XN1_?usp=drive_link" target="_blank" class="btn-dl" style="background-color: #27ae60; text-decoration: none; margin-bottom: 10px;">📂 進入保險DM資料夾</a>
-                <span style="font-size: 11px; color: #7f8c8d; display: block; text-align: center; line-height: 1.4;">💡 進入後選取圖片，點右上角選單（三個點）即可下載。</span>
+                <a href="https://drive.google.com/drive/folders/19eXTVfb5NeVBzlqV8fPLEo-oVIm-XN1_?usp=drive_link" target="_blank" class="btn-dl btn-ok" style="margin-bottom: 10px;">📂 進入保險DM資料夾</a>
+                <span class="dl-hint">💡 進入後選取圖片，點右上角選單（三個點）即可下載。</span>
             </div>
 
             <!-- 中位數DM -->
-            <div class="res-card" style="border-left: 5px solid #e67e22;">
-                <div class="res-title" style="color: #d35400;">📊 中位數 DM</div>
+            <div class="res-card">
+                <div class="res-title">📊 中位數 DM</div>
                 <div class="res-desc" style="margin-bottom: 12px;">市場租金中位數相關行銷素材，用於向房東呈現市場行情資料。</div>
-                <a href="https://drive.google.com/drive/folders/1Q1OqEpTYdrIgxTFw2D7kw_nfEWOJ0DD2?usp=drive_link" target="_blank" class="btn-dl" style="background-color: #e67e22; text-decoration: none; margin-bottom: 10px;">📂 進入中位數DM資料夾</a>
-                <span style="font-size: 11px; color: #7f8c8d; display: block; text-align: center; line-height: 1.4;">💡 進入後選取圖片，點右上角選單（三個點）即可下載。</span>
+                <a href="https://drive.google.com/drive/folders/1Q1OqEpTYdrIgxTFw2D7kw_nfEWOJ0DD2?usp=drive_link" target="_blank" class="btn-dl" style="margin-bottom: 10px;">📂 進入中位數DM資料夾</a>
+                <span class="dl-hint">💡 進入後選取圖片，點右上角選單（三個點）即可下載。</span>
             </div>
         </div>
 
@@ -229,26 +271,26 @@
             <div class="section-title">📝 合約與委託書範本下載專區</div>
 
             <!-- 卡片 1：國土署空白合約 -->
-            <div class="res-card" style="border-left: 5px solid #2980b9;">
-                <div class="res-title" style="color: #2980b9;">📄 國土署空白合約（包租、代管及各附表）</div>
+            <div class="res-card">
+                <div class="res-title">📄 國土署空白合約（包租、代管及各附表）</div>
                 <div class="res-desc" style="margin-bottom: 12px;">國家住宅及都市更新中心官方提供之【第五期】空白契約書與附表檔案。</div>
-                <a href="https://www.hurc.org.tw/hurc/docDetail?uid=297&pid=257&doc_id=1778&rn=821700771" target="_blank" class="btn-dl" style="background-color: #2980b9; text-decoration: none;">🌐 前往住都中心官網下載空白合約</a>
+                <a href="https://www.hurc.org.tw/hurc/docDetail?uid=297&pid=257&doc_id=1778&rn=821700771" target="_blank" class="btn-dl">🌐 前往住都中心官網下載空白合約</a>
             </div>
 
             <!-- 卡片 2：各式委託書 -->
-            <div class="res-card" style="border-left: 5px solid #27ae60;">
-                <div class="res-title" style="color: #27ae60;">📁 各式委託書專區（雲端資料夾）</div>
+            <div class="res-card">
+                <div class="res-title">📁 各式委託書專區（雲端資料夾）</div>
                 <div class="res-desc" style="margin-bottom: 12px;">包含代理人委託書、共有房東授權書等各式業務常用委託書，同仁可直接使用手機下載並自行列印。</div>
-                <a href="https://drive.google.com/drive/u/0/folders/1-ixQkzu5WnbDPEpuVx0bLavlC_wc9VHM" target="_blank" class="btn-dl" style="background-color: #27ae60; text-decoration: none; margin-bottom: 10px;">📂 進入各式委託書資料夾</a>
-                <span style="font-size: 11px; color: #7f8c8d; display: block; text-align: center; line-height: 1.4;">💡 手機下載提示：點擊進入資料夾後，選取檔案並點選右上角選單（三個點）即可進行下載與列印。</span>
+                <a href="https://drive.google.com/drive/u/0/folders/1-ixQkzu5WnbDPEpuVx0bLavlC_wc9VHM" target="_blank" class="btn-dl btn-ok" style="margin-bottom: 10px;">📂 進入各式委託書資料夾</a>
+                <span class="dl-hint">💡 手機下載提示：點擊進入資料夾後，選取檔案並點選右上角選單（三個點）即可進行下載與列印。</span>
             </div>
 
             <!-- 卡片 3：合約附約及其他檔案 -->
-            <div class="res-card" style="border-left: 5px solid #e67e22;">
-                <div class="res-title" style="color: #d35400;">📁 合約附約及其他檔案（雲端資料夾）</div>
+            <div class="res-card">
+                <div class="res-title">📁 合約附約及其他檔案（雲端資料夾）</div>
                 <div class="res-desc" style="margin-bottom: 12px;">包含各式合約附約與行政表單（已排除東客系列檔案），同仁可點擊進入資料夾並下載列印使用。</div>
-                <a href="https://drive.google.com/drive/folders/1SpUFSBDoi2yG9IdtekgVsf0jJ7rUlJGp?usp=sharing" target="_blank" class="btn-dl" style="background-color: #e67e22; text-decoration: none; margin-bottom: 10px;">📂 進入合約附約與其他檔案</a>
-                <span style="font-size: 11px; color: #7f8c8d; display: block; text-align: center; line-height: 1.4;">💡 手機下載提示：點擊進入資料夾後，選取檔案並點選右上角選單（三個點）即可進行下載與列印。</span>
+                <a href="https://drive.google.com/drive/folders/1SpUFSBDoi2yG9IdtekgVsf0jJ7rUlJGp?usp=sharing" target="_blank" class="btn-dl" style="margin-bottom: 10px;">📂 進入合約附約與其他檔案</a>
+                <span class="dl-hint">💡 手機下載提示：點擊進入資料夾後，選取檔案並點選右上角選單（三個點）即可進行下載與列印。</span>
             </div>
         </div>
     </div>

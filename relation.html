@@ -168,23 +168,65 @@
 
         .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 30px; }
     </style>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="theme.css">
+    <style id="page-theme">
+        .container { max-width: 760px; padding: 16px 16px 28px; }
+        .rule-banner { background: var(--accent-soft); border: 0; border-radius: var(--r-lg); padding: 16px 18px;
+            font-size: 14px; line-height: 1.8; color: var(--text2); }
+        .rule-banner strong { color: var(--text); }
+        .search-card, .table-card { background: var(--card); border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 20px; }
+        .table-card { overflow-x: auto; }
+        .card-title { font-size: 17px; font-weight: 800; }
+        .form-label { font-size: 13px; color: var(--muted); }
+        .select-input { -webkit-appearance: none; appearance: none; background-color: var(--card2); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2398989f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 14px center; border: 0; border-radius: 12px;
+            min-height: 48px; padding: 0 40px 0 14px; font-size: 15px; color: var(--text); }
+        .select-input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+        .tag-btn { background: var(--card2); border: 0; color: var(--text); min-height: 38px; padding: 0 14px;
+            border-radius: 999px; font-size: 13px; font-weight: 600; font-family: inherit; }
+        .tag-btn:hover { background: var(--accent-soft); color: var(--text); }
+        .result-card { border-radius: var(--r-lg); padding: 22px; }
+        .result-card.allowed { background: var(--green-soft); border: 0; box-shadow: inset 0 0 0 1.5px var(--green-solid); color: var(--text); }
+        .result-card.forbidden { background: var(--red-soft); border: 0; box-shadow: inset 0 0 0 1.5px var(--red); color: var(--text); }
+        .result-card.allowed .result-status { color: var(--green); }
+        .result-card.forbidden .result-status { color: var(--red); }
+        .result-desc { color: var(--text2); font-size: 14px; opacity: 1; }
+        .rel-table { font-size: 13px; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden;
+            box-shadow: inset 0 0 0 1px var(--border); width: 100%; }
+        .rel-table th:nth-child(-n+2), .rel-table td[rowspan], .rel-table td[rowspan] + td, .rel-table td[colspan] { white-space: nowrap; }
+        .rel-table th, .rel-table td { border: 0; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+            padding: 10px 12px; color: var(--text2); vertical-align: middle; }
+        .rel-table tr > *:last-child { border-right: 0; }
+        .rel-table tbody tr:last-child td { border-bottom: 0; }
+        .rel-table th { background: var(--card2); color: var(--muted); font-weight: 800; }
+        .rel-table strong { color: var(--text); }
+        .tag-bad, .tag-good { border-radius: 999px; padding: 2px 9px; font-size: 12px; white-space: nowrap; }
+        .tag-bad { background: var(--red-soft); color: var(--red); }
+        .tag-good { background: var(--green-soft); color: var(--green); }
+        .footer { color: var(--muted); }
+        @media (max-width: 480px) { .search-card, .table-card { padding: 16px; } .rel-table th, .rel-table td { padding: 9px 7px; } .tag-bad, .tag-good { padding: 2px 7px; } }
+    </style>
 </head>
 <body>
 
 <!-- ── HERO ── -->
-<div class="hero">
-    <div class="hero-badge">🏢 5th STAGE RULES</div>
+<div class="site-hero">
+    <div class="site-eyebrow">🏢 5th STAGE RULES</div>
     <h1>五期社宅共住親屬資格試算速查</h1>
     <p>依據《社宅第五期 §30 條規》：非屬二等親內親屬（三等親以上或無親屬關係）方可共同承租</p>
 </div>
 
 <!-- ── 導覽條 ── -->
-<div class="nav-bar">
-    <a href="quest.html" class="nav-link">🌟 新人任務地圖</a>
-    <a href="download.html" class="nav-link">⚔️ 業務資源</a>
-    <a href="index.html" class="nav-link">📋 收件流程</a>
-    <a href="photo.html" class="nav-link">📷 拍照規範</a>
-</div>
+<nav class="site-nav" aria-label="網站導覽">
+    <div class="site-nav-in">
+        <a href="quest.html">🌟 新人地圖</a>
+        <a href="download.html">⚔️ 業務資源</a>
+        <a href="index.html">📋 收件流程</a>
+        <a href="photo.html">📷 拍照規範</a>
+        <a href="relation.html" aria-current="page">⚖️ 親屬試算</a>
+    </div>
+</nav>
 
 <div class="container">
 

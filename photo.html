@@ -402,22 +402,86 @@
         }
         .lb-trigger { cursor: zoom-in; }
     </style>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="theme.css">
+    <style id="page-theme">
+        .container { max-width: 760px; padding: 16px 16px 28px; }
+        .section-header { flex-wrap: wrap; gap: 10px; }
+        .section-title { font-size: 17px; font-weight: 800; }
+        .ctrl-btns { margin-bottom: 0; }
+        .ctrl-btn { background: var(--card2); border: 0; color: var(--text); min-height: 36px; padding: 0 12px;
+            border-radius: 999px; font-size: 13px; font-family: inherit; }
+        .ctrl-btn:hover { background: var(--accent-soft); color: var(--text); border-color: transparent; }
+        .photo-grid { grid-template-columns: 1fr !important; gap: 12px; }
+        .photo-card { background: var(--card); border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow); }
+        .photo-card::before { display: none; }
+        .card-header { padding: 16px; }
+        .card-num { width: 52px; height: 52px; border: 0 !important; border-radius: 14px; font-size: 24px; }
+        .photo-card[data-cat="1"] .card-num { background: var(--blue-soft); }
+        .photo-card[data-cat="2"] .card-num { background: var(--green-soft); }
+        .photo-card[data-cat="3"] .card-num { background: var(--orange-soft); }
+        .photo-card[data-cat="4"] .card-num { background: var(--red-soft); }
+        .photo-card[data-cat="5"] .card-num { background: var(--gold-soft); }
+        .photo-card[data-cat="6"] .card-num { background: var(--purple-soft); }
+        .card-cat { font-size: 12px; letter-spacing: .5px; }
+        .card-title { font-size: 18px; font-weight: 800; }
+        .photo-card.open .card-arrow { transform: rotate(-135deg); margin: 5px 6px 0 4px; }
+        .card-body-inner { border-top: 1px solid var(--border); padding: 2px 18px 20px; }
+        .rule-list li { color: var(--text2); font-size: 14px; border-bottom-color: var(--border); }
+        .rule-list li strong { color: var(--text); }
+        .alert-box { margin-top: 12px; }
+        .sample-photo-area { background: var(--card2); border: 1px dashed var(--border); border-radius: var(--r-md); }
+        .sample-photo-title { color: var(--text2); }
+        .sample-photo-placeholder { color: var(--muted); }
+        .heater-filter-btn { background: var(--card2); border: 0; color: var(--text); min-height: 38px; padding: 0 14px;
+            border-radius: 999px; font-size: 13px; font-family: inherit; }
+        .heater-filter-btn:hover { background: var(--accent-soft); border-color: transparent; }
+        .heater-filter-btn.active { background: var(--accent-solid); color: #fff; box-shadow: none; }
+        .shopee-section-title { color: var(--text); border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 800; flex-wrap: wrap; gap: 4px; }
+        .shopee-card { background: var(--card2); border: 0; border-radius: var(--r-md); }
+        .shopee-card:hover { border-color: transparent; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+        .shopee-badge { background: var(--accent-solid); border-radius: 999px; box-shadow: none; padding: 3px 9px; }
+        .shopee-badge.gold { background: #ffd60a; color: #1c1300; }
+        .shopee-img-wrap { background: var(--bg); }
+        .shopee-tag { color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 8px; }
+        .shopee-title { font-size: 13px; font-weight: 800; }
+        .shopee-footer-row { font-size: 11px; }
+        .shopee-btn { background: var(--accent-solid); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-family: inherit; }
+        .shopee-modal { background: rgba(0,0,0,.6); }
+        .shopee-modal-content { background: var(--card); border: 0; border-radius: var(--r-lg); }
+        .shopee-modal-header { background: var(--card); border-bottom: 1px solid var(--border); }
+        .shopee-modal-title { color: var(--text); }
+        .shopee-modal-close, .shopee-close-btn { background: var(--card2); color: var(--text); border: 0; white-space: nowrap; flex-shrink: 0;
+            border-radius: 999px; min-height: 36px; padding: 0 14px; font-size: 13px; font-weight: 700; font-family: inherit; }
+        .shopee-modal-close:hover, .shopee-close-btn:hover { background: var(--red); color: #fff; }
+        .shopee-nav-tab { background: var(--card2); border: 0; color: var(--muted); border-radius: 999px; min-height: 34px; font-family: inherit; }
+        .shopee-nav-tab.active { background: var(--accent-solid); color: #fff; }
+        .shopee-viewer-img { border: 0; border-radius: var(--r-md); }
+        .shopee-detail-box { background: var(--card2); border: 0; border-radius: var(--r-md); }
+        .shopee-detail-title { color: var(--green); }
+        .shopee-detail-list { color: var(--text2); font-size: 13px; }
+        .footer { color: var(--muted); }
+    </style>
 </head>
 <body>
 
 <!-- ── HERO ── -->
-<div class="hero">
-    <div class="hero-badge">📷 PHOTO SPECIFICATIONS</div>
+<div class="site-hero">
+    <div class="site-eyebrow">📷 PHOTO SPECIFICATIONS</div>
     <h1>社宅收件拍照規範與指南</h1>
     <p>星鴻包租代管 · 六大拍照要點審核規範</p>
 </div>
 
 <!-- ── 頂部快速導覽 ── -->
-<div class="nav-bar">
-    <a href="index.html" class="nav-link">📋 收件流程主頁</a>
-    <a href="download.html" class="nav-link">⚔️ 業務與表單下載</a>
-    <a href="quest.html" class="nav-link">🌟 新人任務地圖</a>
-</div>
+<nav class="site-nav" aria-label="網站導覽">
+    <div class="site-nav-in">
+        <a href="quest.html">🌟 新人地圖</a>
+        <a href="download.html">⚔️ 業務資源</a>
+        <a href="index.html">📋 收件流程</a>
+        <a href="photo.html" aria-current="page">📷 拍照規範</a>
+        <a href="relation.html">⚖️ 親屬試算</a>
+    </div>
+</nav>
 
 <!-- ── 主容器 ── -->
 <div class="container">
@@ -441,7 +505,7 @@
                     <div class="card-cat">ITEM 01 · 門牌與家門</div>
                     <div class="card-title">1. 門牌及大門照片</div>
                 </div>
-                <span class="card-arrow">▼</span>
+                <span class="card-arrow ui-chev"></span>
             </div>
             <div class="card-body" id="body1">
                 <div class="card-body-inner">
@@ -471,7 +535,7 @@
                     <div class="card-cat">ITEM 02 · 衛浴設備</div>
                     <div class="card-title">2. 衛浴三寶照片</div>
                 </div>
-                <span class="card-arrow">▼</span>
+                <span class="card-arrow ui-chev"></span>
             </div>
             <div class="card-body" id="body2">
                 <div class="card-body-inner">
@@ -499,7 +563,7 @@
                     <div class="card-cat">ITEM 03 · 通道與安全逃生</div>
                     <div class="card-title">3. 出入口及梯間照片</div>
                 </div>
-                <span class="card-arrow">▼</span>
+                <span class="card-arrow ui-chev"></span>
             </div>
             <div class="card-body" id="body3">
                 <div class="card-body-inner">
@@ -529,7 +593,7 @@
                     <div class="card-cat">ITEM 04 · 消防安全設備</div>
                     <div class="card-title">4. 滅火器及偵煙器</div>
                 </div>
-                <span class="card-arrow">▼</span>
+                <span class="card-arrow ui-chev"></span>
             </div>
             <div class="card-body" id="body4">
                 <div class="card-body-inner">
@@ -556,50 +620,50 @@
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:10px;">
 
                             <!-- 範例1：45度角全景 -->
-                            <div style="background:#1a1d2e; border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+                            <div style="background:var(--card2); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
                                 <div style="position:relative;">
-                                    <div style="position:absolute;top:6px;left:6px;z-index:2;background:linear-gradient(135deg,#ee4d2d,#ff7337);color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:4px;">拍法①</div>
+                                    <div style="position:absolute;top:6px;left:6px;z-index:2;background:var(--accent-solid);color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:4px;">拍法①</div>
                                     <img src="img/fire_ext_45deg.jpg" alt="滅火器45度角範例" style="width:100%;aspect-ratio:3/4;object-fit:cover;display:block;">
                                 </div>
                                 <div style="padding:8px 10px;">
                                     <div style="font-size:11px;font-weight:900;color:var(--text);margin-bottom:4px;">🧯 45° 全景拍法</div>
-                                    <div style="font-size:10px;color:var(--muted);line-height:1.5;">整支滅火器完整入鏡，同時帶到<strong style="color:#fce8a6;">標章與地址</strong>，讓審核一次看齊</div>
+                                    <div style="font-size:10px;color:var(--muted);line-height:1.5;">整支滅火器完整入鏡，同時帶到<strong style="color:var(--gold-text);">標章與地址</strong>，讓審核一次看齊</div>
                                 </div>
                             </div>
 
                             <!-- 範例2：合格標章特寫 -->
-                            <div style="background:#1a1d2e; border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+                            <div style="background:var(--card2); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
                                 <div style="position:relative;">
-                                    <div style="position:absolute;top:6px;left:6px;z-index:2;background:linear-gradient(135deg,#f5c842,#ffaa00);color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:4px;">拍法②</div>
+                                    <div style="position:absolute;top:6px;left:6px;z-index:2;background:#ffd60a;color:#1c1300;font-size:10px;font-weight:900;padding:2px 7px;border-radius:4px;">拍法②</div>
                                     <img src="img/fire_ext_badge.jpg" alt="滅火器合格標章特寫" style="width:100%;aspect-ratio:3/4;object-fit:cover;display:block;">
                                 </div>
                                 <div style="padding:8px 10px;">
                                     <div style="font-size:11px;font-weight:900;color:var(--text);margin-bottom:4px;">🔍 合格標章特寫</div>
-                                    <div style="font-size:10px;color:var(--muted);line-height:1.5;">⚠️ 手機開啟 <strong style="color:#fce8a6;">2 倍焦</strong> 拍攝，確保標章文字極度清晰</div>
+                                    <div style="font-size:10px;color:var(--muted);line-height:1.5;">⚠️ 手機開啟 <strong style="color:var(--gold-text);">2 倍焦</strong> 拍攝，確保標章文字極度清晰</div>
                                 </div>
                             </div>
 
                             <!-- 範例3：遠照 -->
-                            <div style="background:#1a1d2e; border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+                            <div style="background:var(--card2); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
                                 <div style="position:relative;">
-                                    <div style="position:absolute;top:6px;left:6px;z-index:2;background:linear-gradient(135deg,#ee4d2d,#ff7337);color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:4px;">拍法③</div>
+                                    <div style="position:absolute;top:6px;left:6px;z-index:2;background:var(--accent-solid);color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:4px;">拍法③</div>
                                     <img src="img/fire_ext_far.jpg" alt="滅火器遠照範例" class="lb-trigger" onclick="openLightbox(this.src, this.alt)" style="width:100%;aspect-ratio:3/4;object-fit:cover;display:block;">
                                 </div>
                                 <div style="padding:8px 10px;">
                                     <div style="font-size:11px;font-weight:900;color:var(--text);margin-bottom:4px;">📐 環境遠照</div>
-                                    <div style="font-size:10px;color:var(--muted);line-height:1.6;">距離不能太遠，要拍到室內陳列物。<strong style="color:#fce8a6;">1 倍焦</strong>拍攝即可</div>
-                                    <div style="margin-top:5px; padding:4px 7px; background:rgba(245,200,66,0.12); border-left:3px solid #f5c842; border-radius:3px; font-size:10px; color:#fce8a6; line-height:1.5;">⚠️ 拍攝角度需<strong>帶到滅火器上手寫地址的位置</strong>，讓審核確認地址正確</div>
+                                    <div style="font-size:10px;color:var(--muted);line-height:1.6;">距離不能太遠，要拍到室內陳列物。<strong style="color:var(--gold-text);">1 倍焦</strong>拍攝即可</div>
+                                    <div style="margin-top:5px; padding:4px 7px; background:var(--gold-soft); border-left:0; border-radius:8px; font-size:10px; color:var(--gold-text); line-height:1.5;">⚠️ 拍攝角度需<strong>帶到滅火器上手寫地址的位置</strong>，讓審核確認地址正確</div>
                                 </div>
                             </div>
 
                         </div><!-- /3-col grid for ①②③ -->
 
                         <!-- 拍法④：製造日期＋地址 — 全寬 5 張橫向捲動 -->
-                        <div style="margin-top:10px; background:#1a1d2e; border:1px solid #f5c842; border-radius:10px; overflow:hidden;">
-                            <div style="padding:8px 12px 6px; display:flex; align-items:center; gap:8px; border-bottom:1px solid rgba(245,200,66,0.25);">
-                                <div style="background:linear-gradient(135deg,#f5c842,#ffaa00);color:#000;font-size:10px;font-weight:900;padding:2px 8px;border-radius:4px;flex-shrink:0;">拍法④</div>
+                        <div style="margin-top:10px; background:var(--card2); border:1px solid var(--gold); border-radius:10px; overflow:hidden;">
+                            <div style="padding:8px 12px 6px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border);">
+                                <div style="background:#ffd60a;color:#1c1300;font-size:10px;font-weight:900;padding:2px 8px;border-radius:4px;flex-shrink:0;">拍法④</div>
                                 <div style="font-size:12px;font-weight:900;color:var(--text);">📅 製造日期 ＋ 地址（5 張範本）</div>
-                                <div style="font-size:10px;color:var(--muted);margin-left:auto;">兩項<strong style="color:#fce8a6;">必須同框</strong> · 送審時<strong style="color:#fce8a6;">裁切放大</strong></div>
+                                <div style="font-size:10px;color:var(--muted);margin-left:auto;">兩項<strong style="color:var(--gold-text);">必須同框</strong> · 送審時<strong style="color:var(--gold-text);">裁切放大</strong></div>
                             </div>
                             <div style="display:flex; gap:8px; overflow-x:auto; padding:10px 12px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;">
                                 <div style="flex:0 0 140px; scroll-snap-align:start; border-radius:8px; overflow:hidden; border:1px solid var(--border);">
@@ -639,7 +703,7 @@
                     <div class="card-cat">ITEM 05 · 熱水器設備</div>
                     <div class="card-title">5. 熱水器照片</div>
                 </div>
-                <span class="card-arrow">▼</span>
+                <span class="card-arrow ui-chev"></span>
             </div>
             <div class="card-body" id="body5">
                 <div class="card-body-inner">
@@ -893,7 +957,7 @@
                     <div class="card-cat">ITEM 06 · 室內家具與家電</div>
                     <div class="card-title">6. 室內設備照片</div>
                 </div>
-                <span class="card-arrow">▼</span>
+                <span class="card-arrow ui-chev"></span>
             </div>
             <div class="card-body" id="body6">
                 <div class="card-body-inner">

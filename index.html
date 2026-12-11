@@ -256,14 +256,59 @@
             transform: rotate(180deg);
         }
     </style>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="theme.css">
+    <style id="page-theme">
+        .container { max-width: 760px; padding: 16px 16px 28px; }
+        .category-title { color: var(--text); border-left: 0; padding-left: 2px; font-size: 17px; font-weight: 800; margin: 28px 0 10px; }
+        .category-title i { color: var(--accent); }
+        .card { background: var(--card); border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow); margin-bottom: 12px; }
+        .card-header { background: var(--card) !important; color: var(--text) !important; border-left: 0 !important;
+            padding: 14px 16px; min-height: 64px; font-size: 16px; font-weight: 800; gap: 10px; }
+        .card-header:hover { opacity: 1; }
+        .card-header .icon-group { gap: 12px; line-height: 1.4; }
+        .card-header .icon-group > i { width: 38px; height: 38px; border-radius: 11px; display: inline-grid; place-items: center;
+            font-size: 16px; flex-shrink: 0; background: var(--accent-soft); color: var(--accent); }
+        .type-间媒 .icon-group > i { background: var(--blue-soft); color: var(--blue); }
+        .type-包租 .icon-group > i { background: var(--orange-soft); color: var(--orange); }
+        .type-代管 .icon-group > i { background: var(--purple-soft); color: var(--purple); }
+        .type-房東 .icon-group > i { background: var(--green-soft); color: var(--green); }
+        .type-弱勢 .icon-group > i { background: var(--gold-soft); color: var(--gold); }
+        .arrow-icon { color: var(--muted); font-size: 14px; flex-shrink: 0; }
+        .card-content { background: var(--card); }
+        .card-body { border-top: 1px solid var(--border); color: var(--text2); font-size: 15px; line-height: 1.75; }
+        .card-body strong { color: var(--text); }
+        li::before { color: var(--muted); }
+        .sub-list li::before { color: var(--muted); opacity: .6; }
+        .badge-danger, .badge-warning, .badge-info { border-radius: 999px; padding: 2px 9px; font-size: 12px; }
+        .badge-danger { background: var(--red-soft); color: var(--red); }
+        .badge-warning { background: var(--gold-soft); color: var(--gold-text); }
+        .badge-info { background: var(--blue-soft); color: var(--blue); }
+        .copy-block { background: var(--pre-bg); border: 0; box-shadow: inset 0 0 0 1px var(--border); border-radius: var(--r-sm);
+            font-family: inherit; font-size: 14px; line-height: 1.75; color: var(--text2); padding: 48px 14px 14px; }
+        .btn-copy { background: var(--accent-soft); color: var(--accent); border: 0; border-radius: 999px; padding: 6px 12px;
+            font-size: 12px; font-weight: 700; font-family: inherit; top: 10px; right: 10px; }
+        .btn-copy:hover { background: var(--accent-soft); border-color: transparent; }
+        .image-placeholder { background: var(--card2); border: 1px dashed var(--border); color: var(--muted); border-radius: var(--r-md); }
+    </style>
 </head>
 <body>
 
+<div class="site-hero">
+    <h1>收件流程及注意事項</h1>
+    <p>星鴻包租代管－彰一處 內部進件防呆指南</p>
+</div>
+<nav class="site-nav" aria-label="網站導覽">
+    <div class="site-nav-in">
+        <a href="quest.html">🌟 新人地圖</a>
+        <a href="download.html">⚔️ 業務資源</a>
+        <a href="index.html" aria-current="page">📋 收件流程</a>
+        <a href="photo.html">📷 拍照規範</a>
+        <a href="relation.html">⚖️ 親屬試算</a>
+    </div>
+</nav>
+
 <div class="container">
-    <header>
-        <h1>收件流程及注意事項</h1>
-        <p>星鴻包租代管－彰一處 內部進件防呆指南</p>
-    </header>
 
     <!-- 間媒案件 (原第一大類移除了獨立標題標籤，改用卡片) -->
     <div class="card">
@@ -320,7 +365,7 @@
                             
                             <li style="margin-top: 8px;"><span class="badge-warning">情境 A：缺少月份繳租證明</span><br>
                                 業務必須上簽呈。<strong>上傳給主管審查時，必須傳齊以下 4 樣畫面：</strong>
-                                <div style="background-color: #fff9eb; border-left: 3px solid #f39c12; padding: 6px 12px; margin: 4px 0; font-size: 14px;">
+                                <div class="alert-box gold" style="margin: 6px 0; font-size: 14px;">
                                     1. 簽呈文字<br>
                                     2. 三名緊急聯絡人 (系統畫面截圖)<br>
                                     3. 其餘月份之轉帳截圖畫面<br>
@@ -332,7 +377,7 @@
                             <li style="margin-top: 8px;"><span class="badge-danger">情境 B：完全無法提供六個月繳租證明</span><br>
                                 必須提供保證人，且保證人與房客要<strong>一同辦理公證 + 簽呈</strong>。
                                 <strong>上傳給主管審查時，必須傳齊以下 3 樣畫面：</strong>
-                                <div style="background-color: #fdedec; border-left: 3px solid #e74c3c; padding: 6px 12px; margin: 4px 0; font-size: 14px;">
+                                <div class="alert-box" style="margin: 6px 0; font-size: 14px;">
                                     1. 簽呈文字<br>
                                     2. 三名緊急聯絡人 (系統畫面截圖)<br>
                                     3. 承租人及保證人之信任租畫面
@@ -549,7 +594,7 @@
             <i class="fa-solid fa-chevron-down arrow-icon"></i>
         </div>
         <div class="card-content">
-            <div class="card-body" style="background-color: #fdfefe;">
+            <div class="card-body">
                 <ul>
                     <li><span class="badge-danger">核心硬性要求</span> 弱勢戶進件必須提供有效的<strong>弱勢證明文件</strong>，並依下列分類嚴格核對：</li>
                     
