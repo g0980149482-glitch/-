@@ -651,14 +651,39 @@
         .docs-toggle #docsArrow { margin-left: 0; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
+        /* ══ 封面（新人闖關地圖）：深淺色都固定深色底 ══ */
+        .hero.cover { max-width: none; margin: 0; padding: 0; text-align: left; overflow: hidden; position: relative;
+            background: radial-gradient(520px 260px at 82% 30%, rgba(242,184,75,.10), rgba(0,0,0,0) 70%),
+                        linear-gradient(135deg, #0d1b2a 0%, #1a1d2e 60%, #12162a 100%);
+            border-bottom: 1px solid rgba(242,184,75,.18); color-scheme: dark; }
+        .hero.cover::after { display: none; }
+        .cv-in { max-width: 760px; margin: 0 auto; padding: 34px 20px 26px; display: flex; align-items: center; gap: 12px; }
+        .cv-text { flex: 1; min-width: 0; }
+        .cv-head { display: flex; align-items: center; gap: 14px; }
+        .cv-pin { width: 46px; height: 61px; flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(242,184,75,.28)); }
+        .cv-eyebrow { font-size: 19px; font-weight: 800; color: #fff; letter-spacing: 1.5px; line-height: 1.2; }
+        .hero.cover h1 { margin: 2px 0 0; font-size: 46px; line-height: 1.08; font-weight: 900; letter-spacing: 3px;
+            background: linear-gradient(180deg, #ffe29a 0%, #f2b84b 70%, #e0a237 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #f2b84b; }
+        .cv-sub { margin: 16px 0 0; font-size: 15px; line-height: 1.6; color: rgba(235,235,245,.62); }
+        .cv-sub b { color: #fff; font-weight: 800; }
+        .hero.cover .hero-creed { display: inline-block; margin-top: 14px; padding: 5px 14px; border-radius: 999px;
+            background: transparent; border: 1px solid rgba(242,184,75,.65); color: #f2c871; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+        .cv-path { display: none; }
+        .cv-lbl { font-size: 12px; font-weight: 700; fill: rgba(235,235,245,.5); font-family: inherit; }
+        @media (min-width: 720px) {
+            .cv-in { padding: 48px 20px 36px; }
+            .cv-pin { width: 54px; height: 72px; }
+            .cv-eyebrow { font-size: 22px; }
+            .hero.cover h1 { font-size: 60px; }
+            .cv-path { display: block; width: 340px; flex-shrink: 0; height: auto; }
+        }
         /* ══ 淺色模式（跟隨手機設定） ══ */
         @media (prefers-color-scheme: light) {
             :root { color-scheme: light; --bg:#f2f2f7; --bg2:#ffffff; --card:#ffffff; --card2:#f2f2f7; --border:rgba(60,60,67,.12);
                 --text:#1c1c1e; --muted:#6e6e73; --green:#248a3d; --gold:#9a6700; --red:#d70015; --blue:#0060df; --orange:#c25700;
                 --mode:#5856d6; --mode-solid:#5856d6; --mode-ink:#fff; --mode-soft:rgba(88,86,214,.12); --mode-glow:rgba(88,86,214,.16); }
             body.mode-direct { --mode:#c25700; --mode-solid:#ff9500; --mode-ink:#1f1300; --mode-soft:rgba(255,149,0,.16); --mode-glow:rgba(255,149,0,.18); }
-            .hero h1 { color: #1c1c1e; -webkit-text-fill-color: #1c1c1e; }
-            .hero-creed { background: rgba(255,204,0,.24); color: #7a5200; }
             .casebar { background: rgba(242,242,247,.92); }
             .cb-row select, .icon-btn { background-color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
             .casebar .mode-switch { background: rgba(118,118,128,.12); }
@@ -715,11 +740,40 @@
 <body>
 
 <!-- ── HERO ── -->
-<div class="hero">
-    <h1>🌟 星鴻新人業績地圖</h1>
-    <p>結訓後 32 天，從零到第一張合約完成</p>
-    <div class="hero-creed">唯一信條：「誠信」</div>
-</div>
+<header class="hero cover">
+  <div class="cv-in">
+    <div class="cv-text">
+      <div class="cv-head">
+        <svg class="cv-pin" viewBox="0 0 48 64" aria-hidden="true">
+          <defs><linearGradient id="pinGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#f2b84b"/><stop offset="1" stop-color="#c98a1c"/></linearGradient></defs>
+          <ellipse cx="24" cy="60" rx="9" ry="2.6" fill="rgba(0,0,0,.45)"/>
+          <path d="M24 2C12.4 2 3 11.2 3 22.6 3 37.4 20.6 55.2 22.6 57.2a2 2 0 0 0 2.8 0C27.4 55.2 45 37.4 45 22.6 45 11.2 35.6 2 24 2z" fill="url(#pinGold)"/>
+          <circle cx="24" cy="22" r="8" fill="#141826"/>
+          <path d="M14 10.5c3-3.2 7-4.6 11-4.3" stroke="rgba(255,255,255,.55)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="cv-eyebrow">✦ 星鴻新人</div>
+          <h1>業績地圖</h1>
+        </div>
+      </div>
+      <p class="cv-sub">結訓後 <b>32 天</b>，從零到第一張合約完成</p>
+      <div class="hero-creed">唯一信條：「誠信」</div>
+    </div>
+    <svg class="cv-path" viewBox="0 0 340 200" aria-hidden="true">
+      <path d="M26 168 C 90 168, 96 112, 150 116 S 214 150, 246 102 S 268 48, 296 44" fill="none"
+            stroke="rgba(242,184,75,.42)" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+      <circle cx="150" cy="116" r="3" fill="rgba(242,184,75,.4)"/>
+      <circle cx="246" cy="102" r="3" fill="rgba(242,184,75,.4)"/>
+      <circle cx="26" cy="168" r="6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+      <text x="26" y="192" text-anchor="middle" class="cv-lbl">結訓</text>
+      <path d="M296 44c-5.5 0-10 4.3-10 9.6 0 7 8.4 15.4 9.3 16.3a1 1 0 0 0 1.4 0c.9-.9 9.3-9.3 9.3-16.3 0-5.3-4.5-9.6-10-9.6z"
+            transform="translate(0 -26)" fill="rgba(242,184,75,.8)"/>
+      <circle cx="296" cy="27.5" r="3.4" fill="#141826"/>
+      <text x="296" y="66" text-anchor="middle" class="cv-lbl">第一張合約</text>
+    </svg>
+  </div>
+</header>
 
 <!-- ── 案件列（黏頂） ── -->
 <div class="casebar" id="casebar">
