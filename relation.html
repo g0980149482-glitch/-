@@ -340,7 +340,7 @@
     };
 
     function checkRelation() {
-        const val = document.getElementById('relInput').value;
+        const val = document.getElementById('relSelect').value;
         const resCard = document.getElementById('resultCard');
         const iconEl = document.getElementById('resIcon');
         const titleEl = document.getElementById('resTitle');
@@ -368,7 +368,7 @@
     }
 
     function quickCheck(val) {
-        document.getElementById('relInput').value = val;
+        document.getElementById('relSelect').value = val;
         checkRelation();
     }
 </script>
