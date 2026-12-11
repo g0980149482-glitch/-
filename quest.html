@@ -428,113 +428,306 @@
             background: rgba(0,212,170,.1); border: 1px solid rgba(0,212,170,.3); color: #7fffd4;
             padding: 10px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; margin-bottom: 8px;
         }
+
+        /* ══ 介面優化範本 ══ */
+        .hero { padding: 18px 20px 16px; }
+        .casebar { position: sticky; top: 0; z-index: 50; background: rgba(15,17,23,.96);
+            -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+            border-bottom: 1px solid var(--border); }
+        .casebar-in { max-width: 760px; margin: 0 auto; padding: 10px 14px 12px; }
+        .cb-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .cb-row select { flex: 1; min-width: 0; height: 44px; background: var(--card); color: var(--text);
+            border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 700; }
+        .icon-btn { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+            color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;
+            text-decoration: none; list-style: none; font-weight: 900; }
+        .cb-menu { position: relative; }
+        .cb-menu summary::-webkit-details-marker { display: none; }
+        .cb-pop { position: absolute; right: 0; top: 50px; background: #23283f; border: 1px solid var(--border); border-radius: 12px;
+            padding: 6px; min-width: 190px; box-shadow: 0 12px 32px rgba(0,0,0,.55); z-index: 60; }
+        .cb-pop button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text);
+            font: inherit; font-size: 15px; padding: 12px; border-radius: 8px; cursor: pointer; }
+        .cb-pop button:hover { background: rgba(255,255,255,.06); }
+        .cb-pop .danger { color: var(--red); }
+        .casebar .mode-switch { margin: 0; padding: 4px; gap: 4px; border-radius: 11px; }
+        .casebar .mode-btn { padding: 9px 8px; font-size: 14px; }
+        .casebar .mode-btn small { display: none; }
+        .cb-bar { height: 3px; border-radius: 0; background: transparent; }
+        .cb-bar .progress-fill { border-radius: 0; }
+        .container { max-width: 760px; }
+        .steps-grid { grid-template-columns: 1fr !important; gap: 12px; }
+        .next-card { background: linear-gradient(135deg, rgba(108,99,255,.2), rgba(0,212,170,.07)); border: 1px solid rgba(108,99,255,.55);
+            border-radius: 16px; padding: 14px 16px; margin: 4px 0 10px; cursor: pointer; }
+        .next-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .nc-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+        .nc-top #prog-text { color: #c3bdff; }
+        .nc-main { display: flex; align-items: center; gap: 12px; }
+        .nc-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(108,99,255,.28); display: flex;
+            align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .nc-step { font-size: 12px; color: #a9a3ff; font-weight: 700; letter-spacing: .5px; }
+        .nc-title { font-size: 18px; font-weight: 900; line-height: 1.3; }
+        .nc-left { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .nc-go { margin-left: auto; background: var(--accent); color: #fff; font-weight: 900; font-size: 14px; padding: 10px 14px;
+            border-radius: 10px; white-space: nowrap; }
+        .report-btn { width: 100%; min-height: 44px; background: rgba(6,199,85,.12); color: #4ee08a; border: 1px solid rgba(6,199,85,.45);
+            border-radius: 12px; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer; margin-bottom: 18px; }
+        .badge-current { background: var(--accent); color: #fff; }
+        .step-card { scroll-margin-top: 120px; }
+        .step-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(108,99,255,.2); }
+        .step-card.todo::before { background: var(--border); }
+        .step-card.todo .step-num { background: rgba(255,255,255,.04); border-color: var(--border); }
+        .step-card.todo .step-day { color: var(--muted); }
+        .step-card.todo .step-title { color: #c5c9e6; }
+        .step-header:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+        .container .docs-card { background: none; border: 0; padding: 0; margin-top: 20px; }
+        .docs-toggle { text-align: left; }
+        .docs-toggle small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+        .tools, .docs-card { margin-top: 28px; scroll-margin-top: 130px; }
+        .tools h2 { font-size: 16px; font-weight: 900; margin-bottom: 4px; }
+        .tools-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin: 14px 0 8px; }
+        .tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+        @media (min-width: 600px) { .tool-grid { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+        .tool { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+            padding: 12px 4px 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            color: var(--text); text-decoration: none; min-height: 84px; }
+        .tool:hover { border-color: var(--accent); }
+        .ti { font-size: 24px; line-height: 1; }
+        .tt { font-size: 12px; font-weight: 700; line-height: 1.3; }
+        .ts { font-size: 10px; color: var(--gold); line-height: 1.3; }
+        .tool.ext::after { content: '↗'; position: absolute; top: 5px; right: 7px; font-size: 10px; color: var(--muted); }
+        @media (prefers-reduced-motion: reduce) { .step-body, .progress-fill, .step-arrow { transition: none; } }
+
+        /* ══ 視覺：顏色與形狀 ══ */
+        :root { --bg:#0b0c10; --bg2:#12141b; --card:#181b24; --card2:#22262f; --border:rgba(255,255,255,.08);
+            --accent:#7d7aff; --green:#30d158; --gold:#ffd60a; --red:#ff453a; --orange:#ff9f0a; --blue:#0a84ff;
+            --text:#f2f2f7; --muted:#98989f; --mode:#7d7aff; --mode-solid:#5e5ce6; --mode-ink:#fff; --mode-soft:rgba(125,122,255,.16);
+            --r-lg:20px; --r-md:14px; --r-sm:10px; }
+        body.mode-direct { --mode:#ff9f0a; --mode-solid:#ff9f0a; --mode-ink:#1c1300; --mode-soft:rgba(255,159,10,.16); }
+        .hero { background: var(--bg); border-bottom: 0; padding: 22px 20px 12px; }
+        .hero::after { display: none; }
+        .hero h1 { background: none; -webkit-text-fill-color: #fff; color: #fff; font-size: 22px; letter-spacing: .5px; }
+        .hero-creed { background: none; border: 0; padding: 0; margin-top: 6px; color: var(--gold); }
+        .casebar { background: rgba(11,12,16,.94); }
+        .cb-row select, .icon-btn { background: var(--card2); border-color: transparent; border-radius: 12px; }
+        .casebar .mode-switch { background: rgba(118,118,128,.2); border: 0; border-radius: 12px; padding: 3px; }
+        .casebar .mode-btn { border: 0; border-radius: 9px; color: var(--muted); transition: background .2s, color .2s; }
+        .casebar .mode-btn.active[data-mode] { background: var(--mode-solid); color: var(--mode-ink); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+        .cb-bar .progress-fill { background: var(--mode); }
+        .next-card { border: 0; border-radius: var(--r-lg); background: linear-gradient(180deg, var(--mode-soft), rgba(0,0,0,0) 85%), var(--card);
+            box-shadow: inset 0 0 0 1.5px var(--mode); }
+        .nc-icon { background: var(--mode-soft); border-radius: 50%; }
+        .nc-step, .nc-top #prog-text { color: var(--mode); }
+        .nc-go { background: var(--mode-solid); color: var(--mode-ink); border-radius: 999px; padding: 10px 18px; }
+        .report-btn { background: rgba(48,209,88,.13); color: var(--green); border: 0; border-radius: 999px; }
+        .steps-grid { position: relative; }
+        .steps-grid::before { content: ''; position: absolute; left: 46px; top: 40px; bottom: 40px; width: 2px;
+            background: rgba(255,255,255,.09); border-radius: 2px; }
+        .step-card { z-index: 1; border: 0; border-radius: var(--r-lg); background: var(--card); }
+        .step-card::before { display: none; }
+        .step-num { width: 52px; height: 52px; font-size: 22px; border: 0 !important; border-radius: 50%; position: relative; isolation: isolate;
+            background: conic-gradient(var(--ring, var(--mode)) calc(var(--pct, 0) * 3.6deg), rgba(255,255,255,.1) 0) !important; }
+        .step-num::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--card2); z-index: -1; }
+        .step-card.done .step-num { --ring: var(--green); }
+        .step-card.done .step-num::before { background: #1b2b21; }
+        .step-card.current .step-num::before { background: color-mix(in srgb, var(--mode) 22%, var(--card2)); }
+        .step-card.current { box-shadow: 0 0 0 1.5px var(--mode), 0 12px 32px rgba(0,0,0,.4); }
+        .step-day { color: var(--muted) !important; letter-spacing: .5px; }
+        .step-card.current .step-day { color: var(--mode) !important; }
+        .step-card.done .step-day { color: var(--green) !important; }
+        .step-card.done .step-title, .step-card.todo .step-title { color: #c7c7cc; }
+        .step-badge { border-radius: 999px; }
+        .badge-current { background: var(--mode-solid); color: var(--mode-ink); }
+        .badge-done { background: rgba(48,209,88,.15); color: var(--green); }
+        .badge-active { background: var(--mode-soft); color: var(--mode); }
+        .badge-locked { background: rgba(255,255,255,.06); color: var(--muted); }
+        .step-arrow { font-size: 0; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+            transform: rotate(45deg); margin: 0 6px 5px 4px; }
+        .step-card.open .step-arrow { transform: rotate(-135deg); margin: 5px 6px 0 4px; }
+        .step-body-inner { border-top: 1px solid var(--border); }
+        .concept-box, .step-card.done .concept-box { background: var(--card2); border-left: 0; border-radius: var(--r-md); color: #d1d1d6; }
+        .alert-box { border-left: 0; border-radius: var(--r-md); }
+        .checklist li { font-size: 14px; padding: 10px 0; border-bottom-color: var(--border); }
+        .checklist input[type=checkbox], .doc-list input[type=checkbox] { -webkit-appearance: none; appearance: none;
+            width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); background: transparent;
+            margin-top: 0; display: grid; place-content: center; transition: background .15s, border-color .15s; }
+        .checklist input[type=checkbox]:checked { background: var(--mode-solid); border-color: var(--mode-solid); }
+        .doc-list input[type=checkbox]:checked { background: var(--green); border-color: var(--green); }
+        .checklist input[type=checkbox]:checked::after, .doc-list input[type=checkbox]:checked::after { content: ''; width: 5px; height: 10px;
+            border: solid var(--mode-ink); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+        .doc-list input[type=checkbox]:checked::after { border-color: #fff; }
+        .checklist input:focus-visible, .doc-list input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .res-btn { border: 0; border-radius: var(--r-md); }
+        .goal-box { background: transparent; border: 1px dashed rgba(255,214,10,.35); border-radius: var(--r-md); }
+        .docs-toggle { background: var(--card); border: 0; border-radius: var(--r-lg); color: var(--text); padding: 16px; }
+        .cond-group, .doc-group { background: var(--card); border: 0; border-radius: var(--r-md); }
+        .tool { background: var(--card); border: 0; border-radius: var(--r-md); }
+        .tool .ti { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 22px;
+            background: rgba(125,122,255,.16); margin-bottom: 2px; }
+        .tool.ext .ti { background: rgba(10,132,255,.15); }
+        .finale { border-radius: var(--r-lg); }
+
+        /* ══ 全面設計：字體、背景、所有元件 ══ */
+        :root { --mode-glow: rgba(94,92,230,.32); color-scheme: dark; }
+        body.mode-direct { --mode-glow: rgba(255,159,10,.22); }
+        html { scroll-behavior: smooth; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+            -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+            background: radial-gradient(900px 420px at 50% -180px, var(--mode-glow), rgba(0,0,0,0) 70%) no-repeat, var(--bg); }
+        ::selection { background: var(--mode-soft); }
+        :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .hero { max-width: 760px; margin: 0 auto; text-align: left; background: none; padding: 30px 16px 14px; }
+        .hero h1 { font-size: 28px; font-weight: 900; letter-spacing: .3px; margin-bottom: 4px; }
+        .hero p { font-size: 14px; color: var(--muted); }
+        .hero-creed { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px;
+            background: rgba(255,214,10,.12); color: var(--gold); font-size: 12px; font-weight: 800; }
+        .cb-row select { -webkit-appearance: none; appearance: none; padding-right: 38px; background-color: var(--card2);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2398989f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 14px center; }
+        .container { padding: 14px 16px 28px; }
+        .step-title { font-size: 18px; font-weight: 800; }
+        .step-progress { font-size: 13px; }
+        .step-body-inner { padding: 2px 18px 20px; }
+        .mini-label { font-size: 12px; font-weight: 800; letter-spacing: .5px; color: var(--muted); margin: 20px 0 6px; }
+        .concept-box { font-size: 14px; line-height: 1.75; padding: 12px 14px; margin: 16px 0 4px; }
+        .checklist label { line-height: 1.6; }
+        .alert-box { background: rgba(255,69,58,.12); color: #ffb4ae; padding: 12px 14px; font-size: 13px; line-height: 1.75; }
+        .alert-box.gold { background: rgba(255,214,10,.10); color: #ffe8a3; }
+        .alert-box.blue { background: rgba(10,132,255,.13); color: #b5d8ff; }
+        .alert-box a { color: #fff; text-underline-offset: 3px; }
+        .res-btn, .res-btn.purple, .res-btn.teal, .res-btn.gold { background: var(--card2); color: var(--text); border: 0;
+            border-radius: var(--r-md); padding: 10px 14px; min-height: 54px; font-size: 14px; transition: background .15s, transform .12s; }
+        .res-btn:hover { opacity: 1; background: #2a2f3a; }
+        .res-btn .ri { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px;
+            background: rgba(125,122,255,.18); }
+        .res-btn.teal .ri { background: rgba(48,209,88,.16); }
+        .res-btn.gold .ri { background: rgba(255,214,10,.16); }
+        .res-btn .ra { font-size: 0; width: 8px; height: 8px; opacity: 1; border-right: 2px solid var(--muted);
+            border-top: 2px solid var(--muted); transform: rotate(45deg); margin-right: 4px; }
+        .goal-box { color: #f0e2a0; font-size: 13px; padding: 12px 14px; }
+        .copy-card { background: var(--card2); border-radius: var(--r-md); padding: 14px; margin-bottom: 10px; }
+        .copy-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .copy-title { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.4; }
+        .copy-btn { flex-shrink: 0; min-height: 34px; background: var(--mode-soft); color: var(--mode); border: 0; border-radius: 999px;
+            padding: 7px 14px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+        .copy-pre { font-family: inherit; font-size: 13px; color: #d1d1d6; white-space: pre-wrap; word-break: break-word; margin: 0;
+            line-height: 1.75; background: rgba(0,0,0,.28); padding: 12px 14px; border-radius: var(--r-sm); }
+        .copy-btn.copied, .report-btn.copied { background: var(--green); color: #03200d; }
+        .sub-block { border: 0; background: rgba(255,159,10,.07); box-shadow: inset 0 0 0 1px rgba(255,159,10,.28);
+            border-radius: 16px; padding: 4px 14px 12px; }
+        .sub-block > .mini-label { color: var(--orange); }
+        .step-link-btn { background: rgba(48,209,88,.13); color: var(--green); border: 0; border-radius: var(--r-md);
+            min-height: 50px; font-size: 14px; font-weight: 800; padding: 12px 16px; }
+        .docs-toggle { font-size: 15px; min-height: 60px; }
+        .docs-toggle small { font-size: 12px; }
+        .cond-group input { accent-color: var(--mode); }
+        .cond-title { color: var(--muted); font-weight: 800; }
+        .doc-group h3 { font-size: 14px; }
+        .docs-btn { background: var(--green); color: #03200d; border: 0; border-radius: 999px; min-height: 44px; padding: 10px 18px; font-size: 14px; }
+        .docs-note { font-size: 12px; }
+        .finale { border: 0; background: linear-gradient(180deg, rgba(255,214,10,.16), rgba(255,214,10,.02)), var(--card);
+            box-shadow: inset 0 0 0 1px rgba(255,214,10,.35); padding: 28px 20px; margin-top: 16px; }
+        .finale h2 { font-size: 20px; }
+        .finale p { font-size: 14px; }
+        .step-header, .tool, .res-btn, .next-card, .report-btn, .mode-btn, .icon-btn { transition: transform .12s ease; }
+        .step-header:active, .tool:active, .res-btn:active, .next-card:active, .report-btn:active, .icon-btn:active { transform: scale(.98); }
+        .next-card.all-done { box-shadow: inset 0 0 0 1.5px var(--green); background: linear-gradient(180deg, rgba(48,209,88,.16), rgba(0,0,0,0) 85%), var(--card); cursor: default; }
+        .next-card.all-done #prog-text { color: var(--green); }
+        #docsArrow { font-size: 0; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+            transform: rotate(45deg); margin: 0 6px 5px 10px; flex-shrink: 0; transition: transform .2s; }
+        .docs-toggle[aria-expanded="true"] #docsArrow { transform: rotate(-135deg); margin: 5px 6px 0 10px; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+        /* ══ 淺色模式（跟隨手機設定） ══ */
+        @media (prefers-color-scheme: light) {
+            :root { color-scheme: light; --bg:#f2f2f7; --bg2:#ffffff; --card:#ffffff; --card2:#f2f2f7; --border:rgba(60,60,67,.12);
+                --text:#1c1c1e; --muted:#6e6e73; --green:#248a3d; --gold:#9a6700; --red:#d70015; --blue:#0060df; --orange:#c25700;
+                --mode:#5856d6; --mode-solid:#5856d6; --mode-ink:#fff; --mode-soft:rgba(88,86,214,.12); --mode-glow:rgba(88,86,214,.16); }
+            body.mode-direct { --mode:#c25700; --mode-solid:#ff9500; --mode-ink:#1f1300; --mode-soft:rgba(255,149,0,.16); --mode-glow:rgba(255,149,0,.18); }
+            .hero h1 { color: #1c1c1e; -webkit-text-fill-color: #1c1c1e; }
+            .hero-creed { background: rgba(255,204,0,.24); color: #7a5200; }
+            .casebar { background: rgba(242,242,247,.92); }
+            .cb-row select, .icon-btn { background-color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+            .casebar .mode-switch { background: rgba(118,118,128,.12); }
+            .casebar .mode-btn.active[data-mode] { box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+            .cb-pop { background: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+            .cb-pop button:hover { background: rgba(0,0,0,.05); }
+            .step-card, .tool, .docs-toggle, .cond-group, .doc-group { box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+            .next-card { box-shadow: inset 0 0 0 1.5px var(--mode), 0 1px 3px rgba(0,0,0,.06); }
+            .step-card.current { box-shadow: 0 0 0 1.5px var(--mode), 0 8px 24px rgba(0,0,0,.08); }
+            .steps-grid::before { background: rgba(60,60,67,.15); }
+            .step-num { background: conic-gradient(var(--ring, var(--mode)) calc(var(--pct, 0) * 3.6deg), rgba(60,60,67,.12) 0) !important; }
+            .step-num::before { background: #f2f2f7; }
+            .step-card.done .step-num { --ring: #34c759; }
+            .step-card.done .step-num::before { background: #e8f7ec; }
+            .step-card.done .step-title, .step-card.todo .step-title { color: #3a3a3c; }
+            .badge-done { background: rgba(52,199,89,.16); }
+            .badge-locked { background: rgba(118,118,128,.12); }
+            .checklist li, .doc-list li, .cond-group label { color: #1c1c1e; }
+            .checklist input[type=checkbox], .doc-list input[type=checkbox] { border-color: rgba(60,60,67,.3); }
+            .doc-list input[type=checkbox]:checked { background: #34c759; border-color: #34c759; }
+            .concept-box, .step-card.done .concept-box { color: #3a3a3c; }
+            .alert-box { background: rgba(255,59,48,.10); color: #a1000f; }
+            .alert-box.gold { background: rgba(255,204,0,.2); color: #5c4000; }
+            .alert-box.blue { background: rgba(0,122,255,.10); color: #00449e; }
+            .alert-box b { color: #1c1c1e; }
+            .alert-box a { color: inherit; }
+            .res-btn:hover { background: #e9e9ee; }
+            .res-btn .ri { background: rgba(88,86,214,.14); }
+            .res-btn.teal .ri { background: rgba(52,199,89,.18); }
+            .res-btn.gold .ri { background: rgba(255,204,0,.26); }
+            .goal-box { color: #5c4000; border-color: rgba(154,103,0,.4); }
+            .copy-pre { background: #fff; color: #1c1c1e; box-shadow: inset 0 0 0 1px var(--border); }
+            .copy-btn.copied, .report-btn.copied, .docs-btn { background: #34c759; color: #03200d; }
+            .report-btn, .step-link-btn { background: rgba(52,199,89,.16); color: #1d7a35; }
+            .sub-block { background: rgba(255,149,0,.08); box-shadow: inset 0 0 0 1px rgba(255,149,0,.4); }
+            .sub-block > .mini-label { color: #c25700; }
+            .tool .ti { background: rgba(88,86,214,.12); }
+            .tool.ext .ti { background: rgba(0,122,255,.10); }
+            .ts { color: #9a6700; }
+            .finale { background: linear-gradient(180deg, rgba(255,204,0,.24), rgba(255,204,0,.04)), #fff; box-shadow: inset 0 0 0 1px rgba(154,103,0,.3); }
+            .finale h2 { color: #7a5200; }
+            .next-card.all-done { box-shadow: inset 0 0 0 1.5px #34c759; background: linear-gradient(180deg, rgba(52,199,89,.14), rgba(255,255,255,0) 85%), #fff; }
+            .next-card.all-done #prog-text { color: #1d7a35; }
+        }
     </style>
 </head>
 <body>
 
 <!-- ── HERO ── -->
 <div class="hero">
-    <div class="hero-badge">⚔️ ACHIEVEMENT MAP</div>
     <h1>🌟 星鴻新人業績地圖</h1>
     <p>結訓後 32 天，從零到第一張合約完成</p>
     <div class="hero-creed">唯一信條：「誠信」</div>
-    <div class="mode-tag" id="modeTag">目前流程：🏠 招租件</div>
 </div>
 
-<!-- ── 整體進度 ── -->
-<div class="progress-section">
-    <div class="progress-header">
-        <span class="progress-label">🎯 整體完成進度</span>
-        <span class="progress-count" id="prog-text">計算中...</span>
-    </div>
-    <div class="progress-bar">
-        <div class="progress-fill" id="prog-fill"></div>
-    </div>
-</div>
-
-<!-- ── 快速連結 ── -->
-<div class="quick-links">
-    <a href="download.html" class="quick-link">
-        <span class="ql-icon">⚔️</span>
-        <span class="ql-text">業務資源<span class="ql-sub">話術 / 行銷DM</span></span>
-        <span>→</span>
-    </a>
-    <a href="index.html" class="quick-link">
-        <span class="ql-icon">📋</span>
-        <span class="ql-text">收件流程<span class="ql-sub">東客對話</span></span>
-        <span>→</span>
-    </a>
-    <a href="photo.html" class="quick-link">
-        <span class="ql-icon">📷</span>
-        <span class="ql-text">拍照規範<span class="ql-sub">拍照要點</span></span>
-        <span>→</span>
-    </a>
-    <a href="relation.html" class="quick-link">
-        <span class="ql-icon">⚖️</span>
-        <span class="ql-text">親屬試算<span class="ql-sub">五期共住資格</span></span>
-        <span>→</span>
-    </a>
-</div>
-
-<!-- ── 新人快速入口 ── -->
-<section id="newcomer-dashboard">
-    <h2>🚀 新人快速入口</h2>
-    <div class="dash-grid">
-        <div class="dash-card" data-url="https://skyfunsystem.com/Home/Index"><span class="dash-icon">🏢</span><span class="dash-title">星鴻系統</span></div>
-        <div class="dash-card" data-url="https://toolbox.skyfunsystem.com/?page=rent"><span class="dash-icon">🧰</span><span class="dash-title">星鴻工具箱-租金水準試算器</span><span class="dash-sub">牛牛帳號登入・無須註冊</span></div>
-        <div class="dash-card" data-url="https://lvr.land.moi.gov.tw/"><span class="dash-icon">🔍</span><span class="dash-title">實價登入查詢</span></div>
-        <div class="dash-card" data-url="https://easymap.moi.gov.tw/Index"><span class="dash-icon">🗺️</span><span class="dash-title">地籍圖</span></div>
-        <div class="dash-card" data-url="https://pip.moi.gov.tw/Publicize/Info/B1021"><span class="dash-icon">🧮</span><span class="dash-title">300 億試算</span></div>
-        <div class="dash-card" data-url="https://has.nlma.gov.tw/house300e/"><span class="dash-icon">📝</span><span class="dash-title">300 億申請</span></div>
-        <div class="dash-card" data-url="https://judgment.judicial.gov.tw/FJUD/default.aspx"><span class="dash-icon">⚖️</span><span class="dash-title">法源網查詢</span></div>
-        <div class="dash-card" data-url="https://ep.land.nat.gov.tw/Home/Index2"><span class="dash-icon">📑</span><span class="dash-title">調閱一類</span></div>
-        <div class="dash-card" data-url="https://e-pay.hinet.net/"><span class="dash-icon">💳</span><span class="dash-title">購買點數</span></div>
-    </div>
-    <div class="dash-notice">
-        💡 <strong>提醒：</strong>使用「星鴻工具箱-租金水準試算器」時，新人寶寶們請先使用<strong>牛牛帳號</strong>登入即可，無須註冊！
-    </div>
-</section>
-
-<!-- ── 案件管理與切換專區 ── -->
-<div class="case-management-section" style="background: var(--bg2); border-bottom: 1px solid var(--border); padding: 14px 20px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <span style="font-size: 13px; font-weight: 700; color: var(--gold);">🏢 業務案件進度切換器</span>
-        <button onclick="createNewCase()" style="background: var(--accent); color: white; border: none; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">➕ 新增案件</button>
-    </div>
-    <!-- 招租／直媒切換（依案件記住） -->
-    <div class="mode-switch" role="group" aria-label="案件流程類型">
-        <button type="button" class="mode-btn active" data-mode="lease" onclick="setMode('lease')" aria-pressed="true">🏠 招租件<small>還沒有房客，要招租帶看</small></button>
-        <button type="button" class="mode-btn" data-mode="direct" onclick="setMode('direct')" aria-pressed="false">🤝 直媒件<small>屋主已有房客，免帶看</small></button>
-    </div>
-    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px;">
-        <select id="caseSelect" onchange="switchCase(this.value)" style="flex: 1; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;">
-            <!-- JS 動態生成案件清單 -->
-        </select>
-        <button onclick="deleteCurrentCase()" style="background: rgba(255,77,109,.15); color: var(--red); border: 1px solid var(--red); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">🗑️ 刪除</button>
-    </div>
-    <!-- 一鍵複製 LINE 報告按鈕 -->
-    <button onclick="copyCaseReport(this)" style="width: 100%; background: linear-gradient(135deg, #06C755, #00A74A); color: white; border: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 8px rgba(6,199,85,.3);">
-        💬 複製此案件進度報告（傳送至 LINE 給主管）
-    </button>
-</div>
-
-<!-- ── 本案收件清單 ── -->
-<section class="docs-card" id="docsCard">
-    <button type="button" class="docs-toggle" id="docsToggle" onclick="toggleDocs()" aria-expanded="false" aria-controls="docsBody">
-        <span>📋 本案收件清單（勾條件，列出這案要收的文件）</span><span id="docsArrow">▼</span>
-    </button>
-    <div class="docs-body" id="docsBody" hidden>
-        <div class="docs-cond" id="docsCond"></div>
-        <div class="docs-out" id="docsOut"></div>
-        <div class="docs-actions">
-            <button type="button" class="docs-btn" onclick="copyMissingDocs(this)">💬 複製缺件清單（只列未勾）</button>
-            <span class="docs-note" id="docsCount"></span>
+<!-- ── 案件列（黏頂） ── -->
+<div class="casebar" id="casebar">
+  <div class="casebar-in">
+    <div class="cb-row">
+      <select id="caseSelect" onchange="switchCase(this.value)" aria-label="目前案件"></select>
+      <a class="icon-btn" href="#tools" aria-label="常用工具" title="常用工具">🧰</a>
+      <details class="cb-menu"><summary class="icon-btn" aria-label="案件操作">⋯</summary>
+        <div class="cb-pop">
+          <button type="button" onclick="this.closest('details').open=false;createNewCase()">➕ 新增案件</button>
+          <button type="button" class="danger" onclick="this.closest('details').open=false;deleteCurrentCase()">🗑️ 刪除此案件</button>
         </div>
+      </details>
     </div>
-</section>
+    <div class="mode-switch" role="group" aria-label="案件流程類型">
+      <button type="button" class="mode-btn active" data-mode="lease" onclick="setMode('lease')" aria-pressed="true" title="還沒有房客，要招租帶看">🏠 招租件<small>還沒有房客，要招租帶看</small></button>
+      <button type="button" class="mode-btn" data-mode="direct" onclick="setMode('direct')" aria-pressed="false" title="屋主已有房客，免帶看">🤝 直媒件<small>屋主已有房客，免帶看</small></button>
+    </div>
+  </div>
+  <div class="progress-bar cb-bar"><div class="progress-fill" id="prog-fill"></div></div>
+</div>
 
-<!-- ── 主容器 ── -->
 <div class="container">
+<div class="next-card" id="nextCard" role="button" tabindex="0">
+  <div class="nc-top"><span id="ncLabel">👉 下一步</span><span id="prog-text">計算中...</span></div>
+  <div class="nc-main" id="ncMain"></div>
+</div>
+<button type="button" class="report-btn" onclick="copyCaseReport(this)">💬 複製此案件進度報告（傳送至 LINE 給主管）</button>
+
 
 <!-- ── 關卡網格（橫向+直向排列） ── -->
 <div class="steps-grid">
@@ -704,12 +897,12 @@
             </a>
 
             <!-- 信任租對話話術稿截取 -->
-            <div style="background: rgba(108,99,255,.08); border: 1px solid rgba(108,99,255,.3); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-size: 13px; font-weight: 700; color: #c3bdff;">💬 信任租對話話術稿（向房東說明）</span>
-                    <button onclick="copyTrustScript(this)" style="background: var(--accent); color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 700;">📋 複製話術</button>
+            <div class="copy-card">
+                <div class="copy-head">
+                    <span class="copy-title">💬 信任租對話話術稿（向房東說明）</span>
+                    <button onclick="copyTrustScript(this)" class="copy-btn">📋 複製話術</button>
                 </div>
-                <pre id="trustScriptText" style="font-family: inherit; font-size: 12px; color: #e8eaf6; white-space: pre-wrap; word-break: break-all; margin: 0; line-height: 1.6; background: rgba(0,0,0,.25); padding: 10px; border-radius: 6px;">「我們公司有一個全台唯一的租客篩選機制——『信任租』。
+                <pre id="trustScriptText" class="copy-pre">「我們公司有一個全台唯一的租客篩選機制——『信任租』。
 現在租賃市場很重視風險控管，不只是看看租客職業談吐，我們還會透過信任租制度，初步查詢租客的信用狀況，像是：
 1. 是否為委託催收黑名單（如多筆交通罰單未繳、目前借貸紀錄等）
 2. 是否頻繁被聯徵或短期內申貸異常
@@ -718,12 +911,12 @@
             </div>
 
             <!-- 租客資訊問卷複製區 -->
-            <div style="background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-size: 13px; font-weight: 700; color: var(--gold);">☀️ 租客資訊預問表單（點選一鍵複製）</span>
-                    <button onclick="copyTenantTemplate(this)" style="background: var(--accent); color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 700;">📋 複製內容</button>
+            <div class="copy-card">
+                <div class="copy-head">
+                    <span class="copy-title">☀️ 租客資訊預問表單（點選一鍵複製）</span>
+                    <button onclick="copyTenantTemplate(this)" class="copy-btn">📋 複製內容</button>
                 </div>
-                <pre id="tenantTemplateText" style="font-family: inherit; font-size: 12px; color: #c5c9e6; white-space: pre-wrap; word-break: break-all; margin: 0; line-height: 1.5; background: rgba(0,0,0,.2); padding: 10px; border-radius: 6px;">☀️租客資訊☀️
+                <pre id="tenantTemplateText" class="copy-pre">☀️租客資訊☀️
 如果有意願看房請先留下資料喔～
 需要先告知房東➡️儘量打詳細（❌只打服務業）
 
@@ -787,12 +980,12 @@
                 • 完全拿不出來 → <b>保證人＋簽呈</b>，承租人與保證人都調信任租，保證人一起公證<br>
                 <b>代管</b>：一年期一定要上簽呈。簽呈範本在 <a href="index.html">收件流程</a>。
                 </div>
-                <div style="background: rgba(108,99,255,.08); border: 1px solid rgba(108,99,255,.3); border-radius: 10px; padding: 12px; margin-bottom: 4px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
-                        <span style="font-size: 13px; font-weight: 700; color: #c3bdff;">💬 信任租對話話術稿（向房東說明）</span>
-                        <button onclick="copyTrustScript(this, 'trustScriptTextD')" style="background: var(--accent); color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 700; flex-shrink: 0;">📋 複製話術</button>
+                <div class="copy-card">
+                    <div class="copy-head">
+                        <span class="copy-title">💬 信任租對話話術稿（向房東說明）</span>
+                        <button onclick="copyTrustScript(this, 'trustScriptTextD')" class="copy-btn">📋 複製話術</button>
                     </div>
-                    <pre id="trustScriptTextD" style="font-family: inherit; font-size: 12px; color: #e8eaf6; white-space: pre-wrap; word-break: break-all; margin: 0; line-height: 1.6; background: rgba(0,0,0,.25); padding: 10px; border-radius: 6px;"></pre>
+                    <pre id="trustScriptTextD" class="copy-pre"></pre>
                 </div>
             </div>
 
@@ -966,12 +1159,53 @@
 
 </div><!-- /steps-grid -->
 
+<!-- ── 本案收件清單 ── -->
+<section class="docs-card" id="docsCard">
+    <button type="button" class="docs-toggle" id="docsToggle" onclick="toggleDocs()" aria-expanded="false" aria-controls="docsBody">
+        <span>📋 本案收件清單<small>勾條件，列出這案要收的文件</small></span><span id="docsArrow">▼</span>
+    </button>
+    <div class="docs-body" id="docsBody" hidden>
+        <div class="docs-cond" id="docsCond"></div>
+        <div class="docs-out" id="docsOut"></div>
+        <div class="docs-actions">
+            <button type="button" class="docs-btn" onclick="copyMissingDocs(this)">💬 複製缺件清單（只列未勾）</button>
+            <span class="docs-note" id="docsCount"></span>
+        </div>
+    </div>
+</section>
+
+
 <!-- ── 全部完成 ── -->
 <div class="finale" id="finale" style="display:none;">
     <span class="trophy">🏆</span>
     <h2>恭喜！成為頂尖業務！</h2>
     <p>你已完成全部 10 個關卡，成功帶出第一個完整案件。<br>這只是旅程的起點，繼續出發打下一個！</p>
 </div>
+
+
+<!-- ── 常用工具 ── -->
+<section class="tools" id="tools">
+  <h2>🧰 常用工具</h2>
+  <div class="tools-sub">站內教學</div>
+  <div class="tool-grid">
+    <a class="tool" href="download.html"><span class="ti">⚔️</span><span class="tt">業務資源</span><span class="ts">話術／DM</span></a>
+    <a class="tool" href="index.html"><span class="ti">📋</span><span class="tt">收件流程</span><span class="ts">東客對話</span></a>
+    <a class="tool" href="photo.html"><span class="ti">📷</span><span class="tt">拍照規範</span><span class="ts">拍照要點</span></a>
+    <a class="tool" href="relation.html"><span class="ti">⚖️</span><span class="tt">親屬試算</span><span class="ts">五期共住</span></a>
+  </div>
+  <div class="tools-sub">外部系統（另開分頁）</div>
+  <div class="tool-grid">
+    <a class="tool ext" target="_blank" rel="noopener" href="https://skyfunsystem.com/Home/Index"><span class="ti">🏢</span><span class="tt">星鴻系統</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://toolbox.skyfunsystem.com/?page=rent"><span class="ti">🧰</span><span class="tt">租金水準試算</span><span class="ts">牛牛帳號登入</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://lvr.land.moi.gov.tw/"><span class="ti">🔍</span><span class="tt">實價登入查詢</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://easymap.moi.gov.tw/Index"><span class="ti">🗺️</span><span class="tt">地籍圖</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://pip.moi.gov.tw/Publicize/Info/B1021"><span class="ti">🧮</span><span class="tt">300 億試算</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://has.nlma.gov.tw/house300e/"><span class="ti">📝</span><span class="tt">300 億申請</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://judgment.judicial.gov.tw/FJUD/default.aspx"><span class="ti">⚖️</span><span class="tt">法源網查詢</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://ep.land.nat.gov.tw/Home/Index2"><span class="ti">📑</span><span class="tt">調閱一類</span></a>
+    <a class="tool ext" target="_blank" rel="noopener" href="https://e-pay.hinet.net/"><span class="ti">💳</span><span class="tt">購買點數</span></a>
+  </div>
+</section>
 
 </div><!-- /container -->
 
@@ -1132,6 +1366,7 @@
             body.style.maxHeight = body.scrollHeight + 'px';
             card.classList.add('open');
         }
+        card.querySelector('.step-header').setAttribute('aria-expanded', isOpen ? 'false' : 'true');
     }
 
     // ─── 計算每步進度（只算目前流程看得到的項目） ───
@@ -1169,6 +1404,7 @@
         document.getElementById('prog-fill').style.width = pct + '%';
         document.getElementById('prog-text').textContent =
             '完成 ' + totalDone + ' / ' + totalAll + ' 項（' + pct + '%）';
+        refreshStatus();
         // 全部完成
         if (totalDone === totalAll && totalAll > 0) {
             document.getElementById('finale').style.display = 'block';
@@ -1360,10 +1596,10 @@
         navigator.clipboard.writeText(text).then(() => {
             const oldText = btn.textContent;
             btn.textContent = '✅ 已複製！';
-            btn.style.background = '#00d4aa';
+            btn.classList.add('copied');
             setTimeout(() => {
                 btn.textContent = oldText;
-                btn.style.background = 'var(--accent)';
+                btn.classList.remove('copied');
             }, 2000);
         }).catch(err => {
             alert('複製失敗，請手動全選複製');
@@ -1376,10 +1612,10 @@
         navigator.clipboard.writeText(text).then(() => {
             const oldText = btn.textContent;
             btn.textContent = '✅ 已複製話術！';
-            btn.style.background = '#00d4aa';
+            btn.classList.add('copied');
             setTimeout(() => {
                 btn.textContent = oldText;
-                btn.style.background = 'var(--accent)';
+                btn.classList.remove('copied');
             }, 2000);
         }).catch(err => {
             alert('複製失敗，請手動全選複製');
@@ -1426,10 +1662,10 @@
         navigator.clipboard.writeText(report).then(() => {
             const oldText = btn.innerHTML;
             btn.innerHTML = '✅ 進度報告已複製！請貼到 LINE 傳給主管';
-            btn.style.background = '#00d4aa';
+            btn.classList.add('copied');
             setTimeout(() => {
                 btn.innerHTML = oldText;
-                btn.style.background = 'linear-gradient(135deg, #06C755, #00A74A)';
+                btn.classList.remove('copied');
             }, 3000);
         }).catch(err => {
             alert('複製失敗，請重設權限後再試');
@@ -1443,6 +1679,58 @@
         });
     });
 
+
+    // ─── 範本：目前關卡、下一步卡 ───
+    function refreshStatus() {
+        let cur = null;
+        for (let i = 1; i <= 10; i++) {
+            const card = document.getElementById('step' + i);
+            if (!card) continue;
+            card.classList.remove('current', 'todo');
+            if (!isShown(card)) continue;
+            const { done, total } = countStep(i);
+            card.querySelector('.step-num').style.setProperty('--pct', total ? Math.round(done / total * 100) : 0);
+            if (total === 0 || done >= total) continue;
+            const badge = card.querySelector('.step-badge');
+            if (!cur) { cur = i; card.classList.add('current'); badge.className = 'step-badge badge-current'; badge.textContent = '目前關卡'; }
+            else if (done === 0) { card.classList.add('todo'); badge.className = 'step-badge badge-locked'; badge.textContent = '未開始'; }
+        }
+        renderNext(cur);
+        return cur;
+    }
+    function renderNext(cur) {
+        const box = document.getElementById('ncMain');
+        const nc = document.getElementById('nextCard');
+        if (!box) return;
+        box.innerHTML = '';
+        nc.dataset.step = cur || '';
+        const mk = (cls, txt) => { const e = document.createElement('div'); e.className = cls; e.textContent = txt; return e; };
+        document.getElementById('ncLabel').textContent = cur ? '👉 下一步' : '🏁 本案進度';
+        nc.classList.toggle('all-done', !cur);
+        if (!cur) { box.appendChild(mk('nc-title', '🏆 全部關卡完成！')); return; }
+        const card = document.getElementById('step' + cur);
+        const { done, total } = countStep(cur);
+        const icon = mk('nc-icon', card.querySelector('.step-num').textContent);
+        const mid = document.createElement('div');
+        mid.appendChild(mk('nc-step', card.querySelector('.step-day').textContent));
+        mid.appendChild(mk('nc-title', card.querySelector('.step-title').textContent));
+        mid.appendChild(mk('nc-left', '還差 ' + (total - done) + ' 項'));
+        const go = document.createElement('span'); go.className = 'nc-go'; go.textContent = '前往 →';
+        box.append(icon, mid, go);
+    }
+    function openStep(n) {
+        const card = document.getElementById('step' + n);
+        if (!card) return;
+        if (!card.classList.contains('open')) toggleStep('step' + n);
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    document.getElementById('nextCard').addEventListener('click', function () { if (this.dataset.step) openStep(this.dataset.step); });
+    document.getElementById('nextCard').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
+    document.querySelectorAll('.step-header').forEach(h => {
+        h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'false');
+        h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } });
+    });
+
     // ─── 初始化 ───
     window.onload = function () {
         const src = document.getElementById('trustScriptText');
@@ -1450,6 +1738,8 @@
         if (src && dst) dst.textContent = src.textContent;
         loadAll();
         updateProgress();
+        const c = document.querySelector('.step-card.current');
+        if (c && !document.querySelector('.step-card.open')) toggleStep(c.id);
     };
 </script>
 
