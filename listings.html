@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>🏘️ 招租案件配案中心｜星鴻包租代管</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style id="page-theme">
+        .container { max-width: 960px; margin: 0 auto; padding: 16px 16px 40px; }
+
+        /* ── 狀態與空間監控列 ── */
+        .status-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            box-shadow: var(--shadow);
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .storage-info { flex: 1; min-width: 220px; }
+        .storage-top {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 12px; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;
+        }
+        .storage-label { color: var(--muted); font-weight: 700; }
+        .storage-val { color: var(--green); font-weight: 900; }
+        .storage-track {
+            height: 6px; background: var(--seg); border-radius: 8px; overflow: hidden;
+        }
+        .storage-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--green), var(--blue));
+            transition: width .4s ease;
+        }
+        .status-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* ── 按鈕共用 ── */
+        .btn {
+            border: none; border-radius: var(--r-sm); padding: 9px 14px;
+            font-family: inherit; font-size: 13px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            transition: opacity .15s, transform .1s, border-color .2s;
+        }
+        .btn:active { transform: scale(.98); }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+        .btn-primary {
+            background: var(--accent-solid);
+            color: var(--accent-ink);
+        }
+        .btn-green {
+            background: var(--green-soft);
+            color: var(--green);
+            border: 1px solid var(--green-solid);
+        }
+        .btn-ghost {
+            background: var(--card2); color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { border-color: var(--accent); }
+        .btn-gold {
+            background: var(--gold-soft); color: var(--gold-text);
+            border: 1px solid rgba(255,214,10,.35);
+        }
+        .btn-danger {
+            background: var(--red-soft); color: var(--red);
+            border: 1px solid rgba(255,69,58,.35);
+        }
+        .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+
+        /* ── 設定精靈卡片 ── */
+        .setup-card {
+            background: var(--gold-soft);
+            border: 1px solid rgba(255,214,10,.45);
+            border-radius: var(--r-md);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .setup-card h3 { font-size: 15px; color: var(--gold-text); margin-bottom: 8px; font-weight: 900; }
+        .setup-card p, .setup-card li { font-size: 12px; color: var(--text2); line-height: 1.7; }
+        .setup-card ol { padding-left: 18px; margin: 8px 0 12px; }
+        .sql-box {
+            background: var(--pre-bg); border: 1px solid var(--border); border-radius: var(--r-sm);
+            padding: 10px 12px; font-family: monospace; font-size: 11px; color: var(--text);
+            max-height: 170px; overflow: auto; white-space: pre; margin: 8px 0;
+        }
+        .setup-inputs {
+            display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px;
+        }
+        @media (min-width: 680px) {
+            .setup-inputs { grid-template-columns: 1fr 1fr auto; align-items: end; }
+        }
+
+        /* ── 篩選工具列 ── */
+        .filter-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            box-shadow: var(--shadow);
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .cat-tabs {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+        }
+        .cat-tab {
+            padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+            background: var(--card2); color: var(--muted); border: 1px solid var(--border);
+            cursor: pointer; transition: all .15s; font-family: inherit;
+        }
+        .cat-tab.active {
+            background: var(--accent-solid); color: var(--accent-ink); border-color: var(--accent-solid);
+        }
+        .cat-tab.active-social {
+            background: var(--green-solid); color: #05220e; border-color: var(--green-solid);
+        }
+        .cat-tab.active-normal {
+            background: var(--blue); color: #fff; border-color: var(--blue);
+        }
+        .filter-row {
+            display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px;
+        }
+        @media (min-width: 680px) {
+            .filter-row { grid-template-columns: 2fr 1fr 1fr 1fr; }
+        }
+        .input, .select, .textarea {
+            width: 100%; background: var(--card2); border: 1px solid var(--border);
+            color: var(--text); padding: 9px 11px; border-radius: var(--r-sm);
+            font-size: 13px; font-family: inherit;
+        }
+        .input:focus, .select:focus, .textarea:focus {
+            outline: 2px solid var(--accent); border-color: transparent;
+        }
+        .textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+        .pill-filters {
+            display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+        }
+        .pill-check {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+            background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+            cursor: pointer; user-select: none; transition: all .15s;
+        }
+        .pill-check.on {
+            background: var(--green-soft); border-color: var(--green-solid); color: var(--green);
+        }
+
+        /* ── 案件卡片網格 ── */
+        .listings-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+        @media (min-width: 720px) {
+            .listings-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .listing-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            transition: border-color .2s;
+        }
+        .listing-card:hover { border-color: var(--accent); }
+
+        /* 封面與多圖預覽 */
+        .card-media {
+            position: relative;
+            background: var(--card2);
+            height: 210px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .card-media img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+        }
+        .card-media-empty {
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: var(--muted); font-size: 12px; gap: 4px; cursor: default;
+        }
+        .media-badge-cat {
+            position: absolute; top: 10px; left: 10px;
+            padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 900;
+            box-shadow: 0 2px 8px rgba(0,0,0,.35);
+        }
+        .badge-social { background: var(--green-solid); color: #05220e; }
+        .badge-normal { background: var(--blue); color: #fff; }
+        .media-badge-count {
+            position: absolute; bottom: 10px; right: 10px;
+            background: rgba(0,0,0,.72); color: #fff;
+            padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+        }
+        .media-badge-stale {
+            position: absolute; top: 10px; right: 10px;
+            background: var(--orange); color: #1a0d00;
+            padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 900;
+        }
+        .thumb-strip {
+            display: flex; gap: 5px; padding: 7px 10px;
+            background: var(--bg2); overflow-x: auto; border-bottom: 1px solid var(--border);
+        }
+        .thumb-strip img {
+            width: 50px; height: 38px; object-fit: cover; border-radius: 6px;
+            cursor: pointer; border: 1px solid var(--border); flex-shrink: 0;
+        }
+        .thumb-strip img:hover { border-color: var(--accent); }
+
+        .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        .card-top-row {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+        }
+        .card-address {
+            font-size: 15px; font-weight: 900; color: var(--text); line-height: 1.4;
+        }
+        .card-rent {
+            font-size: 17px; font-weight: 900; color: var(--gold); white-space: nowrap;
+        }
+        .card-rent small { font-size: 11px; font-weight: 500; color: var(--muted); }
+        .card-submeta {
+            display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px;
+        }
+        .room-chip {
+            background: var(--accent-soft); color: var(--accent);
+            padding: 2px 9px; border-radius: 6px; font-weight: 700; font-size: 11px;
+        }
+
+        /* 5 大條件標籤 */
+        .cond-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cond-tag {
+            font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+            border: 1px solid var(--border); background: var(--card2); color: var(--muted);
+        }
+        .cond-tag.yes {
+            background: var(--green-soft); border-color: transparent; color: var(--green);
+        }
+        .cond-tag.no {
+            background: var(--red-soft); border-color: transparent; color: var(--red);
+        }
+        .cond-tag.maybe {
+            background: var(--gold-soft); border-color: transparent; color: var(--gold-text);
+        }
+
+        .card-details {
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            padding: 9px 11px;
+            font-size: 12px; color: var(--text2); line-height: 1.65;
+            white-space: pre-wrap; word-break: break-word;
+        }
+        .card-contact {
+            font-size: 12px; color: var(--blue-text); font-weight: 700;
+            background: var(--blue-soft); border-radius: var(--r-sm); padding: 7px 10px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .card-footer {
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .card-updated { font-size: 11px; color: var(--muted); }
+        .card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        /* ── Modal 表單 ── */
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; z-index: 900;
+            background: rgba(0,0,0,.72);
+            align-items: center; justify-content: center;
+            padding: 14px; overflow-y: auto;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--r-lg); width: 100%; max-width: 640px;
+            max-height: 92vh; overflow-y: auto;
+            box-shadow: 0 18px 50px rgba(0,0,0,.45);
+        }
+        .modal-header {
+            padding: 16px 18px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; background: var(--card); z-index: 2;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 900; color: var(--text); }
+        .modal-close {
+            background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer;
+        }
+        .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+        .form-grid-2 {
+            display: grid; grid-template-columns: 1fr; gap: 10px;
+        }
+        @media (min-width: 540px) {
+            .form-grid-2 { grid-template-columns: 1fr 1fr; }
+        }
+        .field label {
+            display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px;
+        }
+        .field label .req { color: var(--red); }
+
+        /* 照片上傳區 */
+        .upload-zone {
+            border: 2px dashed var(--border); border-radius: var(--r-md);
+            padding: 16px; text-align: center; background: var(--card2);
+            cursor: pointer; transition: border-color .2s;
+        }
+        .upload-zone:hover { border-color: var(--accent); }
+        .upload-zone p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .photo-preview-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+            gap: 8px; margin-top: 10px;
+        }
+        .photo-preview-item {
+            position: relative; border-radius: 8px; overflow: hidden;
+            border: 1px solid var(--border); aspect-ratio: 4/3; background: var(--bg2);
+        }
+        .photo-preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .photo-remove-btn {
+            position: absolute; top: 4px; right: 4px;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: var(--red); color: #fff; border: none;
+            font-size: 12px; font-weight: 900; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .photo-size-tag {
+            position: absolute; bottom: 3px; left: 3px;
+            background: rgba(0,0,0,.75); color: #fff;
+            font-size: 9px; padding: 1px 5px; border-radius: 4px;
+        }
+        .modal-footer {
+            padding: 14px 18px; border-top: 1px solid var(--border);
+            display: flex; justify-content: flex-end; gap: 10px;
+            position: sticky; bottom: 0; background: var(--card); z-index: 2;
+        }
+
+        /* ── 圖片放大 Lightbox ── */
+        .lightbox {
+            display: none; position: fixed; inset: 0; z-index: 1000;
+            background: rgba(0,0,0,.94);
+            flex-direction: column; align-items: center; justify-content: center;
+            padding: 16px;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox-img-wrap {
+            position: relative; display: flex; align-items: center; justify-content: center;
+            max-width: 96vw; max-height: 78vh;
+        }
+        .lightbox img {
+            max-width: 92vw; max-height: 78vh; object-fit: contain; border-radius: 8px;
+        }
+        .lb-close {
+            position: fixed; top: 14px; right: 18px;
+            background: rgba(255,255,255,.14); color: #fff; border: none;
+            width: 38px; height: 38px; border-radius: 50%; font-size: 20px; cursor: pointer;
+        }
+        .lb-nav {
+            position: fixed; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,.14); color: #fff; border: none;
+            width: 42px; height: 42px; border-radius: 50%; font-size: 20px; cursor: pointer;
+        }
+        .lb-prev { left: 12px; }
+        .lb-next { right: 12px; }
+        .lb-meta { margin-top: 12px; text-align: center; font-size: 12px; color: #ddd; }
+
+        .empty-state {
+            text-align: center; padding: 48px 20px;
+            background: var(--card); border: 1px dashed var(--border); border-radius: var(--r-lg);
+            color: var(--muted); font-size: 13px; line-height: 1.8;
+        }
+        .toast {
+            position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+            background: var(--card); color: var(--text); border: 1.5px solid var(--accent);
+            padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0,0,0,.35); z-index: 1200; display: none;
+        }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="site-hero">
+    <div class="site-eyebrow">🏘️ SHARED RENTAL BOARD</div>
+    <h1>招租案件上架與配案中心</h1>
+    <p>全體業務共用即時案件庫｜一般宅 / 社宅分類、照片自動壓縮上傳、刪案同步釋放雲端空間</p>
+</div>
+
+<nav class="site-nav" aria-label="網站導覽">
+    <div class="site-nav-in">
+        <a href="quest.html">🌟 新人地圖</a>
+        <a href="download.html">⚔️ 業務資源</a>
+        <a href="index.html">📋 收件流程</a>
+        <a href="photo.html">📷 拍照規範</a>
+        <a href="relation.html">⚖️ 親屬試算</a>
+        <a href="listings.html" aria-current="page">🏘️ 招租案件</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- 狀態與空間監控列 -->
+    <div class="status-bar">
+        <div class="storage-info">
+            <div class="storage-top">
+                <span class="storage-label" id="connStatusLabel">☁️ 檢查雲端連線中...</span>
+                <span class="storage-val" id="storageText">— / 1,024 MB</span>
+            </div>
+            <div class="storage-track">
+                <div class="storage-fill" id="storageFill"></div>
+            </div>
+        </div>
+        <div class="status-actions">
+            <button class="btn btn-primary" id="btnOpenAdd" onclick="openListingModal()">➕ 上架新案件</button>
+            <button class="btn btn-ghost" onclick="loadListings()">🔄 重新整理</button>
+            <button class="btn btn-gold btn-sm" onclick="toggleSetupBox()">⚙️ 連線設定</button>
+        </div>
+    </div>
+
+    <!-- Supabase 首次啟用設定精靈 -->
+    <div class="setup-card" id="setupBox" style="display:none;">
+        <h3>🛠️ Supabase 1 GB 免費雲端圖庫設定精靈</h3>
+        <p>本頁面需連接您的 Supabase 專案，才能讓所有業務即時共用案件、上傳照片並在刪案時同步釋放空間。</p>
+        <ol>
+            <li>至 <strong>supabase.com</strong> 免費註冊並建立一個專案（Region 建議選 <code>Tokyo</code> 或 <code>Singapore</code>）。</li>
+            <li>進入左側 <strong>SQL Editor</strong>，貼上並執行下方語法（將自動建立 <code>rental_listings</code> 資料表、<code>listing-photos</code> 圖庫與讀寫刪除權限）：
+                <button class="btn btn-gold btn-sm" style="margin-left:6px;" onclick="copySql()">📋 複製 SQL 語法</button>
+            </li>
+        </ol>
+        <div class="sql-box" id="sqlSnippet">-- 1. 建立招租案件資料表
+create table if not exists public.rental_listings (
+  id uuid primary key default gen_random_uuid(),
+  category text not null,
+  address text not null,
+  rent integer not null,
+  room_type text not null,
+  allow_pet text not null,
+  parking text not null,
+  allow_altar text not null,
+  allow_household text not null,
+  allow_cooking text not null,
+  details text default '',
+  contact text not null,
+  photos jsonb not null default '[]'::jsonb,
+  total_bytes bigint not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 2. 開啟免密碼全體業務共用權限
+alter table public.rental_listings enable row level security;
+drop policy if exists "Allow public select" on public.rental_listings;
+drop policy if exists "Allow public insert" on public.rental_listings;
+drop policy if exists "Allow public update" on public.rental_listings;
+drop policy if exists "Allow public delete" on public.rental_listings;
+create policy "Allow public select" on public.rental_listings for select using (true);
+create policy "Allow public insert" on public.rental_listings for insert with check (true);
+create policy "Allow public update" on public.rental_listings for update using (true) with check (true);
+create policy "Allow public delete" on public.rental_listings for delete using (true);
+
+-- 3. 建立 1GB 圖片空間 Bucket 與上傳/讀取/刪除釋放權限
+insert into storage.buckets (id, name, public)
+values ('listing-photos', 'listing-photos', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public read listing photos" on storage.objects;
+drop policy if exists "Public upload listing photos" on storage.objects;
+drop policy if exists "Public update listing photos" on storage.objects;
+drop policy if exists "Public delete listing photos" on storage.objects;
+create policy "Public read listing photos" on storage.objects for select using (bucket_id = 'listing-photos');
+create policy "Public upload listing photos" on storage.objects for insert with check (bucket_id = 'listing-photos');
+create policy "Public update listing photos" on storage.objects for update using (bucket_id = 'listing-photos');
+create policy "Public delete listing photos" on storage.objects for delete using (bucket_id = 'listing-photos');</div>
+        <ol start="3">
+            <li>前往專案 <strong>Project Settings → Data API / API Keys</strong>，複製 <strong>Project URL</strong> 與 <strong>anon public key</strong> 貼入下方測試連線（正式使用建議回傳給助手寫入網頁，全體業務即可免填直接使用）：</li>
+        </ol>
+        <div class="setup-inputs">
+            <div class="field">
+                <label>Supabase Project URL</label>
+                <input type="text" id="cfgUrl" class="input" placeholder="https://xxxxxxxx.supabase.co">
+            </div>
+            <div class="field">
+                <label>Supabase Anon Public Key</label>
+                <input type="text" id="cfgKey" class="input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+            </div>
+            <button class="btn btn-green" onclick="saveSetupConfig()">💾 儲存並連線</button>
+        </div>
+    </div>
+
+    <!-- 篩選與配案搜尋區 -->
+    <div class="filter-panel">
+        <div class="cat-tabs">
+            <button class="cat-tab active" data-cat="all" onclick="setCatFilter('all', this)">全部案件 (<span id="cntAll">0</span>)</button>
+            <button class="cat-tab" data-cat="社宅" onclick="setCatFilter('社宅', this)">🏢 社宅 (<span id="cntSocial">0</span>)</button>
+            <button class="cat-tab" data-cat="一般宅" onclick="setCatFilter('一般宅', this)">🏠 一般宅 (<span id="cntNormal">0</span>)</button>
+        </div>
+
+        <div class="filter-row">
+            <input type="text" id="fKeyword" class="input" placeholder="🔍 搜尋地址、社區、備註或聯繫人..." oninput="renderListings()">
+            <select id="fRoom" class="select" onchange="renderListings()">
+                <option value="">房型：全部</option>
+                <option value="獨立套房">獨立套房</option>
+                <option value="分租套房">分租套房</option>
+                <option value="雅房">雅房</option>
+                <option value="1房1廳">1房1廳</option>
+                <option value="2房">2房</option>
+                <option value="3房">3房</option>
+                <option value="4房以上">4房以上</option>
+                <option value="整層住家">整層住家</option>
+                <option value="透天">透天</option>
+            </select>
+            <select id="fMaxRent" class="select" onchange="renderListings()">
+                <option value="">租金上限：不限</option>
+                <option value="10000">10,000 元以下</option>
+                <option value="15000">15,000 元以下</option>
+                <option value="20000">20,000 元以下</option>
+                <option value="25000">25,000 元以下</option>
+                <option value="30000">30,000 元以下</option>
+                <option value="40000">40,000 元以下</option>
+            </select>
+            <select id="fSort" class="select" onchange="renderListings()">
+                <option value="updated_desc">排序：最新更新優先</option>
+                <option value="rent_asc">排序：租金由低到高</option>
+                <option value="rent_desc">排序：租金由高到低</option>
+            </select>
+        </div>
+
+        <div class="pill-filters">
+            <span style="font-size:12px; color:var(--muted); font-weight:700;">快速配案篩選：</span>
+            <label class="pill-check" onclick="togglePill(this, 'pet')">🐾 可寵</label>
+            <label class="pill-check" onclick="togglePill(this, 'parking')">🚗 有車位</label>
+            <label class="pill-check" onclick="togglePill(this, 'altar')">🙏 可神明</label>
+            <label class="pill-check" onclick="togglePill(this, 'household')">🪪 可入戶籍</label>
+            <label class="pill-check" onclick="togglePill(this, 'cooking')">🔥 可開火</label>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="resetFilters()">清除篩選</button>
+        </div>
+    </div>
+
+    <!-- 案件清單 -->
+    <div id="listingsContainer">
+        <div class="empty-state">尚未載入案件資料</div>
+    </div>
+
+</div>
+
+<!-- 上架 / 編輯案件 Modal -->
+<div class="modal-backdrop" id="listingModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalTitle">➕ 上架新招租案件</h3>
+            <button class="modal-close" onclick="closeListingModal()">✕</button>
+        </div>
+        <form id="listingForm" onsubmit="submitListing(event)">
+            <div class="modal-body">
+                <input type="hidden" id="editId">
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label>宅別分類 <span class="req">*</span></label>
+                        <select id="mCategory" class="select" required>
+                            <option value="社宅">🏢 社宅</option>
+                            <option value="一般宅">🏠 一般宅</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>房型 <span class="req">*</span></label>
+                        <select id="mRoomType" class="select" required>
+                            <option value="獨立套房">獨立套房</option>
+                            <option value="分租套房">分租套房</option>
+                            <option value="雅房">雅房</option>
+                            <option value="1房1廳">1房1廳</option>
+                            <option value="2房">2房（含2房1廳/2房2廳）</option>
+                            <option value="3房">3房（含3房1廳/3房2廳）</option>
+                            <option value="4房以上">4房以上</option>
+                            <option value="整層住家">整層住家</option>
+                            <option value="透天">透天</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label>物件地址 <span class="req">*</span></label>
+                        <input type="text" id="mAddress" class="input" placeholder="例：台中市大里區大明路64之3號3樓" required>
+                    </div>
+                    <div class="field">
+                        <label>月租金（元）<span class="req">*</span></label>
+                        <input type="number" id="mRent" class="input" min="0" step="100" placeholder="例：16500" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label>是否可寵 <span class="req">*</span></label>
+                        <select id="mPet" class="select" required>
+                            <option value="不可寵">❌ 不可寵</option>
+                            <option value="可寵">⭕ 可寵</option>
+                            <option value="可議">💬 可議（限貓/小型犬等）</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>是否有車位 <span class="req">*</span></label>
+                        <select id="mParking" class="select" required>
+                            <option value="無車位">❌ 無車位</option>
+                            <option value="有汽車位">🚗 有汽車位</option>
+                            <option value="有機車位">🛵 有機車位</option>
+                            <option value="汽機車位皆有">🚗🛵 汽機車位皆有</option>
+                            <option value="車位另租">🅿️ 車位另租</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label>是否可神明 <span class="req">*</span></label>
+                        <select id="mAltar" class="select" required>
+                            <option value="不可神明">❌ 不可神明</option>
+                            <option value="可神明">⭕ 可神明</option>
+                            <option value="可議">💬 可議</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>是否可入戶籍 <span class="req">*</span></label>
+                        <select id="mHousehold" class="select" required>
+                            <option value="可入戶籍">⭕ 可入戶籍</option>
+                            <option value="不可入戶籍">❌ 不可入戶籍</option>
+                            <option value="可議">💬 可議</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label>是否可開火 <span class="req">*</span></label>
+                        <select id="mCooking" class="select" required>
+                            <option value="可開火">⭕ 可開火（明火/瓦斯）</option>
+                            <option value="僅限電器">⚡ 僅限電器（電磁爐/快煮鍋）</option>
+                            <option value="不可開火">❌ 不可開火</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>案件聯繫方式 <span class="req">*</span></label>
+                        <input type="text" id="mContact" class="input" placeholder="例：王小明 0912-345-678 / LINE: abc" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>詳細資訊（坪數、樓層、電梯/爬梯、管理費、水電計費、家具設備、看房注意事項等）</label>
+                    <textarea id="mDetails" class="textarea" placeholder="例：電梯4樓、約18坪、台水台電、附冷氣洗衣機冰箱、管理費另計1200元，歡迎提前預約看屋！"></textarea>
+                </div>
+
+                <div class="field">
+                    <label>案件照片（自動壓縮至約 150KB/張，最多 12 張；刪除照片或刪案會同步釋放雲端空間）</label>
+                    <div class="upload-zone" onclick="document.getElementById('mPhotoInput').click()">
+                        <div style="font-size:22px;">📸</div>
+                        <div style="font-size:13px; font-weight:700; color:var(--text);">點擊選擇或拍照上傳案件照片</div>
+                        <p>支援多張選取（JPG / PNG / WebP），系統將自動縮圖壓縮後再上傳</p>
+                    </div>
+                    <input type="file" id="mPhotoInput" accept="image/*" multiple style="display:none;" onchange="handlePhotoSelect(event)">
+                    <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" onclick="closeListingModal()">取消</button>
+                <button type="submit" class="btn btn-primary" id="btnSubmitListing">💾 儲存並發布案件</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 圖片放大 Lightbox -->
+<div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <button class="lb-nav lb-prev" onclick="moveLightbox(-1)">‹</button>
+    <div class="lightbox-img-wrap">
+        <img id="lbImg" src="" alt="案件照片預覽">
+    </div>
+    <button class="lb-nav lb-next" onclick="moveLightbox(1)">›</button>
+    <div class="lb-meta" id="lbMeta"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // ═══════════════════════════════════════════════════════
+    // ★ Supabase 連線設定（將網址與 Key 填入此處即可讓全體業務免設定共用）
+    // ═══════════════════════════════════════════════════════
+    const HARDCODED_SUPABASE_URL = '';
+    const HARDCODED_SUPABASE_ANON_KEY = '';
+    const BUCKET_NAME = 'listing-photos';
+    const TABLE_NAME = 'rental_listings';
+    const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB
+
+    let sb = null;
+    let allListings = [];
+    let currentCat = 'all';
+    const pillState = { pet: false, parking: false, altar: false, household: false, cooking: false };
+
+    let existingPhotos = [];
+    let removedPhotoPaths = [];
+    let pendingFiles = [];
+    let lbPhotos = [];
+    let lbIndex = 0;
+
+    function getSupabaseConfig() {
+        const url = (HARDCODED_SUPABASE_URL || localStorage.getItem('xf_sb_url') || '').trim();
+        const key = (HARDCODED_SUPABASE_ANON_KEY || localStorage.getItem('xf_sb_key') || '').trim();
+        return { url, key };
+    }
+
+    function initSupabase() {
+        const { url, key } = getSupabaseConfig();
+        document.getElementById('cfgUrl').value = url;
+        document.getElementById('cfgKey').value = key;
+
+        if (!url || !key) {
+            sb = null;
+            document.getElementById('connStatusLabel').textContent = '⚠️ 尚未連接 Supabase 雲端圖庫';
+            document.getElementById('setupBox').style.display = 'block';
+            document.getElementById('btnOpenAdd').disabled = true;
+            document.getElementById('listingsContainer').innerHTML =
+                '<div class="empty-state">尚未設定 Supabase 連線資訊。<br>請依上方「設定精靈」建立免費專案並填入 Project URL 與 Anon Key。</div>';
+            return false;
+        }
+
+        sb = window.supabase.createClient(url, key);
+        document.getElementById('connStatusLabel').textContent = '☁️ Supabase 雲端同步已連線';
+        document.getElementById('btnOpenAdd').disabled = false;
+        return true;
+    }
+
+    function toggleSetupBox() {
+        const box = document.getElementById('setupBox');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function copySql() {
+        const sql = document.getElementById('sqlSnippet').textContent;
+        navigator.clipboard.writeText(sql).then(() => showToast('已複製 SQL 建表語法'));
+    }
+
+    async function saveSetupConfig() {
+        const url = document.getElementById('cfgUrl').value.trim().replace(/\/+$/, '');
+        const key = document.getElementById('cfgKey').value.trim();
+        if (!url.startsWith('https://') || !key) {
+            alert('請填入正確的 Supabase Project URL 與 Anon Key');
+            return;
+        }
+        localStorage.setItem('xf_sb_url', url);
+        localStorage.setItem('xf_sb_key', key);
+        initSupabase();
+        const ok = await loadListings();
+        if (ok) {
+            document.getElementById('setupBox').style.display = 'none';
+            showToast('連線成功！已載入案件庫');
+        }
+    }
+
+    async function loadListings() {
+        if (!sb) return false;
+        document.getElementById('listingsContainer').innerHTML =
+            '<div class="empty-state">⏳ 正在從雲端同步最新招租案件...</div>';
+
+        const { data, error } = await sb
+            .from(TABLE_NAME)
+            .select('*')
+            .order('updated_at', { ascending: false });
+
+        if (error) {
+            console.error(error);
+            document.getElementById('connStatusLabel').textContent = '❌ 雲端連線或資料表讀取失敗';
+            document.getElementById('listingsContainer').innerHTML =
+                `<div class="empty-state">讀取失敗：${escapeHtml(error.message)}<br>請確認已在 Supabase 執行 SQL 建表語法與權限設定。</div>`;
+            return false;
+        }
+
+        allListings = Array.isArray(data) ? data : [];
+        updateStatsAndStorage();
+        renderListings();
+        return true;
+    }
+
+    function updateStatsAndStorage() {
+        const total = allListings.length;
+        const social = allListings.filter(x => x.category === '社宅').length;
+        const normal = allListings.filter(x => x.category === '一般宅').length;
+        document.getElementById('cntAll').textContent = total;
+        document.getElementById('cntSocial').textContent = social;
+        document.getElementById('cntNormal').textContent = normal;
+
+        let usedBytes = 0;
+        let photoCount = 0;
+        allListings.forEach(item => {
+            const photos = Array.isArray(item.photos) ? item.photos : [];
+            photoCount += photos.length;
+            if (item.total_bytes) {
+                usedBytes += Number(item.total_bytes) || 0;
+            } else {
+                photos.forEach(p => { usedBytes += Number(p.bytes) || 0; });
+            }
+        });
+
+        const usedMB = (usedBytes / (1024 * 1024)).toFixed(2);
+        const pct = Math.min(100, (usedBytes / STORAGE_LIMIT_BYTES) * 100);
+        document.getElementById('storageText').textContent =
+            `${usedMB} MB / 1,024 MB（${photoCount} 張照片 · ${pct.toFixed(1)}%）`;
+        document.getElementById('storageFill').style.width = `${Math.max(pct, usedBytes > 0 ? 1 : 0)}%`;
+    }
+
+    function setCatFilter(cat, el) {
+        currentCat = cat;
+        document.querySelectorAll('.cat-tab').forEach(b => {
+            b.classList.remove('active', 'active-social', 'active-normal');
+        });
+        if (cat === '社宅') el.classList.add('active-social');
+        else if (cat === '一般宅') el.classList.add('active-normal');
+        else el.classList.add('active');
+        renderListings();
+    }
+
+    function togglePill(el, key) {
+        pillState[key] = !pillState[key];
+        el.classList.toggle('on', pillState[key]);
+        renderListings();
+    }
+
+    function resetFilters() {
+        document.getElementById('fKeyword').value = '';
+        document.getElementById('fRoom').value = '';
+        document.getElementById('fMaxRent').value = '';
+        document.getElementById('fSort').value = 'updated_desc';
+        Object.keys(pillState).forEach(k => pillState[k] = false);
+        document.querySelectorAll('.pill-check').forEach(p => p.classList.remove('on'));
+        setCatFilter('all', document.querySelector('.cat-tab[data-cat="all"]'));
+    }
+
+    function renderListings() {
+        const kw = document.getElementById('fKeyword').value.trim().toLowerCase();
+        const room = document.getElementById('fRoom').value;
+        const maxRent = Number(document.getElementById('fMaxRent').value) || 0;
+        const sortBy = document.getElementById('fSort').value;
+
+        let list = allListings.filter(item => {
+            if (currentCat !== 'all' && item.category !== currentCat) return false;
+            if (room && item.room_type !== room) return false;
+            if (maxRent && Number(item.rent) > maxRent) return false;
+            if (pillState.pet && item.allow_pet === '不可寵') return false;
+            if (pillState.parking && item.parking === '無車位') return false;
+            if (pillState.altar && item.allow_altar === '不可神明') return false;
+            if (pillState.household && item.allow_household === '不可入戶籍') return false;
+            if (pillState.cooking && item.allow_cooking === '不可開火') return false;
+            if (kw) {
+                const hay = [item.address, item.details, item.contact, item.room_type, item.category]
+                    .join(' ').toLowerCase();
+                if (!hay.includes(kw)) return false;
+            }
+            return true;
+        });
+
+        list.sort((a, b) => {
+            if (sortBy === 'rent_asc') return Number(a.rent) - Number(b.rent);
+            if (sortBy === 'rent_desc') return Number(b.rent) - Number(a.rent);
+            return new Date(b.updated_at) - new Date(a.updated_at);
+        });
+
+        const container = document.getElementById('listingsContainer');
+        if (list.length === 0) {
+            container.innerHTML = `<div class="empty-state">目前沒有符合條件的招租案件<br>點擊右上角「➕ 上架新案件」即可發布第一筆案件！</div>`;
+            return;
+        }
+
+        container.innerHTML = `<div class="listings-grid">${list.map(buildCardHtml).join('')}</div>`;
+    }
+
+    function condClass(val, negativeVal) {
+        if (val === negativeVal) return 'no';
+        if (val === '可議' || val === '僅限電器' || val === '車位另租') return 'maybe';
+        return 'yes';
+    }
+
+    function formatRelativeTime(iso) {
+        const d = new Date(iso);
+        const diffDays = Math.floor((Date.now() - d.getTime()) / 86400000);
+        const dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        if (diffDays === 0) return { label: `今天更新 (${dateStr})`, stale: false };
+        if (diffDays <= 14) return { label: `${diffDays} 天前更新 (${dateStr})`, stale: false };
+        return { label: `${diffDays} 天前更新 (${dateStr})`, stale: true };
+    }
+
+    function buildCardHtml(item) {
+        const photos = Array.isArray(item.photos) ? item.photos : [];
+        const safeId = escapeHtml(item.id);
+        const isSocial = item.category === '社宅';
+        const timeInfo = formatRelativeTime(item.updated_at || item.created_at);
+
+        const coverHtml = photos.length > 0
+            ? `<img src="${escapeAttr(photos[0].url)}" alt="物件照片" loading="lazy">`
+            : `<div class="card-media-empty"><span style="font-size:28px;">🖼️</span><span>尚未上傳照片</span></div>`;
+
+        const thumbsHtml = photos.length > 1
+            ? `<div class="thumb-strip">${photos.map((p, idx) =>
+                `<img src="${escapeAttr(p.url)}" alt="縮圖${idx + 1}" loading="lazy" onclick="openLightboxFor('${safeId}', ${idx})">`
+              ).join('')}</div>`
+            : '';
+
+        return `
+        <div class="listing-card">
+            <div class="card-media" onclick="openLightboxFor('${safeId}', 0)">
+                ${coverHtml}
+                <span class="media-badge-cat ${isSocial ? 'badge-social' : 'badge-normal'}">${isSocial ? '🏢 社宅' : '🏠 一般宅'}</span>
+                ${timeInfo.stale ? '<span class="media-badge-stale">⚠️ 逾14天未更新</span>' : ''}
+                <span class="media-badge-count">📷 ${photos.length} 張</span>
+            </div>
+            ${thumbsHtml}
+            <div class="card-body">
+                <div class="card-top-row">
+                    <div class="card-address">${escapeHtml(item.address)}</div>
+                    <div class="card-rent">$${Number(item.rent).toLocaleString()}<small>/月</small></div>
+                </div>
+                <div class="card-submeta">
+                    <span class="room-chip">${escapeHtml(item.room_type)}</span>
+                </div>
+                <div class="cond-tags">
+                    <span class="cond-tag ${condClass(item.allow_pet, '不可寵')}">🐾 ${escapeHtml(item.allow_pet)}</span>
+                    <span class="cond-tag ${condClass(item.parking, '無車位')}">🚗 ${escapeHtml(item.parking)}</span>
+                    <span class="cond-tag ${condClass(item.allow_altar, '不可神明')}">🙏 ${escapeHtml(item.allow_altar)}</span>
+                    <span class="cond-tag ${condClass(item.allow_household, '不可入戶籍')}">🪪 ${escapeHtml(item.allow_household)}</span>
+                    <span class="cond-tag ${condClass(item.allow_cooking, '不可開火')}">🔥 ${escapeHtml(item.allow_cooking)}</span>
+                </div>
+                ${item.details ? `<div class="card-details">${escapeHtml(item.details)}</div>` : ''}
+                <div class="card-contact">
+                    <span>📞 ${escapeHtml(item.contact)}</span>
+                    <button class="btn btn-ghost btn-sm" onclick="copyListingInfo('${safeId}')">📋 複製配案文</button>
+                </div>
+                <div class="card-footer">
+                    <span class="card-updated">🕒 ${escapeHtml(timeInfo.label)}</span>
+                    <div class="card-actions">
+                        <button class="btn btn-green btn-sm" onclick="refreshListingDate('${safeId}')">🔄 確認仍在租</button>
+                        <button class="btn btn-ghost btn-sm" onclick="openListingModal('${safeId}')">✏️ 編輯</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteListing('${safeId}')">🗑️ 刪除</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function openListingModal(editId = '') {
+        if (!sb) {
+            alert('請先完成 Supabase 連線設定');
+            return;
+        }
+        document.getElementById('listingForm').reset();
+        document.getElementById('editId').value = editId;
+        existingPhotos = [];
+        removedPhotoPaths = [];
+        pendingFiles = [];
+
+        if (editId) {
+            const item = allListings.find(x => x.id === editId);
+            if (!item) return;
+            document.getElementById('modalTitle').textContent = '✏️ 編輯招租案件資訊';
+            document.getElementById('mCategory').value = item.category;
+            document.getElementById('mRoomType').value = item.room_type;
+            document.getElementById('mAddress').value = item.address;
+            document.getElementById('mRent').value = item.rent;
+            document.getElementById('mPet').value = item.allow_pet;
+            document.getElementById('mParking').value = item.parking;
+            document.getElementById('mAltar').value = item.allow_altar;
+            document.getElementById('mHousehold').value = item.allow_household;
+            document.getElementById('mCooking').value = item.allow_cooking;
+            document.getElementById('mContact').value = item.contact;
+            document.getElementById('mDetails').value = item.details || '';
+            existingPhotos = Array.isArray(item.photos) ? item.photos.map(p => ({ ...p })) : [];
+        } else {
+            document.getElementById('modalTitle').textContent = '➕ 上架新招租案件';
+        }
+
+        renderPhotoPreviews();
+        document.getElementById('listingModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeListingModal() {
+        pendingFiles.forEach(p => URL.revokeObjectURL(p.previewUrl));
+        pendingFiles = [];
+        document.getElementById('listingModal').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    async function handlePhotoSelect(e) {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (!files.length) return;
+
+        const maxAllowed = 12 - (existingPhotos.length + pendingFiles.length);
+        if (maxAllowed <= 0) {
+            alert('單一案件最多上傳 12 張照片');
+            return;
+        }
+        const selected = files.slice(0, maxAllowed);
+        if (files.length > maxAllowed) {
+            showToast(`單案上限 12 張，僅保留前 ${maxAllowed} 張`);
+        }
+
+        for (const file of selected) {
+            try {
+                const compressed = await compressImage(file, 1280, 0.8);
+                pendingFiles.push({
+                    blob: compressed.blob,
+                    ext: compressed.ext,
+                    bytes: compressed.blob.size,
+                    previewUrl: URL.createObjectURL(compressed.blob)
+                });
+            } catch (err) {
+                console.error('圖片處理失敗', err);
+                alert(`無法處理圖片 ${file.name}，請確認格式為 JPG/PNG/WebP`);
+            }
+        }
+        renderPhotoPreviews();
+    }
+
+    function compressImage(file, maxDim = 1280, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            const objUrl = URL.createObjectURL(file);
+            img.onload = () => {
+                URL.revokeObjectURL(objUrl);
+                let { width, height } = img;
+                if (width > maxDim || height > maxDim) {
+                    if (width >= height) {
+                        height = Math.round((height * maxDim) / width);
+                        width = maxDim;
+                    } else {
+                        width = Math.round((width * maxDim) / height);
+                        height = maxDim;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                canvas.toBlob(blob => {
+                    if (blob && blob.type === 'image/webp') {
+                        resolve({ blob, ext: 'webp' });
+                    } else {
+                        canvas.toBlob(jpgBlob => {
+                            if (!jpgBlob) return reject(new Error('Canvas compression failed'));
+                            resolve({ blob: jpgBlob, ext: 'jpg' });
+                        }, 'image/jpeg', quality);
+                    }
+                }, 'image/webp', quality);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objUrl);
+                reject(new Error('Image load failed'));
+            };
+            img.src = objUrl;
+        });
+    }
+
+    function renderPhotoPreviews() {
+        const grid = document.getElementById('photoPreviewGrid');
+        const oldHtml = existingPhotos.map((p, idx) => `
+            <div class="photo-preview-item">
+                <img src="${escapeAttr(p.url)}" alt="已上傳照片">
+                <button type="button" class="photo-remove-btn" onclick="removeExistingPhoto(${idx})" title="刪除此照片">✕</button>
+                <span class="photo-size-tag">已上傳</span>
+            </div>
+        `).join('');
+
+        const newHtml = pendingFiles.map((p, idx) => `
+            <div class="photo-preview-item">
+                <img src="${escapeAttr(p.previewUrl)}" alt="待上傳照片">
+                <button type="button" class="photo-remove-btn" onclick="removePendingPhoto(${idx})" title="移除">✕</button>
+                <span class="photo-size-tag">${Math.round(p.bytes / 1024)} KB</span>
+            </div>
+        `).join('');
+
+        grid.innerHTML = oldHtml + newHtml;
+    }
+
+    function removeExistingPhoto(idx) {
+        const removed = existingPhotos.splice(idx, 1)[0];
+        if (removed && removed.path) {
+            removedPhotoPaths.push(removed.path);
+        }
+        renderPhotoPreviews();
+    }
+
+    function removePendingPhoto(idx) {
+        const removed = pendingFiles.splice(idx, 1)[0];
+        if (removed) URL.revokeObjectURL(removed.previewUrl);
+        renderPhotoPreviews();
+    }
+
+    async function submitListing(e) {
+        e.preventDefault();
+        if (!sb) return;
+
+        const btn = document.getElementById('btnSubmitListing');
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在壓縮上傳並寫入資料庫...';
+
+        try {
+            const editId = document.getElementById('editId').value;
+            const listingId = editId || crypto.randomUUID();
+
+            if (removedPhotoPaths.length > 0) {
+                const { error: rmErr } = await sb.storage.from(BUCKET_NAME).remove(removedPhotoPaths);
+                if (rmErr) console.warn('舊照刪除警告:', rmErr);
+            }
+
+            const uploadedPhotos = [...existingPhotos];
+            for (let i = 0; i < pendingFiles.length; i++) {
+                const item = pendingFiles[i];
+                const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${item.ext}`;
+                const path = `listings/${listingId}/${fileName}`;
+                const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(path, item.blob, {
+                    contentType: item.ext === 'webp' ? 'image/webp' : 'image/jpeg',
+                    upsert: false
+                });
+                if (upErr) throw upErr;
+
+                const { data: pub } = sb.storage.from(BUCKET_NAME).getPublicUrl(path);
+                uploadedPhotos.push({
+                    path,
+                    url: pub.publicUrl,
+                    bytes: item.bytes
+                });
+            }
+
+            const totalBytes = uploadedPhotos.reduce((sum, p) => sum + (Number(p.bytes) || 0), 0);
+            const payload = {
+                id: listingId,
+                category: document.getElementById('mCategory').value,
+                room_type: document.getElementById('mRoomType').value,
+                address: document.getElementById('mAddress').value.trim(),
+                rent: Number(document.getElementById('mRent').value),
+                allow_pet: document.getElementById('mPet').value,
+                parking: document.getElementById('mParking').value,
+                allow_altar: document.getElementById('mAltar').value,
+                allow_household: document.getElementById('mHousehold').value,
+                allow_cooking: document.getElementById('mCooking').value,
+                contact: document.getElementById('mContact').value.trim(),
+                details: document.getElementById('mDetails').value.trim(),
+                photos: uploadedPhotos,
+                total_bytes: totalBytes,
+                updated_at: new Date().toISOString()
+            };
+
+            if (editId) {
+                const { id, ...updateFields } = payload;
+                const { error: dbErr } = await sb.from(TABLE_NAME).update(updateFields).eq('id', editId);
+                if (dbErr) throw dbErr;
+                showToast('✅ 案件與照片已更新');
+            } else {
+                const { error: dbErr } = await sb.from(TABLE_NAME).insert([payload]);
+                if (dbErr) throw dbErr;
+                showToast('✅ 新案件已成功上架');
+            }
+
+            closeListingModal();
+            await loadListings();
+        } catch (err) {
+            console.error(err);
+            alert('儲存失敗：' + (err.message || err));
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '💾 儲存並發布案件';
+        }
+    }
+
+    async function refreshListingDate(id) {
+        if (!sb) return;
+        const { error } = await sb
+            .from(TABLE_NAME)
+            .update({ updated_at: new Date().toISOString() })
+            .eq('id', id);
+        if (error) {
+            alert('更新失敗：' + error.message);
+            return;
+        }
+        showToast('🔄 已刷新為最新更新日期');
+        await loadListings();
+    }
+
+    async function deleteListing(id) {
+        const item = allListings.find(x => x.id === id);
+        if (!item) return;
+        const photos = Array.isArray(item.photos) ? item.photos : [];
+        const ok = confirm(
+            `確定要刪除這筆案件嗎？\n\n地址：${item.address}\n\n刪除後將會同步清除雲端上的 ${photos.length} 張照片以釋放儲存空間，此操作無法復原。`
+        );
+        if (!ok) return;
+
+        try {
+            const paths = photos.map(p => p.path).filter(Boolean);
+            if (paths.length > 0) {
+                const { error: storageErr } = await sb.storage.from(BUCKET_NAME).remove(paths);
+                if (storageErr) {
+                    throw new Error('雲端照片刪除失敗：' + storageErr.message);
+                }
+            }
+
+            const { error: dbErr } = await sb.from(TABLE_NAME).delete().eq('id', id);
+            if (dbErr) throw dbErr;
+
+            showToast(`🗑️ 已刪除案件並釋放 ${paths.length} 張照片空間`);
+            await loadListings();
+        } catch (err) {
+            console.error(err);
+            alert('刪除失敗：' + (err.message || err));
+        }
+    }
+
+    function copyListingInfo(id) {
+        const item = allListings.find(x => x.id === id);
+        if (!item) return;
+        const text = [
+            `【${item.category}招租案件】${item.address}`,
+            `💰 租金：${Number(item.rent).toLocaleString()} 元/月`,
+            `🏠 房型：${item.room_type}`,
+            `📌 條件：${item.allow_pet}｜${item.parking}｜${item.allow_altar}｜${item.allow_household}｜${item.allow_cooking}`,
+            item.details ? `📝 說明：${item.details}` : '',
+            `📞 聯繫：${item.contact}`
+        ].filter(Boolean).join('\n');
+
+        navigator.clipboard.writeText(text).then(() => showToast('📋 已複製案件資訊，可直接貼給客戶/同事'));
+    }
+
+    function openLightboxFor(id, idx = 0) {
+        const item = allListings.find(x => x.id === id);
+        if (!item || !Array.isArray(item.photos) || item.photos.length === 0) return;
+        lbPhotos = item.photos;
+        lbIndex = idx;
+        renderLightbox();
+        document.getElementById('lightbox').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function moveLightbox(step) {
+        if (!lbPhotos.length) return;
+        lbIndex = (lbIndex + step + lbPhotos.length) % lbPhotos.length;
+        renderLightbox();
+    }
+
+    function renderLightbox() {
+        document.getElementById('lbImg').src = lbPhotos[lbIndex].url;
+        document.getElementById('lbMeta').textContent = `第 ${lbIndex + 1} / ${lbPhotos.length} 張`;
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+        return escapeHtml(str);
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    window.onload = function () {
+        if (initSupabase()) {
+            loadListings();
+        }
+    };
+</script>
+</body>
+</html>

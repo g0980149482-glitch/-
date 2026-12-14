@@ -440,7 +440,9 @@
             border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 700; }
         .icon-btn { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);
             color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;
-            text-decoration: none; list-style: none; font-weight: 900; }
+            text-decoration: none; list-style: none; font-weight: 900; flex-shrink: 0; }
+        .listings-nav-btn { width: auto; padding: 0 11px; gap: 5px; font-size: 13px; white-space: nowrap; }
+        .listings-nav-btn span { font-size: 12px; font-weight: 800; }
         .cb-menu { position: relative; }
         .cb-menu summary::-webkit-details-marker { display: none; }
         .cb-pop { position: absolute; right: 0; top: 50px; background: #23283f; border: 1px solid var(--border); border-radius: 12px;
@@ -780,6 +782,7 @@
   <div class="casebar-in">
     <div class="cb-row">
       <select id="caseSelect" onchange="switchCase(this.value)" aria-label="目前案件"></select>
+      <a class="icon-btn listings-nav-btn" href="listings.html" aria-label="招租案件" title="招租案件上架與配案">🏘️<span>招租案件</span></a>
       <a class="icon-btn" href="#tools" aria-label="常用工具" title="常用工具">🧰</a>
       <details class="cb-menu"><summary class="icon-btn" aria-label="案件操作">⋯</summary>
         <div class="cb-pop">
@@ -1267,6 +1270,7 @@
     <a class="tool" href="index.html"><span class="ti">📋</span><span class="tt">收件流程</span><span class="ts">東客對話</span></a>
     <a class="tool" href="photo.html"><span class="ti">📷</span><span class="tt">拍照規範</span><span class="ts">拍照要點</span></a>
     <a class="tool" href="relation.html"><span class="ti">⚖️</span><span class="tt">親屬試算</span><span class="ts">五期共住</span></a>
+    <a class="tool" href="listings.html"><span class="ti">🏘️</span><span class="tt">招租案件</span><span class="ts">上架／配案</span></a>
   </div>
   <div class="tools-sub">外部系統（另開分頁）</div>
   <div class="tool-grid">
