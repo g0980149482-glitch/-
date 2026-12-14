@@ -246,6 +246,10 @@
             background: var(--accent-soft); color: var(--accent);
             padding: 2px 9px; border-radius: 6px; font-weight: 700; font-size: 11px;
         }
+        .fee-chip {
+            background: var(--gold-soft); color: var(--gold-text);
+            padding: 2px 9px; border-radius: 6px; font-weight: 700; font-size: 11px;
+        }
 
         /* 5 大條件標籤 */
         .cond-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -270,6 +274,14 @@
             padding: 9px 11px;
             font-size: 12px; color: var(--text2); line-height: 1.65;
             white-space: pre-wrap; word-break: break-word;
+        }
+        .card-legal-footer {
+            font-size: 11.5px; color: var(--text2); line-height: 1.7;
+            white-space: pre-line; word-break: break-word;
+        }
+        .card-legal-footer.has-body {
+            margin-top: 8px; padding-top: 8px;
+            border-top: 1px dashed var(--border);
         }
         .card-contact {
             font-size: 12px; color: var(--blue-text); font-weight: 700;
@@ -319,6 +331,37 @@
             display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px;
         }
         .field label .req { color: var(--red); }
+        .parking-fee-box {
+            background: var(--blue-soft);
+            border: 1px solid rgba(10,132,255,.3);
+            border-radius: var(--r-sm);
+            padding: 10px 12px;
+        }
+        .license-box {
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            padding: 10px 12px;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .license-row {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+            font-size: 13px; font-weight: 700; color: var(--text);
+        }
+        .license-row .input {
+            background: var(--card);
+            padding: 7px 8px;
+            text-align: center;
+            font-weight: 700;
+        }
+        .license-yr { width: 66px; }
+        .license-no { width: 112px; }
+        .auto-footer-hint {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
 
         /* 照片上傳區 */
         .upload-zone {
@@ -472,6 +515,10 @@ create table if not exists public.rental_listings (
   allow_cooking text not null,
   details text default '',
   contact text not null,
+  management_fee text not null default '',
+  parking_fee text not null default '',
+  rental_manager_license text not null default '',
+  sales_agent_license text not null default '',
   photos jsonb not null default '[]'::jsonb,
   total_bytes bigint not null default 0,
   created_at timestamptz not null default now(),
@@ -616,14 +663,19 @@ create policy "Public delete listing photos" on storage.objects for delete using
                     </div>
                 </div>
 
+                <div class="field">
+                    <label>物件地址 <span class="req">*</span></label>
+                    <input type="text" id="mAddress" class="input" placeholder="例：台中市大里區大明路64之3號3樓" required>
+                </div>
+
                 <div class="form-grid-2">
-                    <div class="field">
-                        <label>物件地址 <span class="req">*</span></label>
-                        <input type="text" id="mAddress" class="input" placeholder="例：台中市大里區大明路64之3號3樓" required>
-                    </div>
                     <div class="field">
                         <label>月租金（元）<span class="req">*</span></label>
                         <input type="number" id="mRent" class="input" min="0" step="100" placeholder="例：16500" required>
+                    </div>
+                    <div class="field">
+                        <label>管理費（元／備註）</label>
+                        <input type="text" id="mManagementFee" class="input" placeholder="例：1500、含管理費、無">
                     </div>
                 </div>
 
@@ -638,7 +690,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
                     </div>
                     <div class="field">
                         <label>是否有車位 <span class="req">*</span></label>
-                        <select id="mParking" class="select" required>
+                        <select id="mParking" class="select" onchange="toggleParkingFeeField()" required>
                             <option value="無車位">❌ 無車位</option>
                             <option value="有汽車位">🚗 有汽車位</option>
                             <option value="有機車位">🛵 有機車位</option>
@@ -646,6 +698,11 @@ create policy "Public delete listing photos" on storage.objects for delete using
                             <option value="車位另租">🅿️ 車位另租</option>
                         </select>
                     </div>
+                </div>
+
+                <div class="field parking-fee-box" id="parkingFeeWrap" style="display:none;">
+                    <label>🅿️ 車位租金（元／備註）</label>
+                    <input type="text" id="mParkingFee" class="input" placeholder="例：2500（或填「含在租金內」、「另計2000」）">
                 </div>
 
                 <div class="form-grid-2">
@@ -682,9 +739,33 @@ create policy "Public delete listing photos" on storage.objects for delete using
                     </div>
                 </div>
 
+                <div class="license-box">
+                    <div class="field">
+                        <label>租賃住宅管理人證照字號 <span class="req">*</span></label>
+                        <div class="license-row">
+                            <span>租賃住宅管理人：（</span>
+                            <input type="text" id="mMgrYear" class="input license-yr" inputmode="numeric" maxlength="4" placeholder="112" required>
+                            <span>）登字第</span>
+                            <input type="text" id="mMgrNo" class="input license-no" inputmode="numeric" maxlength="8" placeholder="014460" required>
+                            <span>號</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>不動產營業員證照字號 <span class="req">*</span></label>
+                        <div class="license-row">
+                            <span>不動產營業員：（</span>
+                            <input type="text" id="mAgentYear" class="input license-yr" inputmode="numeric" maxlength="4" placeholder="113" required>
+                            <span>）登字第</span>
+                            <input type="text" id="mAgentNo" class="input license-no" inputmode="numeric" maxlength="8" placeholder="465024" required>
+                            <span>號</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="field">
-                    <label>詳細資訊（坪數、樓層、電梯/爬梯、管理費、水電計費、家具設備、看房注意事項等）</label>
-                    <textarea id="mDetails" class="textarea" placeholder="例：電梯4樓、約18坪、台水台電、附冷氣洗衣機冰箱、管理費另計1200元，歡迎提前預約看屋！"></textarea>
+                    <label>詳細資訊（坪數、樓層、電梯/爬梯、水電計費、家具設備、看房注意事項等）</label>
+                    <textarea id="mDetails" class="textarea" placeholder="例：電梯4樓、約18坪、台水台電、附冷氣洗衣機冰箱，歡迎提前預約看屋！"></textarea>
+                    <div class="auto-footer-hint">※ 儲存後系統會自動依「社宅／一般宅」在內文最底部補上星鴻股份有限公司資訊、不動產經紀人及上方填寫的租賃住宅管理人與不動產營業員字號（複製配案文也會一併帶出）。</div>
                 </div>
 
                 <div class="field">
@@ -953,8 +1034,10 @@ create policy "Public delete listing photos" on storage.objects for delete using
             if (pillState.cooking && item.allow_cooking === '不可開火') return false;
             if (pillState.stale && !isListingStale(item)) return false;
             if (kw) {
-                const hay = [item.address, item.details, item.contact, item.room_type, item.category]
-                    .join(' ').toLowerCase();
+                const hay = [
+                    item.address, item.details, item.contact, item.room_type, item.category,
+                    item.management_fee, item.parking_fee, item.rental_manager_license, item.sales_agent_license
+                ].join(' ').toLowerCase();
                 if (!hay.includes(kw)) return false;
             }
             return true;
@@ -984,6 +1067,68 @@ create policy "Public delete listing photos" on storage.objects for delete using
         return 'yes';
     }
 
+    function formatFeeLabel(raw) {
+        const val = String(raw ?? '').trim();
+        if (!val) return '';
+        if (/^\d+$/.test(val)) {
+            const n = Number(val);
+            return n === 0 ? '無' : `$${n.toLocaleString()}/月`;
+        }
+        return val;
+    }
+
+    function formatFeeCopyText(raw) {
+        const val = String(raw ?? '').trim();
+        if (!val) return '';
+        if (/^\d+$/.test(val)) {
+            const n = Number(val);
+            return n === 0 ? '無' : `${n.toLocaleString()} 元/月`;
+        }
+        return val;
+    }
+
+    function parseLicenseParts(str) {
+        const m = String(str ?? '').match(/[（(]\s*([^）)]+)\s*[）)]\s*登字第\s*([^號]+?)\s*號/);
+        return m ? { year: m[1].trim(), no: m[2].trim() } : { year: '', no: '' };
+    }
+
+    function formatLicense(year, no) {
+        const y = String(year ?? '').trim();
+        const n = String(no ?? '').trim();
+        if (!y || !n) return '';
+        return `（${y}）登字第${n}號`;
+    }
+
+    function buildAutoFooter(item) {
+        const isSocial = item.category === '社宅';
+        const mgrLic = String(item.rental_manager_license ?? '').trim() || '（112）登字第014460號';
+        const agentLic = String(item.sales_agent_license ?? '').trim() || '（113）登字第465024號';
+
+        const lines = isSocial
+            ? [
+                '👑本案件為社會住宅包租代管計畫，免仲介服務費👑',
+                '社會住宅 / 13都租屋補助 /代租代管 / 物業管理',
+                '⭐️星鴻股份有限公司',
+                '星鴻股份有限公司（112）彰縣租賃字第028號',
+                '不動產經紀人：（105）中市經紀字第01733號',
+                `租賃住宅管理人：${mgrLic}`,
+                `不動產營業員：${agentLic}`
+            ]
+            : [
+                '星鴻股份有限公司（112）彰縣租賃字第028號',
+                '不動產經紀人：（105）中市經紀字第01733號',
+                `租賃住宅管理人：${mgrLic}`,
+                `不動產營業員：${agentLic}`
+            ];
+
+        return lines.join('\n');
+    }
+
+    function toggleParkingFeeField() {
+        const hasParking = document.getElementById('mParking').value !== '無車位';
+        document.getElementById('parkingFeeWrap').style.display = hasParking ? '' : 'none';
+    }
+
     function formatRelativeTime(iso) {
         const d = new Date(iso);
         const diffDays = Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
@@ -998,6 +1143,9 @@ create policy "Public delete listing photos" on storage.objects for delete using
         const safeId = escapeHtml(item.id);
         const isSocial = item.category === '社宅';
         const timeInfo = formatRelativeTime(item.updated_at || item.created_at);
+        const mgmtLabel = formatFeeLabel(item.management_fee);
+        const parkFeeLabel = item.parking !== '無車位' ? formatFeeLabel(item.parking_fee) : '';
+        const autoFooter = buildAutoFooter(item);
 
         const coverHtml = photos.length > 0
             ? `<img src="${escapeAttr(photos[0].url)}" alt="物件照片" loading="lazy">`
@@ -1025,15 +1173,17 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 </div>
                 <div class="card-submeta">
                     <span class="room-chip">${escapeHtml(item.room_type)}</span>
+                    ${mgmtLabel ? `<span class="fee-chip">管理費：${escapeHtml(mgmtLabel)}</span>` : ''}
+                    ${parkFeeLabel ? `<span class="fee-chip">車位租金：${escapeHtml(parkFeeLabel)}</span>` : ''}
                 </div>
                 <div class="cond-tags">
                     <span class="cond-tag ${condClass(item.allow_pet, '不可寵')}">🐾 ${escapeHtml(item.allow_pet)}</span>
-                    <span class="cond-tag ${condClass(item.parking, '無車位')}">🚗 ${escapeHtml(item.parking)}</span>
+                    <span class="cond-tag ${condClass(item.parking, '無車位')}">🚗 ${escapeHtml(item.parking)}${parkFeeLabel ? `（${escapeHtml(parkFeeLabel)}）` : ''}</span>
                     <span class="cond-tag ${condClass(item.allow_altar, '不可神明')}">🙏 ${escapeHtml(item.allow_altar)}</span>
                     <span class="cond-tag ${condClass(item.allow_household, '不可入戶籍')}">🪪 ${escapeHtml(item.allow_household)}</span>
                     <span class="cond-tag ${condClass(item.allow_cooking, '不可開火')}">🔥 ${escapeHtml(item.allow_cooking)}</span>
                 </div>
-                ${item.details ? `<div class="card-details">${escapeHtml(item.details)}</div>` : ''}
+                <div class="card-details">${item.details ? `<div>${escapeHtml(item.details)}</div>` : ''}<div class="card-legal-footer ${item.details ? 'has-body' : ''}">${escapeHtml(autoFooter)}</div></div>
                 <div class="card-contact">
                     <span>📞 ${escapeHtml(item.contact)}</span>
                     <button class="btn btn-ghost btn-sm" onclick="copyListingInfo('${safeId}')">📋 複製配案文</button>
@@ -1069,19 +1219,35 @@ create policy "Public delete listing photos" on storage.objects for delete using
             document.getElementById('mRoomType').value = item.room_type;
             document.getElementById('mAddress').value = item.address;
             document.getElementById('mRent').value = item.rent;
+            document.getElementById('mManagementFee').value = item.management_fee || '';
             document.getElementById('mPet').value = item.allow_pet;
             document.getElementById('mParking').value = item.parking;
+            document.getElementById('mParkingFee').value = item.parking_fee || '';
             document.getElementById('mAltar').value = item.allow_altar;
             document.getElementById('mHousehold').value = item.allow_household;
             document.getElementById('mCooking').value = item.allow_cooking;
             document.getElementById('mContact').value = item.contact;
             document.getElementById('mDetails').value = item.details || '';
+
+            const mgr = parseLicenseParts(item.rental_manager_license);
+            const ag = parseLicenseParts(item.sales_agent_license);
+            document.getElementById('mMgrYear').value = mgr.year;
+            document.getElementById('mMgrNo').value = mgr.no;
+            document.getElementById('mAgentYear').value = ag.year;
+            document.getElementById('mAgentNo').value = ag.no;
+
             const photos = Array.isArray(item.photos) ? item.photos : [];
             photoItems = photos.map(p => ({ kind: 'existing', path: p.path, url: p.url, bytes: Number(p.bytes) || 0 }));
         } else {
             document.getElementById('modalTitle').textContent = '➕ 上架新招租案件';
+            // 帶入此裝置上次填寫的證照字號方便重複上架（仍可自由修改）
+            document.getElementById('mMgrYear').value = localStorage.getItem('xf_mgr_yr') || '';
+            document.getElementById('mMgrNo').value = localStorage.getItem('xf_mgr_no') || '';
+            document.getElementById('mAgentYear').value = localStorage.getItem('xf_agent_yr') || '';
+            document.getElementById('mAgentNo').value = localStorage.getItem('xf_agent_no') || '';
         }
 
+        toggleParkingFeeField();
         renderPhotoPreviews();
         document.getElementById('listingModal').classList.add('open');
         document.body.style.overflow = 'hidden';
@@ -1218,6 +1384,15 @@ create policy "Public delete listing photos" on storage.objects for delete using
         e.preventDefault();
         if (!sb) return;
 
+        const mgrYear = document.getElementById('mMgrYear').value.trim();
+        const mgrNo = document.getElementById('mMgrNo').value.trim();
+        const agentYear = document.getElementById('mAgentYear').value.trim();
+        const agentNo = document.getElementById('mAgentNo').value.trim();
+        if (!mgrYear || !mgrNo || !agentYear || !agentNo) {
+            alert('請完整填寫「租賃住宅管理人」與「不動產營業員」證照字號');
+            return;
+        }
+
         if (photoItems.length === 0) {
             const proceed = confirm('尚未上傳任何案件照片，確定要先上架嗎？\n（之後仍可隨時點「編輯」補傳照片）');
             if (!proceed) return;
@@ -1260,6 +1435,11 @@ create policy "Public delete listing photos" on storage.objects for delete using
             }
 
             btn.textContent = '⏳ 正在寫入雲端資料庫...';
+            const parkingVal = document.getElementById('mParking').value;
+            const parkingFeeVal = parkingVal === '無車位' ? '' : document.getElementById('mParkingFee').value.trim();
+            const mgrLicense = formatLicense(mgrYear, mgrNo);
+            const agentLicense = formatLicense(agentYear, agentNo);
+
             const totalBytes = finalPhotos.reduce((sum, p) => sum + (Number(p.bytes) || 0), 0);
             const payload = {
                 id: listingId,
@@ -1267,13 +1447,17 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 room_type: document.getElementById('mRoomType').value,
                 address: document.getElementById('mAddress').value.trim(),
                 rent: Number(document.getElementById('mRent').value),
+                management_fee: document.getElementById('mManagementFee').value.trim(),
                 allow_pet: document.getElementById('mPet').value,
-                parking: document.getElementById('mParking').value,
+                parking: parkingVal,
+                parking_fee: parkingFeeVal,
                 allow_altar: document.getElementById('mAltar').value,
                 allow_household: document.getElementById('mHousehold').value,
                 allow_cooking: document.getElementById('mCooking').value,
                 contact: document.getElementById('mContact').value.trim(),
                 details: document.getElementById('mDetails').value.trim(),
+                rental_manager_license: mgrLicense,
+                sales_agent_license: agentLicense,
                 photos: finalPhotos,
                 total_bytes: totalBytes,
                 updated_at: new Date().toISOString()
@@ -1287,6 +1471,12 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 const { error: dbErr } = await sb.from(TABLE_NAME).insert([payload]);
                 if (dbErr) throw dbErr;
             }
+
+            // 記住此裝置業務員自己的證照字號，下次上架新案件自動帶入
+            localStorage.setItem('xf_mgr_yr', mgrYear);
+            localStorage.setItem('xf_mgr_no', mgrNo);
+            localStorage.setItem('xf_agent_yr', agentYear);
+            localStorage.setItem('xf_agent_no', agentNo);
 
             // 資料庫寫入成功後才清除被移除的舊照片，避免寫入失敗造成舊圖遺失
             if (removedPhotoPaths.length > 0) {
@@ -1369,14 +1559,21 @@ create policy "Public delete listing photos" on storage.objects for delete using
     function copyListingInfo(id) {
         const item = allListings.find(x => x.id === id);
         if (!item) return;
+        const mgmtText = formatFeeCopyText(item.management_fee);
+        const parkFeeText = item.parking !== '無車位' ? formatFeeCopyText(item.parking_fee) : '';
+        const parkingCond = parkFeeText ? `${item.parking}（車位租金：${parkFeeText}）` : item.parking;
+
         const text = [
             `【${item.category}招租案件】${item.address}`,
             `💰 租金：${Number(item.rent).toLocaleString()} 元/月`,
+            mgmtText ? `🏢 管理費：${mgmtText}` : null,
             `🏠 房型：${item.room_type}`,
-            `📌 條件：${item.allow_pet}｜${item.parking}｜${item.allow_altar}｜${item.allow_household}｜${item.allow_cooking}`,
-            item.details ? `📝 說明：${item.details}` : '',
-            `📞 聯繫：${item.contact}`
-        ].filter(Boolean).join('\n');
+            `📌 條件：${item.allow_pet}｜${parkingCond}｜${item.allow_altar}｜${item.allow_household}｜${item.allow_cooking}`,
+            item.details ? `📝 說明：${item.details}` : null,
+            `📞 聯繫：${item.contact}`,
+            '',
+            buildAutoFooter(item)
+        ].filter(line => line !== null).join('\n');
 
         copyTextWithFallback(text, '📋 已複製案件資訊，可直接貼給客戶/同事');
     }
