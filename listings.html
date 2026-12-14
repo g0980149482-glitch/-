@@ -36,6 +36,8 @@
             background: linear-gradient(90deg, var(--green), var(--blue));
             transition: width .4s ease;
         }
+        .storage-fill.warn { background: linear-gradient(90deg, var(--gold), var(--orange)); }
+        .storage-fill.danger { background: linear-gradient(90deg, var(--orange), var(--red)); }
         .status-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
         /* ── 按鈕共用 ── */
@@ -147,6 +149,21 @@
         .pill-check.on {
             background: var(--green-soft); border-color: var(--green-solid); color: var(--green);
         }
+        .pill-check.warn-on {
+            background: var(--gold-soft); border-color: var(--orange); color: var(--gold-text);
+        }
+        .stale-banner {
+            display: none;
+            background: var(--gold-soft);
+            border: 1px solid rgba(255,159,10,.45);
+            color: var(--gold-text);
+            border-radius: var(--r-md);
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 12px; font-weight: 700;
+            align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        }
+        .stale-banner.show { display: flex; }
 
         /* ── 案件卡片網格 ── */
         .listings-grid {
@@ -332,6 +349,17 @@
             background: rgba(0,0,0,.75); color: #fff;
             font-size: 9px; padding: 1px 5px; border-radius: 4px;
         }
+        .photo-cover-tag {
+            position: absolute; top: 4px; left: 4px;
+            background: var(--gold); color: #1a1200;
+            font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+        }
+        .photo-cover-btn {
+            position: absolute; bottom: 3px; right: 3px;
+            background: rgba(0,0,0,.78); color: #fff; border: 1px solid rgba(255,255,255,.35);
+            font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; cursor: pointer;
+        }
+        .photo-cover-btn:hover { background: var(--accent-solid); border-color: transparent; }
         .modal-footer {
             padding: 14px 18px; border-top: 1px solid var(--border);
             display: flex; justify-content: flex-end; gap: 10px;
@@ -416,7 +444,7 @@
         <div class="status-actions">
             <button class="btn btn-primary" id="btnOpenAdd" onclick="openListingModal()">➕ 上架新案件</button>
             <button class="btn btn-ghost" onclick="loadListings()">🔄 重新整理</button>
-            <button class="btn btn-gold btn-sm" onclick="toggleSetupBox()">⚙️ 連線設定</button>
+            <button class="btn btn-gold btn-sm" id="btnSetupToggle" onclick="toggleSetupBox()">⚙️ 連線設定</button>
         </div>
     </div>
 
@@ -535,8 +563,15 @@ create policy "Public delete listing photos" on storage.objects for delete using
             <label class="pill-check" onclick="togglePill(this, 'altar')">🙏 可神明</label>
             <label class="pill-check" onclick="togglePill(this, 'household')">🪪 可入戶籍</label>
             <label class="pill-check" onclick="togglePill(this, 'cooking')">🔥 可開火</label>
+            <label class="pill-check" id="pillStale" onclick="togglePill(this, 'stale')">⏰ 逾14天未更新 (<span id="cntStale">0</span>)</label>
             <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="resetFilters()">清除篩選</button>
         </div>
+    </div>
+
+    <!-- 逾 14 天未更新案件提醒 -->
+    <div class="stale-banner" id="staleBanner">
+        <span id="staleBannerText">⚠️ 目前有案件超過 14 天未更新，請業務定期確認是否仍在租，已出租請刪除以釋放照片空間。</span>
+        <button class="btn btn-gold btn-sm" onclick="focusStaleListings()">🔍 只看待更新案件</button>
     </div>
 
     <!-- 案件清單 -->
@@ -693,15 +728,16 @@ create policy "Public delete listing photos" on storage.objects for delete using
     const BUCKET_NAME = 'listing-photos';
     const TABLE_NAME = 'rental_listings';
     const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB
+    const STALE_DAYS = 14;
 
     let sb = null;
     let allListings = [];
     let currentCat = 'all';
-    const pillState = { pet: false, parking: false, altar: false, household: false, cooking: false };
+    const pillState = { pet: false, parking: false, altar: false, household: false, cooking: false, stale: false };
 
-    let existingPhotos = [];
+    // 統一有序的照片清單：item = { kind: 'existing', path, url, bytes } | { kind: 'pending', blob, ext, bytes, previewUrl }
+    let photoItems = [];
     let removedPhotoPaths = [];
-    let pendingFiles = [];
     let lbPhotos = [];
     let lbIndex = 0;
 
@@ -712,9 +748,11 @@ create policy "Public delete listing photos" on storage.objects for delete using
     }
 
     function initSupabase() {
+        const isHardcoded = Boolean(HARDCODED_SUPABASE_URL.trim() && HARDCODED_SUPABASE_ANON_KEY.trim());
         const { url, key } = getSupabaseConfig();
         document.getElementById('cfgUrl').value = url;
         document.getElementById('cfgKey').value = key;
+        document.getElementById('btnSetupToggle').style.display = isHardcoded ? 'none' : '';
 
         if (!url || !key) {
             sb = null;
@@ -726,6 +764,9 @@ create policy "Public delete listing photos" on storage.objects for delete using
             return false;
         }
 
+        if (isHardcoded) {
+            document.getElementById('setupBox').style.display = 'none';
+        }
         sb = window.supabase.createClient(url, key);
         document.getElementById('connStatusLabel').textContent = '☁️ Supabase 雲端同步已連線';
         document.getElementById('btnOpenAdd').disabled = false;
@@ -737,9 +778,37 @@ create policy "Public delete listing photos" on storage.objects for delete using
         box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
+    function copyTextWithFallback(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => showToast(successMsg))
+                .catch(() => fallbackCopy(text, successMsg));
+        } else {
+            fallbackCopy(text, successMsg);
+        }
+    }
+
+    function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+            document.execCommand('copy');
+            showToast(successMsg);
+        } catch (err) {
+            alert('瀏覽器不支援自動複製，請手動複製');
+        } finally {
+            document.body.removeChild(ta);
+        }
+    }
+
     function copySql() {
         const sql = document.getElementById('sqlSnippet').textContent;
-        navigator.clipboard.writeText(sql).then(() => showToast('已複製 SQL 建表語法'));
+        copyTextWithFallback(sql, '已複製 SQL 建表語法');
     }
 
     async function saveSetupConfig() {
@@ -783,13 +852,31 @@ create policy "Public delete listing photos" on storage.objects for delete using
         return true;
     }
 
+    function isListingStale(item) {
+        const ts = new Date(item.updated_at || item.created_at).getTime();
+        if (!ts) return false;
+        return Math.floor((Date.now() - ts) / 86400000) > STALE_DAYS;
+    }
+
     function updateStatsAndStorage() {
         const total = allListings.length;
         const social = allListings.filter(x => x.category === '社宅').length;
         const normal = allListings.filter(x => x.category === '一般宅').length;
+        const staleCount = allListings.filter(isListingStale).length;
+
         document.getElementById('cntAll').textContent = total;
         document.getElementById('cntSocial').textContent = social;
         document.getElementById('cntNormal').textContent = normal;
+        document.getElementById('cntStale').textContent = staleCount;
+
+        const staleBanner = document.getElementById('staleBanner');
+        if (staleCount > 0) {
+            document.getElementById('staleBannerText').textContent =
+                `⚠️ 目前有 ${staleCount} 筆案件超過 ${STALE_DAYS} 天未更新，請業務確認是否仍在租，已出租請刪除以釋放照片空間。`;
+            staleBanner.classList.add('show');
+        } else {
+            staleBanner.classList.remove('show');
+        }
 
         let usedBytes = 0;
         let photoCount = 0;
@@ -807,7 +894,11 @@ create policy "Public delete listing photos" on storage.objects for delete using
         const pct = Math.min(100, (usedBytes / STORAGE_LIMIT_BYTES) * 100);
         document.getElementById('storageText').textContent =
             `${usedMB} MB / 1,024 MB（${photoCount} 張照片 · ${pct.toFixed(1)}%）`;
-        document.getElementById('storageFill').style.width = `${Math.max(pct, usedBytes > 0 ? 1 : 0)}%`;
+
+        const fill = document.getElementById('storageFill');
+        fill.style.width = `${Math.max(pct, usedBytes > 0 ? 1 : 0)}%`;
+        fill.classList.toggle('danger', pct >= 90);
+        fill.classList.toggle('warn', pct >= 75 && pct < 90);
     }
 
     function setCatFilter(cat, el) {
@@ -823,7 +914,15 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
     function togglePill(el, key) {
         pillState[key] = !pillState[key];
-        el.classList.toggle('on', pillState[key]);
+        const cls = key === 'stale' ? 'warn-on' : 'on';
+        el.classList.toggle(cls, pillState[key]);
+        renderListings();
+    }
+
+    function focusStaleListings() {
+        resetFilters();
+        pillState.stale = true;
+        document.getElementById('pillStale').classList.add('warn-on');
         renderListings();
     }
 
@@ -833,7 +932,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
         document.getElementById('fMaxRent').value = '';
         document.getElementById('fSort').value = 'updated_desc';
         Object.keys(pillState).forEach(k => pillState[k] = false);
-        document.querySelectorAll('.pill-check').forEach(p => p.classList.remove('on'));
+        document.querySelectorAll('.pill-check').forEach(p => p.classList.remove('on', 'warn-on'));
         setCatFilter('all', document.querySelector('.cat-tab[data-cat="all"]'));
     }
 
@@ -852,6 +951,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
             if (pillState.altar && item.allow_altar === '不可神明') return false;
             if (pillState.household && item.allow_household === '不可入戶籍') return false;
             if (pillState.cooking && item.allow_cooking === '不可開火') return false;
+            if (pillState.stale && !isListingStale(item)) return false;
             if (kw) {
                 const hay = [item.address, item.details, item.contact, item.room_type, item.category]
                     .join(' ').toLowerCase();
@@ -868,7 +968,10 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
         const container = document.getElementById('listingsContainer');
         if (list.length === 0) {
-            container.innerHTML = `<div class="empty-state">目前沒有符合條件的招租案件<br>點擊右上角「➕ 上架新案件」即可發布第一筆案件！</div>`;
+            const msg = allListings.length === 0
+                ? '目前尚無招租案件<br>點擊右上角「➕ 上架新案件」即可發布第一筆案件！'
+                : '沒有符合目前篩選條件的招租案件<br>可點「清除篩選」查看全部案件。';
+            container.innerHTML = `<div class="empty-state">${msg}</div>`;
             return;
         }
 
@@ -883,10 +986,10 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
     function formatRelativeTime(iso) {
         const d = new Date(iso);
-        const diffDays = Math.floor((Date.now() - d.getTime()) / 86400000);
+        const diffDays = Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
         const dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         if (diffDays === 0) return { label: `今天更新 (${dateStr})`, stale: false };
-        if (diffDays <= 14) return { label: `${diffDays} 天前更新 (${dateStr})`, stale: false };
+        if (diffDays <= STALE_DAYS) return { label: `${diffDays} 天前更新 (${dateStr})`, stale: false };
         return { label: `${diffDays} 天前更新 (${dateStr})`, stale: true };
     }
 
@@ -954,9 +1057,9 @@ create policy "Public delete listing photos" on storage.objects for delete using
         }
         document.getElementById('listingForm').reset();
         document.getElementById('editId').value = editId;
-        existingPhotos = [];
+        revokePendingPreviewUrls();
+        photoItems = [];
         removedPhotoPaths = [];
-        pendingFiles = [];
 
         if (editId) {
             const item = allListings.find(x => x.id === editId);
@@ -973,7 +1076,8 @@ create policy "Public delete listing photos" on storage.objects for delete using
             document.getElementById('mCooking').value = item.allow_cooking;
             document.getElementById('mContact').value = item.contact;
             document.getElementById('mDetails').value = item.details || '';
-            existingPhotos = Array.isArray(item.photos) ? item.photos.map(p => ({ ...p })) : [];
+            const photos = Array.isArray(item.photos) ? item.photos : [];
+            photoItems = photos.map(p => ({ kind: 'existing', path: p.path, url: p.url, bytes: Number(p.bytes) || 0 }));
         } else {
             document.getElementById('modalTitle').textContent = '➕ 上架新招租案件';
         }
@@ -983,9 +1087,16 @@ create policy "Public delete listing photos" on storage.objects for delete using
         document.body.style.overflow = 'hidden';
     }
 
+    function revokePendingPreviewUrls() {
+        photoItems.forEach(p => {
+            if (p.kind === 'pending' && p.previewUrl) URL.revokeObjectURL(p.previewUrl);
+        });
+    }
+
     function closeListingModal() {
-        pendingFiles.forEach(p => URL.revokeObjectURL(p.previewUrl));
-        pendingFiles = [];
+        revokePendingPreviewUrls();
+        photoItems = [];
+        removedPhotoPaths = [];
         document.getElementById('listingModal').classList.remove('open');
         document.body.style.overflow = '';
     }
@@ -995,7 +1106,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
         e.target.value = '';
         if (!files.length) return;
 
-        const maxAllowed = 12 - (existingPhotos.length + pendingFiles.length);
+        const maxAllowed = 12 - photoItems.length;
         if (maxAllowed <= 0) {
             alert('單一案件最多上傳 12 張照片');
             return;
@@ -1008,7 +1119,8 @@ create policy "Public delete listing photos" on storage.objects for delete using
         for (const file of selected) {
             try {
                 const compressed = await compressImage(file, 1280, 0.8);
-                pendingFiles.push({
+                photoItems.push({
+                    kind: 'pending',
                     blob: compressed.blob,
                     ext: compressed.ext,
                     bytes: compressed.blob.size,
@@ -1065,36 +1177,40 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
     function renderPhotoPreviews() {
         const grid = document.getElementById('photoPreviewGrid');
-        const oldHtml = existingPhotos.map((p, idx) => `
-            <div class="photo-preview-item">
-                <img src="${escapeAttr(p.url)}" alt="已上傳照片">
-                <button type="button" class="photo-remove-btn" onclick="removeExistingPhoto(${idx})" title="刪除此照片">✕</button>
-                <span class="photo-size-tag">已上傳</span>
-            </div>
-        `).join('');
-
-        const newHtml = pendingFiles.map((p, idx) => `
-            <div class="photo-preview-item">
-                <img src="${escapeAttr(p.previewUrl)}" alt="待上傳照片">
-                <button type="button" class="photo-remove-btn" onclick="removePendingPhoto(${idx})" title="移除">✕</button>
-                <span class="photo-size-tag">${Math.round(p.bytes / 1024)} KB</span>
-            </div>
-        `).join('');
-
-        grid.innerHTML = oldHtml + newHtml;
+        grid.innerHTML = photoItems.map((p, idx) => {
+            const imgSrc = p.kind === 'existing' ? p.url : p.previewUrl;
+            const sizeLabel = p.kind === 'existing'
+                ? (p.bytes ? `${Math.round(p.bytes / 1024)} KB` : '已上傳')
+                : `${Math.round(p.bytes / 1024)} KB`;
+            const coverHtml = idx === 0
+                ? '<span class="photo-cover-tag">封面</span>'
+                : `<button type="button" class="photo-cover-btn" onclick="setCoverPhoto(${idx})" title="設為封面">設封面</button>`;
+            return `
+                <div class="photo-preview-item">
+                    <img src="${escapeAttr(imgSrc)}" alt="案件照片 ${idx + 1}">
+                    ${coverHtml}
+                    <button type="button" class="photo-remove-btn" onclick="removePhotoItem(${idx})" title="刪除此照片">✕</button>
+                    <span class="photo-size-tag">${sizeLabel}</span>
+                </div>
+            `;
+        }).join('');
     }
 
-    function removeExistingPhoto(idx) {
-        const removed = existingPhotos.splice(idx, 1)[0];
-        if (removed && removed.path) {
-            removedPhotoPaths.push(removed.path);
-        }
+    function setCoverPhoto(idx) {
+        if (idx <= 0 || idx >= photoItems.length) return;
+        const [picked] = photoItems.splice(idx, 1);
+        photoItems.unshift(picked);
         renderPhotoPreviews();
     }
 
-    function removePendingPhoto(idx) {
-        const removed = pendingFiles.splice(idx, 1)[0];
-        if (removed) URL.revokeObjectURL(removed.previewUrl);
+    function removePhotoItem(idx) {
+        const removed = photoItems.splice(idx, 1)[0];
+        if (!removed) return;
+        if (removed.kind === 'existing' && removed.path) {
+            removedPhotoPaths.push(removed.path);
+        } else if (removed.kind === 'pending' && removed.previewUrl) {
+            URL.revokeObjectURL(removed.previewUrl);
+        }
         renderPhotoPreviews();
     }
 
@@ -1102,39 +1218,49 @@ create policy "Public delete listing photos" on storage.objects for delete using
         e.preventDefault();
         if (!sb) return;
 
+        if (photoItems.length === 0) {
+            const proceed = confirm('尚未上傳任何案件照片，確定要先上架嗎？\n（之後仍可隨時點「編輯」補傳照片）');
+            if (!proceed) return;
+        }
+
         const btn = document.getElementById('btnSubmitListing');
         btn.disabled = true;
-        btn.textContent = '⏳ 正在壓縮上傳並寫入資料庫...';
+        btn.textContent = '⏳ 正在處理照片並寫入資料庫...';
 
+        const newlyUploadedPaths = [];
         try {
             const editId = document.getElementById('editId').value;
             const listingId = editId || crypto.randomUUID();
+            const pendingCount = photoItems.filter(p => p.kind === 'pending').length;
+            let uploadedSeq = 0;
 
-            if (removedPhotoPaths.length > 0) {
-                const { error: rmErr } = await sb.storage.from(BUCKET_NAME).remove(removedPhotoPaths);
-                if (rmErr) console.warn('舊照刪除警告:', rmErr);
+            const finalPhotos = [];
+            for (const item of photoItems) {
+                if (item.kind === 'existing') {
+                    finalPhotos.push({ path: item.path, url: item.url, bytes: item.bytes });
+                } else {
+                    uploadedSeq += 1;
+                    btn.textContent = `⏳ 上傳照片中 (${uploadedSeq}/${pendingCount})...`;
+                    const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${item.ext}`;
+                    const path = `listings/${listingId}/${fileName}`;
+                    const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(path, item.blob, {
+                        contentType: item.ext === 'webp' ? 'image/webp' : 'image/jpeg',
+                        upsert: false
+                    });
+                    if (upErr) throw upErr;
+                    newlyUploadedPaths.push(path);
+
+                    const { data: pub } = sb.storage.from(BUCKET_NAME).getPublicUrl(path);
+                    finalPhotos.push({
+                        path,
+                        url: pub.publicUrl,
+                        bytes: item.bytes
+                    });
+                }
             }
 
-            const uploadedPhotos = [...existingPhotos];
-            for (let i = 0; i < pendingFiles.length; i++) {
-                const item = pendingFiles[i];
-                const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${item.ext}`;
-                const path = `listings/${listingId}/${fileName}`;
-                const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(path, item.blob, {
-                    contentType: item.ext === 'webp' ? 'image/webp' : 'image/jpeg',
-                    upsert: false
-                });
-                if (upErr) throw upErr;
-
-                const { data: pub } = sb.storage.from(BUCKET_NAME).getPublicUrl(path);
-                uploadedPhotos.push({
-                    path,
-                    url: pub.publicUrl,
-                    bytes: item.bytes
-                });
-            }
-
-            const totalBytes = uploadedPhotos.reduce((sum, p) => sum + (Number(p.bytes) || 0), 0);
+            btn.textContent = '⏳ 正在寫入雲端資料庫...';
+            const totalBytes = finalPhotos.reduce((sum, p) => sum + (Number(p.bytes) || 0), 0);
             const payload = {
                 id: listingId,
                 category: document.getElementById('mCategory').value,
@@ -1148,7 +1274,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 allow_cooking: document.getElementById('mCooking').value,
                 contact: document.getElementById('mContact').value.trim(),
                 details: document.getElementById('mDetails').value.trim(),
-                photos: uploadedPhotos,
+                photos: finalPhotos,
                 total_bytes: totalBytes,
                 updated_at: new Date().toISOString()
             };
@@ -1157,16 +1283,25 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 const { id, ...updateFields } = payload;
                 const { error: dbErr } = await sb.from(TABLE_NAME).update(updateFields).eq('id', editId);
                 if (dbErr) throw dbErr;
-                showToast('✅ 案件與照片已更新');
             } else {
                 const { error: dbErr } = await sb.from(TABLE_NAME).insert([payload]);
                 if (dbErr) throw dbErr;
-                showToast('✅ 新案件已成功上架');
             }
 
+            // 資料庫寫入成功後才清除被移除的舊照片，避免寫入失敗造成舊圖遺失
+            if (removedPhotoPaths.length > 0) {
+                const { error: rmErr } = await sb.storage.from(BUCKET_NAME).remove(removedPhotoPaths);
+                if (rmErr) console.warn('舊照刪除警告:', rmErr);
+            }
+
+            showToast(editId ? '✅ 案件與照片已更新' : '✅ 新案件已成功上架');
             closeListingModal();
             await loadListings();
         } catch (err) {
+            // 若中途失敗，回滾本次剛上傳的檔案以避免佔用 1GB 空間
+            if (newlyUploadedPaths.length > 0) {
+                await sb.storage.from(BUCKET_NAME).remove(newlyUploadedPaths).catch(() => {});
+            }
             console.error(err);
             alert('儲存失敗：' + (err.message || err));
         } finally {
@@ -1193,13 +1328,26 @@ create policy "Public delete listing photos" on storage.objects for delete using
         const item = allListings.find(x => x.id === id);
         if (!item) return;
         const photos = Array.isArray(item.photos) ? item.photos : [];
+        const freedKB = Math.round(
+            (Number(item.total_bytes) || photos.reduce((s, p) => s + (Number(p.bytes) || 0), 0)) / 1024
+        );
         const ok = confirm(
-            `確定要刪除這筆案件嗎？\n\n地址：${item.address}\n\n刪除後將會同步清除雲端上的 ${photos.length} 張照片以釋放儲存空間，此操作無法復原。`
+            `確定要刪除這筆案件嗎？\n\n地址：${item.address}\n\n刪除後將會同步清除雲端上的 ${photos.length} 張照片（約 ${freedKB} KB）以釋放儲存空間，此操作無法復原。`
         );
         if (!ok) return;
 
         try {
-            const paths = photos.map(p => p.path).filter(Boolean);
+            const pathSet = new Set(photos.map(p => p.path).filter(Boolean));
+            // 同步掃描此案件資料夾，確保連同殘留檔案一併清除釋放空間
+            const folder = `listings/${id}`;
+            const { data: folderFiles } = await sb.storage.from(BUCKET_NAME).list(folder, { limit: 100 });
+            if (Array.isArray(folderFiles)) {
+                folderFiles.forEach(f => {
+                    if (f && f.name) pathSet.add(`${folder}/${f.name}`);
+                });
+            }
+
+            const paths = Array.from(pathSet);
             if (paths.length > 0) {
                 const { error: storageErr } = await sb.storage.from(BUCKET_NAME).remove(paths);
                 if (storageErr) {
@@ -1210,7 +1358,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
             const { error: dbErr } = await sb.from(TABLE_NAME).delete().eq('id', id);
             if (dbErr) throw dbErr;
 
-            showToast(`🗑️ 已刪除案件並釋放 ${paths.length} 張照片空間`);
+            showToast(`🗑️ 已刪除案件並釋放 ${paths.length} 張照片空間（約 ${freedKB} KB）`);
             await loadListings();
         } catch (err) {
             console.error(err);
@@ -1230,7 +1378,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
             `📞 聯繫：${item.contact}`
         ].filter(Boolean).join('\n');
 
-        navigator.clipboard.writeText(text).then(() => showToast('📋 已複製案件資訊，可直接貼給客戶/同事'));
+        copyTextWithFallback(text, '📋 已複製案件資訊，可直接貼給客戶/同事');
     }
 
     function openLightboxFor(id, idx = 0) {
@@ -1279,6 +1427,16 @@ create policy "Public delete listing photos" on storage.objects for delete using
         clearTimeout(window.__toastTimer);
         window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
+
+    document.addEventListener('keydown', function (e) {
+        if (document.getElementById('lightbox').classList.contains('open')) {
+            if (e.key === 'Escape') closeLightbox();
+            else if (e.key === 'ArrowLeft') moveLightbox(-1);
+            else if (e.key === 'ArrowRight') moveLightbox(1);
+        } else if (e.key === 'Escape' && document.getElementById('listingModal').classList.contains('open')) {
+            closeListingModal();
+        }
+    });
 
     window.onload = function () {
         if (initSupabase()) {
