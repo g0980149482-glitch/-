@@ -15,6 +15,9 @@
     --seg: rgba(118,118,128,.2); --pre-bg: rgba(0,0,0,.28); --glass: rgba(11,12,16,.92);
     --shadow: none; --glow: rgba(94,92,230,.28);
     --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 @media (prefers-color-scheme: light) {
     :root {
@@ -59,8 +62,14 @@ body {
 .site-nav-in::-webkit-scrollbar { display: none; }
 .site-nav a { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px;
     border-radius: 999px; background: var(--card2); color: var(--text); text-decoration: none;
-    font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: var(--shadow); }
-.site-nav a:hover { background: var(--accent-soft); }
+    font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: var(--shadow);
+    touch-action: manipulation;
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
+.site-nav a:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+    .site-nav a:hover { background: var(--accent-soft); }
+    .site-nav a[aria-current="page"]:hover { background: var(--accent-solid); }
+}
 .site-nav a[aria-current="page"] { background: var(--accent-solid); color: var(--accent-ink); }
 
 /* 提醒框（紅、金、藍） */
