@@ -129,6 +129,7 @@
             .filter-row { grid-template-columns: 2fr 1fr 1fr 1fr; }
         }
         .input, .select, .textarea {
+            box-sizing: border-box;
             width: 100%; background: var(--card2); border: 1px solid var(--border);
             color: var(--text); padding: 9px 11px; border-radius: var(--r-sm);
             font-size: 13px; font-family: inherit;
@@ -450,17 +451,95 @@
             box-shadow: 0 8px 24px rgba(0,0,0,.35); z-index: 1200; display: none;
         }
         .toast.show { display: block; }
+
+        /* ── 地區篩選 ── */
+        .region-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .region-row .select:disabled { opacity: .55; }
+        .area-hint { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--green); }
+        .area-hint.bad { color: var(--gold-text); }
+        .license-note {
+            font-size: 12px; line-height: 1.7; color: var(--text2);
+            background: var(--card); border-radius: 8px; padding: 8px 10px;
+        }
+        .license-note b { color: var(--text); }
+
+        /* ── 進入身分（業務／租客） ── */
+        .gate {
+            position: fixed; inset: 0; z-index: 1500; display: flex; align-items: center; justify-content: center;
+            padding: 18px; background: var(--bg); overflow-y: auto;
+        }
+        .gate[hidden] { display: none; }
+        .gate-card {
+            width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--r-lg); box-shadow: 0 18px 50px rgba(0,0,0,.25); padding: 26px 22px 22px;
+        }
+        .gate-ic { font-size: 34px; line-height: 1; }
+        .gate-card h2 { font-size: 21px; font-weight: 900; color: var(--text); margin: 10px 0 4px; }
+        .gate-card > p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+        .gate-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--seg); padding: 3px; border-radius: 12px; margin-bottom: 16px; }
+        .gate-seg button {
+            border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 800;
+            min-height: 42px; border-radius: 9px; cursor: pointer;
+        }
+        .gate-seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+        .gate form label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+        .gate form label .req { color: var(--red); }
+        .gate form .input { font-size: 16px; min-height: 46px; }
+        .gate-err { min-height: 18px; font-size: 12px; font-weight: 700; color: var(--red); margin: 6px 0 4px; }
+        .gate-go { width: 100%; min-height: 46px; font-size: 15px; border-radius: 12px; }
+        .gate-tip { margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+        .role-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            background: var(--accent-soft); border-radius: var(--r-md); padding: 10px 14px; margin-bottom: 14px;
+            font-size: 13px; font-weight: 800; color: var(--text);
+        }
+        body.role-tenant .role-bar { background: var(--green-soft); }
+        body.role-tenant .agent-only { display: none !important; }
+        .schema-banner {
+            display: none; background: var(--red-soft); color: var(--red-text); border-radius: var(--r-md);
+            padding: 12px 14px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.7; font-weight: 600;
+        }
+        .schema-banner.show { display: block; }
+        .schema-banner b { color: var(--text); }
+        .schema-banner .btn { margin-top: 8px; }
+        .tenant-contact { color: var(--green); background: var(--green-soft); }
     </style>
 </head>
 <body>
 
-<div class="site-hero">
-    <div class="site-eyebrow">🏘️ SHARED RENTAL BOARD</div>
-    <h1>招租案件上架與配案中心</h1>
-    <p>全體業務共用即時案件庫｜一般宅 / 社宅分類、照片自動壓縮上傳、刪案同步釋放雲端空間</p>
+<!-- 進入身分選擇：業務（密碼）／租客（填介紹業務） -->
+<div class="gate" id="gate">
+    <div class="gate-card">
+        <div class="gate-ic">🏘️</div>
+        <h2>星鴻招租物件</h2>
+        <p>請選擇進入方式</p>
+        <div class="gate-seg" role="tablist">
+            <button type="button" class="on" data-g="agent" onclick="setGateTab('agent')">🧑‍💼 業務登入</button>
+            <button type="button" data-g="tenant" onclick="setGateTab('tenant')">🙋 租客看屋</button>
+        </div>
+        <form id="gateAgent" onsubmit="gateAgentSubmit(event)" autocomplete="off">
+            <label for="gPw">業務密碼 <span class="req">*</span></label>
+            <input type="password" id="gPw" class="input" inputmode="numeric" autocomplete="current-password" placeholder="請輸入業務密碼">
+            <div class="gate-err" id="gPwErr"></div>
+            <button type="submit" class="btn btn-primary gate-go">進入（可上架、編輯物件）</button>
+        </form>
+        <form id="gateTenant" onsubmit="gateTenantSubmit(event)" hidden>
+            <label for="gRef">介紹業務 <span class="req">*</span></label>
+            <input type="text" id="gRef" class="input" maxlength="20" placeholder="例：阿米、蕭湘芹">
+            <div class="gate-err" id="gRefErr"></div>
+            <button type="submit" class="btn btn-green gate-go">開始看屋</button>
+            <div class="gate-tip">請填帶您看屋的星鴻業務姓名；有興趣的物件請直接聯繫這位業務。</div>
+        </form>
+    </div>
 </div>
 
-<nav class="site-nav" aria-label="網站導覽">
+<div class="site-hero">
+    <div class="site-eyebrow" id="heroEyebrow">🏘️ SHARED RENTAL BOARD</div>
+    <h1 id="heroTitle">招租案件上架與配案中心</h1>
+    <p id="heroSub">全體業務共用即時案件庫｜一般宅 / 社宅分類、照片自動壓縮上傳、刪案同步釋放雲端空間</p>
+</div>
+
+<nav class="site-nav agent-only" aria-label="網站導覽">
     <div class="site-nav-in">
         <a href="quest.html">🌟 新人地圖</a>
         <a href="download.html">⚔️ 業務資源</a>
@@ -473,8 +552,22 @@
 
 <div class="container">
 
+    <!-- 目前身分 -->
+    <div class="role-bar" id="roleBar">
+        <span id="roleText"></span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="switchRole()">🔁 切換身分</button>
+    </div>
+
+    <!-- 資料表缺欄位提醒（業務限定） -->
+    <div class="schema-banner agent-only" id="schemaBanner">
+        ⚠️ <b>雲端資料表缺少新欄位</b>：<span id="schemaMissing"></span>。<br>
+        在補上之前，證照字號、管理費、車位租金<b>存不進去</b>（其他欄位照常儲存，案件內文的證號暫時顯示公司預設證號）。<br>
+        請有 Supabase 管理權限的人到 Supabase → SQL Editor 貼上執行一次升級語法：<br>
+        <button type="button" class="btn btn-gold btn-sm" onclick="copyMigrationSql()">📋 複製升級 SQL</button>
+    </div>
+
     <!-- 狀態與空間監控列 -->
-    <div class="status-bar">
+    <div class="status-bar agent-only">
         <div class="storage-info">
             <div class="storage-top">
                 <span class="storage-label" id="connStatusLabel">☁️ 檢查雲端連線中...</span>
@@ -492,7 +585,7 @@
     </div>
 
     <!-- Supabase 首次啟用設定精靈 -->
-    <div class="setup-card" id="setupBox" style="display:none;">
+    <div class="setup-card agent-only" id="setupBox" style="display:none;">
         <h3>🛠️ Supabase 1 GB 免費雲端圖庫設定精靈</h3>
         <p>本頁面需連接您的 Supabase 專案，才能讓所有業務即時共用案件、上傳照片並在刪案時同步釋放空間。</p>
         <ol>
@@ -524,6 +617,14 @@ create table if not exists public.rental_listings (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- 1-1. 舊資料表補上新欄位（已建過資料表也要執行，重複執行無妨）
+alter table public.rental_listings
+  add column if not exists management_fee text not null default '',
+  add column if not exists parking_fee text not null default '',
+  add column if not exists rental_manager_license text not null default '',
+  add column if not exists sales_agent_license text not null default '';
+notify pgrst, 'reload schema';
 
 -- 2. 開啟免密碼全體業務共用權限
 alter table public.rental_listings enable row level security;
@@ -573,6 +674,15 @@ create policy "Public delete listing photos" on storage.objects for delete using
             <button class="cat-tab" data-cat="一般宅" onclick="setCatFilter('一般宅', this)">🏠 一般宅 (<span id="cntNormal">0</span>)</button>
         </div>
 
+        <div class="region-row">
+            <select id="fCounty" class="select" onchange="onCountyChange()" aria-label="縣市">
+                <option value="">📍 縣市：全部</option>
+            </select>
+            <select id="fTown" class="select" onchange="renderListings()" aria-label="鄉鎮市區" disabled>
+                <option value="">鄉鎮市區：請先選縣市</option>
+            </select>
+        </div>
+
         <div class="filter-row">
             <input type="text" id="fKeyword" class="input" placeholder="🔍 搜尋地址、社區、備註或聯繫人..." oninput="renderListings()">
             <select id="fRoom" class="select" onchange="renderListings()">
@@ -610,13 +720,13 @@ create policy "Public delete listing photos" on storage.objects for delete using
             <label class="pill-check" onclick="togglePill(this, 'altar')">🙏 可神明</label>
             <label class="pill-check" onclick="togglePill(this, 'household')">🪪 可入戶籍</label>
             <label class="pill-check" onclick="togglePill(this, 'cooking')">🔥 可開火</label>
-            <label class="pill-check" id="pillStale" onclick="togglePill(this, 'stale')">⏰ 逾14天未更新 (<span id="cntStale">0</span>)</label>
+            <label class="pill-check agent-only" id="pillStale" onclick="togglePill(this, 'stale')">⏰ 逾14天未更新 (<span id="cntStale">0</span>)</label>
             <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="resetFilters()">清除篩選</button>
         </div>
     </div>
 
     <!-- 逾 14 天未更新案件提醒 -->
-    <div class="stale-banner" id="staleBanner">
+    <div class="stale-banner agent-only" id="staleBanner">
         <span id="staleBannerText">⚠️ 目前有案件超過 14 天未更新，請業務定期確認是否仍在租，已出租請刪除以釋放照片空間。</span>
         <button class="btn btn-gold btn-sm" onclick="focusStaleListings()">🔍 只看待更新案件</button>
     </div>
@@ -665,7 +775,8 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
                 <div class="field">
                     <label>物件地址 <span class="req">*</span></label>
-                    <input type="text" id="mAddress" class="input" placeholder="例：台中市大里區大明路64之3號3樓" required>
+                    <input type="text" id="mAddress" class="input" placeholder="例：台中市大里區大明路64之3號3樓" required oninput="updateAreaHint()">
+                    <div class="area-hint" id="mAreaHint"></div>
                 </div>
 
                 <div class="form-grid-2">
@@ -741,24 +852,29 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
                 <div class="license-box">
                     <div class="field">
-                        <label>租賃住宅管理人證照字號 <span class="req">*</span></label>
+                        <label>租賃住宅管理人證照字號（選填）</label>
                         <div class="license-row">
                             <span>租賃住宅管理人：（</span>
-                            <input type="text" id="mMgrYear" class="input license-yr" inputmode="numeric" maxlength="4" placeholder="112" required>
+                            <input type="text" id="mMgrYear" class="input license-yr" inputmode="numeric" maxlength="4" placeholder="113">
                             <span>）登字第</span>
-                            <input type="text" id="mMgrNo" class="input license-no" inputmode="numeric" maxlength="8" placeholder="014460" required>
+                            <input type="text" id="mMgrNo" class="input license-no" inputmode="numeric" maxlength="8" placeholder="018948">
                             <span>號</span>
                         </div>
                     </div>
                     <div class="field">
-                        <label>不動產營業員證照字號 <span class="req">*</span></label>
+                        <label>不動產營業員證照字號（選填）</label>
                         <div class="license-row">
                             <span>不動產營業員：（</span>
-                            <input type="text" id="mAgentYear" class="input license-yr" inputmode="numeric" maxlength="4" placeholder="113" required>
+                            <input type="text" id="mAgentYear" class="input license-yr" inputmode="numeric" maxlength="4" placeholder="113">
                             <span>）登字第</span>
-                            <input type="text" id="mAgentNo" class="input license-no" inputmode="numeric" maxlength="8" placeholder="465024" required>
+                            <input type="text" id="mAgentNo" class="input license-no" inputmode="numeric" maxlength="8" placeholder="465024">
                             <span>號</span>
                         </div>
+                    </div>
+                    <div class="license-note">
+                        ※ 若無證號則使用以下證號（兩格都留空即自動帶入）：<br>
+                        <b>不動產經紀營業員（113）登字第465024號</b><br>
+                        <b>租賃住宅管理人員（113）登字第018948號</b>
                     </div>
                 </div>
 
@@ -811,8 +927,51 @@ create policy "Public delete listing photos" on storage.objects for delete using
     const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB
     const STALE_DAYS = 14;
 
+    // 證照字號：沒填就用公司預設證號
+    const DEFAULT_MGR_LICENSE = '（113）登字第018948號';   // 租賃住宅管理人員
+    const DEFAULT_AGENT_LICENSE = '（113）登字第465024號'; // 不動產經紀營業員
+
+    // 業務密碼只存 SHA-256 雜湊，原始碼裡看不到明碼
+    const AGENT_PW_HASH = 'ff56a7b166205833971f1eeea21189d60016c74b5700cf66dbaf1161d552d5ca';
+    const NEW_COLUMNS = ['management_fee', 'parking_fee', 'rental_manager_license', 'sales_agent_license'];
+    const MIGRATION_SQL = `alter table public.rental_listings
+  add column if not exists management_fee text not null default '',
+  add column if not exists parking_fee text not null default '',
+  add column if not exists rental_manager_license text not null default '',
+  add column if not exists sales_agent_license text not null default '';
+notify pgrst, 'reload schema';`;
+
+    // 全台縣市與鄉鎮市區（地址辨識用；「臺」一律視為「台」）
+    const TW_AREAS = {
+        '台北市': '中正區 大同區 中山區 松山區 大安區 萬華區 信義區 士林區 北投區 內湖區 南港區 文山區',
+        '新北市': '板橋區 新莊區 中和區 永和區 土城區 樹林區 三峽區 鶯歌區 三重區 蘆洲區 五股區 泰山區 林口區 八里區 淡水區 三芝區 石門區 金山區 萬里區 汐止區 瑞芳區 貢寮區 平溪區 雙溪區 新店區 深坑區 石碇區 坪林區 烏來區',
+        '基隆市': '仁愛區 信義區 中正區 中山區 安樂區 暖暖區 七堵區',
+        '桃園市': '桃園區 中壢區 平鎮區 八德區 楊梅區 蘆竹區 大溪區 龍潭區 龜山區 大園區 觀音區 新屋區 復興區',
+        '新竹市': '東區 北區 香山區',
+        '新竹縣': '竹北市 竹東鎮 新埔鎮 關西鎮 湖口鄉 新豐鄉 峨眉鄉 寶山鄉 北埔鄉 芎林鄉 橫山鄉 尖石鄉 五峰鄉',
+        '苗栗縣': '苗栗市 頭份市 竹南鎮 後龍鎮 通霄鎮 苑裡鎮 卓蘭鎮 造橋鄉 西湖鄉 頭屋鄉 公館鄉 銅鑼鄉 三義鄉 大湖鄉 獅潭鄉 三灣鄉 南庄鄉 泰安鄉',
+        '台中市': '中區 東區 南區 西區 北區 北屯區 西屯區 南屯區 太平區 大里區 霧峰區 烏日區 豐原區 后里區 石岡區 東勢區 和平區 新社區 潭子區 大雅區 神岡區 大肚區 沙鹿區 龍井區 梧棲區 清水區 大甲區 外埔區 大安區',
+        '彰化縣': '彰化市 員林市 和美鎮 鹿港鎮 溪湖鎮 二林鎮 田中鎮 北斗鎮 花壇鄉 芬園鄉 大村鄉 永靖鄉 伸港鄉 線西鄉 福興鄉 秀水鄉 埔心鄉 埔鹽鄉 大城鄉 芳苑鄉 竹塘鄉 社頭鄉 二水鄉 田尾鄉 埤頭鄉 溪州鄉',
+        '南投縣': '南投市 埔里鎮 草屯鎮 竹山鎮 集集鎮 名間鄉 鹿谷鄉 中寮鄉 魚池鄉 國姓鄉 水里鄉 信義鄉 仁愛鄉',
+        '雲林縣': '斗六市 斗南鎮 虎尾鎮 西螺鎮 土庫鎮 北港鎮 林內鄉 古坑鄉 大埤鄉 莿桐鄉 褒忠鄉 二崙鄉 崙背鄉 麥寮鄉 台西鄉 東勢鄉 元長鄉 四湖鄉 口湖鄉 水林鄉',
+        '嘉義市': '東區 西區',
+        '嘉義縣': '太保市 朴子市 布袋鎮 大林鎮 民雄鄉 溪口鄉 新港鄉 六腳鄉 東石鄉 義竹鄉 鹿草鄉 水上鄉 中埔鄉 竹崎鄉 梅山鄉 番路鄉 大埔鄉 阿里山鄉',
+        '台南市': '中西區 東區 南區 北區 安平區 安南區 永康區 歸仁區 新化區 左鎮區 玉井區 楠西區 南化區 仁德區 關廟區 龍崎區 官田區 麻豆區 佳里區 西港區 七股區 將軍區 學甲區 北門區 新營區 後壁區 白河區 東山區 六甲區 下營區 柳營區 鹽水區 善化區 大內區 山上區 新市區 安定區',
+        '高雄市': '楠梓區 左營區 鼓山區 三民區 鹽埕區 前金區 新興區 苓雅區 前鎮區 旗津區 小港區 鳳山區 大寮區 鳥松區 林園區 仁武區 大樹區 大社區 岡山區 路竹區 橋頭區 梓官區 彌陀區 永安區 燕巢區 田寮區 阿蓮區 茄萣區 湖內區 旗山區 美濃區 內門區 杉林區 甲仙區 六龜區 茂林區 桃源區 那瑪夏區',
+        '屏東縣': '屏東市 潮州鎮 東港鎮 恆春鎮 萬丹鄉 長治鄉 麟洛鄉 九如鄉 里港鄉 鹽埔鄉 高樹鄉 萬巒鄉 內埔鄉 竹田鄉 新埤鄉 枋寮鄉 新園鄉 崁頂鄉 林邊鄉 南州鄉 佳冬鄉 琉球鄉 車城鄉 滿州鄉 枋山鄉 霧台鄉 瑪家鄉 泰武鄉 來義鄉 春日鄉 獅子鄉 牡丹鄉 三地門鄉',
+        '宜蘭縣': '宜蘭市 羅東鎮 蘇澳鎮 頭城鎮 礁溪鄉 壯圍鄉 員山鄉 冬山鄉 五結鄉 三星鄉 大同鄉 南澳鄉',
+        '花蓮縣': '花蓮市 鳳林鎮 玉里鎮 新城鄉 吉安鄉 壽豐鄉 光復鄉 豐濱鄉 瑞穗鄉 富里鄉 秀林鄉 萬榮鄉 卓溪鄉',
+        '台東縣': '台東市 成功鎮 關山鎮 卑南鄉 大武鄉 太麻里鄉 東河鄉 長濱鄉 鹿野鄉 池上鄉 綠島鄉 延平鄉 海端鄉 達仁鄉 金峰鄉 蘭嶼鄉',
+        '澎湖縣': '馬公市 湖西鄉 白沙鄉 西嶼鄉 望安鄉 七美鄉',
+        '金門縣': '金城鎮 金湖鎮 金沙鎮 金寧鄉 烈嶼鄉 烏坵鄉',
+        '連江縣': '南竿鄉 北竿鄉 莒光鄉 東引鄉'
+    };
+    Object.keys(TW_AREAS).forEach(k => { TW_AREAS[k] = TW_AREAS[k].split(' '); });
+    const COUNTY_ORDER = Object.keys(TW_AREAS);
+
     let sb = null;
     let allListings = [];
+    let listingsLoaded = false;
     let currentCat = 'all';
     const pillState = { pet: false, parking: false, altar: false, household: false, cooking: false, stale: false };
 
@@ -928,7 +1087,14 @@ create policy "Public delete listing photos" on storage.objects for delete using
         }
 
         allListings = Array.isArray(data) ? data : [];
+        listingsLoaded = true;
+        allListings.forEach(item => { item.__area = parseArea(item.address); });
+        if (allListings.length > 0) {
+            const missing = NEW_COLUMNS.filter(c => !(c in allListings[0]));
+            showSchemaBanner(missing);
+        }
         updateStatsAndStorage();
+        buildRegionOptions();
         renderListings();
         return true;
     }
@@ -1012,6 +1178,8 @@ create policy "Public delete listing photos" on storage.objects for delete using
         document.getElementById('fRoom').value = '';
         document.getElementById('fMaxRent').value = '';
         document.getElementById('fSort').value = 'updated_desc';
+        document.getElementById('fCounty').value = '';
+        fillTownOptions('');
         Object.keys(pillState).forEach(k => pillState[k] = false);
         document.querySelectorAll('.pill-check').forEach(p => p.classList.remove('on', 'warn-on'));
         setCatFilter('all', document.querySelector('.cat-tab[data-cat="all"]'));
@@ -1022,9 +1190,15 @@ create policy "Public delete listing photos" on storage.objects for delete using
         const room = document.getElementById('fRoom').value;
         const maxRent = Number(document.getElementById('fMaxRent').value) || 0;
         const sortBy = document.getElementById('fSort').value;
+        const county = document.getElementById('fCounty').value;
+        const town = document.getElementById('fTown').value;
 
         let list = allListings.filter(item => {
             if (currentCat !== 'all' && item.category !== currentCat) return false;
+            const area = item.__area || parseArea(item.address);
+            if (county === '__none' && area.county) return false;
+            if (county && county !== '__none' && area.county !== county) return false;
+            if (town && area.town !== town) return false;
             if (room && item.room_type !== room) return false;
             if (maxRent && Number(item.rent) > maxRent) return false;
             if (pillState.pet && item.allow_pet === '不可寵') return false;
@@ -1032,7 +1206,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
             if (pillState.altar && item.allow_altar === '不可神明') return false;
             if (pillState.household && item.allow_household === '不可入戶籍') return false;
             if (pillState.cooking && item.allow_cooking === '不可開火') return false;
-            if (pillState.stale && !isListingStale(item)) return false;
+            if (pillState.stale && (!isAgent() || !isListingStale(item))) return false;
             if (kw) {
                 const hay = [
                     item.address, item.details, item.contact, item.room_type, item.category,
@@ -1052,7 +1226,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
         const container = document.getElementById('listingsContainer');
         if (list.length === 0) {
             const msg = allListings.length === 0
-                ? '目前尚無招租案件<br>點擊右上角「➕ 上架新案件」即可發布第一筆案件！'
+                ? (isAgent() ? '目前尚無招租案件<br>點擊右上角「➕ 上架新案件」即可發布第一筆案件！' : '目前沒有招租中的物件，請稍後再來看看，或直接詢問您的介紹業務。')
                 : '沒有符合目前篩選條件的招租案件<br>可點「清除篩選」查看全部案件。';
             container.innerHTML = `<div class="empty-state">${msg}</div>`;
             return;
@@ -1101,8 +1275,8 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
     function buildAutoFooter(item) {
         const isSocial = item.category === '社宅';
-        const mgrLic = String(item.rental_manager_license ?? '').trim() || '（112）登字第014460號';
-        const agentLic = String(item.sales_agent_license ?? '').trim() || '（113）登字第465024號';
+        const mgrLic = String(item.rental_manager_license ?? '').trim() || DEFAULT_MGR_LICENSE;
+        const agentLic = String(item.sales_agent_license ?? '').trim() || DEFAULT_AGENT_LICENSE;
 
         const lines = isSocial
             ? [
@@ -1162,7 +1336,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
             <div class="card-media" onclick="openLightboxFor('${safeId}', 0)">
                 ${coverHtml}
                 <span class="media-badge-cat ${isSocial ? 'badge-social' : 'badge-normal'}">${isSocial ? '🏢 社宅' : '🏠 一般宅'}</span>
-                ${timeInfo.stale ? '<span class="media-badge-stale">⚠️ 逾14天未更新</span>' : ''}
+                ${timeInfo.stale && isAgent() ? '<span class="media-badge-stale">⚠️ 逾14天未更新</span>' : ''}
                 <span class="media-badge-count">📷 ${photos.length} 張</span>
             </div>
             ${thumbsHtml}
@@ -1184,11 +1358,13 @@ create policy "Public delete listing photos" on storage.objects for delete using
                     <span class="cond-tag ${condClass(item.allow_cooking, '不可開火')}">🔥 ${escapeHtml(item.allow_cooking)}</span>
                 </div>
                 <div class="card-details">${item.details ? `<div>${escapeHtml(item.details)}</div>` : ''}<div class="card-legal-footer ${item.details ? 'has-body' : ''}">${escapeHtml(autoFooter)}</div></div>
-                <div class="card-contact">
+                ${isAgent() ? `<div class="card-contact">
                     <span>📞 ${escapeHtml(item.contact)}</span>
                     <button class="btn btn-ghost btn-sm" onclick="copyListingInfo('${safeId}')">📋 複製配案文</button>
-                </div>
-                <div class="card-footer">
+                </div>` : `<div class="card-contact tenant-contact">
+                    <span>📞 有興趣請洽您的介紹業務：${escapeHtml(getReferrer())}</span>
+                </div>`}
+                <div class="card-footer agent-only">
                     <span class="card-updated">🕒 ${escapeHtml(timeInfo.label)}</span>
                     <div class="card-actions">
                         <button class="btn btn-green btn-sm" onclick="refreshListingDate('${safeId}')">🔄 確認仍在租</button>
@@ -1201,6 +1377,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
     }
 
     function openListingModal(editId = '') {
+        if (!isAgent()) return;
         if (!sb) {
             alert('請先完成 Supabase 連線設定');
             return;
@@ -1248,6 +1425,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
         }
 
         toggleParkingFeeField();
+        updateAreaHint();
         renderPhotoPreviews();
         document.getElementById('listingModal').classList.add('open');
         document.body.style.overflow = 'hidden';
@@ -1382,14 +1560,18 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
     async function submitListing(e) {
         e.preventDefault();
-        if (!sb) return;
+        if (!sb || !isAgent()) return;
 
         const mgrYear = document.getElementById('mMgrYear').value.trim();
         const mgrNo = document.getElementById('mMgrNo').value.trim();
         const agentYear = document.getElementById('mAgentYear').value.trim();
         const agentNo = document.getElementById('mAgentNo').value.trim();
-        if (!mgrYear || !mgrNo || !agentYear || !agentNo) {
-            alert('請完整填寫「租賃住宅管理人」與「不動產營業員」證照字號');
+        if (Boolean(mgrYear) !== Boolean(mgrNo)) {
+            alert('「租賃住宅管理人」證號請年度和號碼都填；或兩格都留空，會自動使用公司預設證號（113）登字第018948號');
+            return;
+        }
+        if (Boolean(agentYear) !== Boolean(agentNo)) {
+            alert('「不動產營業員」證號請年度和號碼都填；或兩格都留空，會自動使用公司預設證號（113）登字第465024號');
             return;
         }
 
@@ -1463,14 +1645,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 updated_at: new Date().toISOString()
             };
 
-            if (editId) {
-                const { id, ...updateFields } = payload;
-                const { error: dbErr } = await sb.from(TABLE_NAME).update(updateFields).eq('id', editId);
-                if (dbErr) throw dbErr;
-            } else {
-                const { error: dbErr } = await sb.from(TABLE_NAME).insert([payload]);
-                if (dbErr) throw dbErr;
-            }
+            const dropped = await writeListingRow(editId, payload);
 
             // 記住此裝置業務員自己的證照字號，下次上架新案件自動帶入
             localStorage.setItem('xf_mgr_yr', mgrYear);
@@ -1484,9 +1659,15 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 if (rmErr) console.warn('舊照刪除警告:', rmErr);
             }
 
-            showToast(editId ? '✅ 案件與照片已更新' : '✅ 新案件已成功上架');
             closeListingModal();
             await loadListings();
+            if (dropped.length > 0) {
+                showSchemaBanner(dropped);
+                alert('案件已儲存，但雲端資料表缺少欄位：' + dropped.join('、') +
+                      '\n證照字號／管理費／車位租金這次沒有存進去。\n請到頁面上方紅色提醒框複製升級 SQL，交給有 Supabase 權限的人執行一次。');
+            } else {
+                showToast(editId ? '✅ 案件與照片已更新' : '✅ 新案件已成功上架');
+            }
         } catch (err) {
             // 若中途失敗，回滾本次剛上傳的檔案以避免佔用 1GB 空間
             if (newlyUploadedPaths.length > 0) {
@@ -1501,7 +1682,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
     }
 
     async function refreshListingDate(id) {
-        if (!sb) return;
+        if (!sb || !isAgent()) return;
         const { error } = await sb
             .from(TABLE_NAME)
             .update({ updated_at: new Date().toISOString() })
@@ -1515,6 +1696,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
     }
 
     async function deleteListing(id) {
+        if (!isAgent()) return;
         const item = allListings.find(x => x.id === id);
         if (!item) return;
         const photos = Array.isArray(item.photos) ? item.photos : [];
@@ -1603,6 +1785,214 @@ create policy "Public delete listing photos" on storage.objects for delete using
         document.getElementById('lightbox').classList.remove('open');
         document.body.style.overflow = '';
     }
+
+    // ─── 寫入資料庫；遇到雲端資料表缺欄位時，拿掉該欄位重試，並回報缺哪些 ───
+    async function writeListingRow(editId, payload) {
+        const body = { ...payload };
+        const dropped = [];
+        for (let i = 0; i <= NEW_COLUMNS.length; i++) {
+            let res;
+            if (editId) {
+                const { id, ...updateFields } = body;
+                res = await sb.from(TABLE_NAME).update(updateFields).eq('id', editId);
+            } else {
+                res = await sb.from(TABLE_NAME).insert([body]);
+            }
+            if (!res.error) return dropped;
+            const m = /Could not find the '([^']+)' column/i.exec(res.error.message || '');
+            if (m && NEW_COLUMNS.includes(m[1]) && m[1] in body) {
+                dropped.push(m[1]);
+                delete body[m[1]];
+                continue;
+            }
+            throw res.error;
+        }
+        throw new Error('寫入失敗（資料表欄位不符）');
+    }
+
+    function showSchemaBanner(missing) {
+        const box = document.getElementById('schemaBanner');
+        if (!missing || missing.length === 0) { box.classList.remove('show'); return; }
+        document.getElementById('schemaMissing').textContent = missing.join('、');
+        box.classList.add('show');
+    }
+
+    function copyMigrationSql() {
+        copyTextWithFallback(MIGRATION_SQL, '已複製升級 SQL，請貼到 Supabase SQL Editor 執行');
+    }
+
+    // ─── 地址 → 縣市／鄉鎮市區 ───
+    function parseArea(addr) {
+        const s = String(addr ?? '').replace(/臺/g, '台').replace(/\s+/g, '').replace(/^\d{3,6}/, '');
+        if (!s) return { county: '', town: '' };
+        for (const county of COUNTY_ORDER) {
+            const towns = TW_AREAS[county];
+            if (s.startsWith(county)) {
+                const rest = s.slice(county.length);
+                return { county, town: towns.find(t => rest.startsWith(t)) || '' };
+            }
+            const short = county.slice(0, 2); // 例：「彰化員林市…」「台中大里區…」
+            if (s.startsWith(short)) {
+                const rest = s.slice(short.length);
+                const t = towns.find(x => rest.startsWith(x));
+                if (t) return { county, town: t };
+            }
+        }
+        // 沒寫縣市：只寫鄉鎮市區，且全台唯一才採用（例：「員林市…」）
+        const hits = [];
+        COUNTY_ORDER.forEach(county => TW_AREAS[county].forEach(t => { if (s.startsWith(t)) hits.push({ county, town: t }); }));
+        return hits.length === 1 ? hits[0] : { county: '', town: '' };
+    }
+
+    function updateAreaHint() {
+        const el = document.getElementById('mAreaHint');
+        const val = document.getElementById('mAddress').value.trim();
+        if (!val) { el.textContent = ''; el.classList.remove('bad'); return; }
+        const a = parseArea(val);
+        if (a.county && a.town) {
+            el.textContent = `📍 辨識地區：${a.county} ${a.town}`;
+            el.classList.remove('bad');
+        } else {
+            el.textContent = a.county
+                ? `⚠️ 只認出「${a.county}」，請在縣市後面接鄉鎮市區（例：${a.county}${TW_AREAS[a.county][0]}…），地區篩選才找得到`
+                : '⚠️ 認不出縣市與鄉鎮市區，請用「縣市＋鄉鎮市區」開頭填寫（例：彰化縣員林市…），地區篩選才找得到';
+            el.classList.add('bad');
+        }
+    }
+
+    function buildRegionOptions() {
+        const sel = document.getElementById('fCounty');
+        const prev = sel.value;
+        const counts = {};
+        let none = 0;
+        allListings.forEach(item => {
+            const c = (item.__area || {}).county;
+            if (c) counts[c] = (counts[c] || 0) + 1; else none += 1;
+        });
+        let html = '<option value="">📍 縣市：全部</option>';
+        COUNTY_ORDER.forEach(c => { if (counts[c]) html += `<option value="${c}">${c}（${counts[c]}）</option>`; });
+        if (none) html += `<option value="__none">未辨識地區（${none}）</option>`;
+        sel.innerHTML = html;
+        sel.value = [...sel.options].some(o => o.value === prev) ? prev : '';
+        fillTownOptions(sel.value, document.getElementById('fTown').value);
+    }
+
+    function fillTownOptions(county, keep = '') {
+        const sel = document.getElementById('fTown');
+        if (!county || county === '__none') {
+            sel.innerHTML = '<option value="">鄉鎮市區：請先選縣市</option>';
+            sel.disabled = true;
+            return;
+        }
+        const counts = {};
+        let noTown = 0;
+        allListings.forEach(item => {
+            const a = item.__area || {};
+            if (a.county !== county) return;
+            if (a.town) counts[a.town] = (counts[a.town] || 0) + 1; else noTown += 1;
+        });
+        let html = `<option value="">${county}：全部鄉鎮市區</option>`;
+        TW_AREAS[county].forEach(t => { if (counts[t]) html += `<option value="${t}">${t}（${counts[t]}）</option>`; });
+        sel.innerHTML = html;
+        sel.disabled = false;
+        sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
+    }
+
+    function onCountyChange() {
+        fillTownOptions(document.getElementById('fCounty').value);
+        renderListings();
+    }
+
+    // ─── 進入身分：業務（密碼）／租客（介紹業務） ───
+    function getRole() { return localStorage.getItem('xf_role') || ''; }
+    function isAgent() { return getRole() === 'agent'; }
+    function getReferrer() { return localStorage.getItem('xf_referrer') || ''; }
+
+    function setGateTab(tab) {
+        document.querySelectorAll('.gate-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === tab));
+        document.getElementById('gateAgent').hidden = tab !== 'agent';
+        document.getElementById('gateTenant').hidden = tab !== 'tenant';
+        setTimeout(() => document.getElementById(tab === 'agent' ? 'gPw' : 'gRef').focus(), 0);
+    }
+
+    async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function gateAgentSubmit(e) {
+        e.preventDefault();
+        const input = document.getElementById('gPw');
+        const err = document.getElementById('gPwErr');
+        const pw = input.value.trim();
+        if (!pw) { err.textContent = '請輸入業務密碼'; return; }
+        let ok = false;
+        try { ok = (await sha256Hex(pw)) === AGENT_PW_HASH; } catch (ex) { err.textContent = '此瀏覽器無法驗證密碼，請改用 Chrome／Safari 開啟'; return; }
+        if (!ok) { err.textContent = '密碼錯誤，請再試一次'; input.select(); return; }
+        err.textContent = '';
+        input.value = '';
+        localStorage.setItem('xf_role', 'agent');
+        enterPage();
+    }
+
+    function gateTenantSubmit(e) {
+        e.preventDefault();
+        const input = document.getElementById('gRef');
+        const name = input.value.trim();
+        if (!name) { document.getElementById('gRefErr').textContent = '請填寫介紹業務的姓名'; input.focus(); return; }
+        document.getElementById('gRefErr').textContent = '';
+        localStorage.setItem('xf_role', 'tenant');
+        localStorage.setItem('xf_referrer', name);
+        enterPage();
+    }
+
+    function switchRole() {
+        localStorage.removeItem('xf_role');
+        if (document.getElementById('listingModal').classList.contains('open')) closeListingModal();
+        document.getElementById('gRef').value = getReferrer();
+        document.getElementById('gate').hidden = false;
+        document.body.style.overflow = 'hidden';
+        setGateTab('agent');
+    }
+
+    function applyRole() {
+        const agent = isAgent();
+        document.body.classList.toggle('role-agent', agent);
+        document.body.classList.toggle('role-tenant', !agent);
+        if (agent) {
+            document.getElementById('heroEyebrow').textContent = '🏘️ SHARED RENTAL BOARD';
+            document.getElementById('heroTitle').textContent = '招租案件上架與配案中心';
+            document.getElementById('heroSub').textContent = '全體業務共用即時案件庫｜一般宅 / 社宅分類、照片自動壓縮上傳、刪案同步釋放雲端空間';
+            document.getElementById('roleText').textContent = '🧑‍💼 業務模式：可上架、編輯、刪除物件';
+        } else {
+            document.getElementById('heroEyebrow').textContent = '🏘️ 星鴻包租代管';
+            document.getElementById('heroTitle').textContent = '招租物件一覽';
+            document.getElementById('heroSub').textContent = '可依地區、房型、租金篩選；有興趣的物件請直接聯繫您的介紹業務。';
+            document.getElementById('roleText').textContent = `🙋 租客看屋｜介紹業務：${getReferrer()}`;
+            pillState.stale = false;
+            document.getElementById('pillStale').classList.remove('warn-on');
+        }
+    }
+
+    function enterPage() {
+        document.getElementById('gate').hidden = true;
+        document.body.style.overflow = '';
+        applyRole();
+        if (listingsLoaded) renderListings();
+    }
+
+    function initRoleGate() {
+        const role = getRole();
+        if (role === 'agent' || (role === 'tenant' && getReferrer())) {
+            document.getElementById('gate').hidden = true;
+            applyRole();
+        } else {
+            document.getElementById('gRef').value = getReferrer();
+            document.body.style.overflow = 'hidden';
+            applyRole();
+        }
+    }
+    initRoleGate();
 
     function escapeHtml(str) {
         return String(str ?? '')
