@@ -209,6 +209,7 @@
         }
         .badge-social { background: var(--green-solid); color: #05220e; }
         .badge-normal { background: var(--blue); color: #fff; }
+        .badge-dual { background: var(--accent); color: #fff; }
         .media-badge-count {
             position: absolute; bottom: 10px; right: 10px;
             background: rgba(0,0,0,.72); color: #fff;
@@ -503,6 +504,57 @@
         .schema-banner b { color: var(--text); }
         .schema-banner .btn { margin-top: 8px; }
         .tenant-contact { color: var(--green); background: var(--green-soft); }
+
+        /* ── 權限：瀏覽／專屬（自己的物件）／開發者 ── */
+        body:not(.role-dev) .dev-only { display: none !important; }
+        body:not(.role-dev):not(.role-editor) .can-add { display: none !important; }
+        .role-bar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn[hidden] { display: none !important; }
+        .gate form label.gate-l2 { margin-top: 12px; }
+        .gate-pair { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+        .gate-pair label { margin-bottom: 6px; }
+
+        /* 車位複選 */
+        .park-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .park-opt {
+            display: flex !important; align-items: center; gap: 7px; margin: 0 !important;
+            padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2);
+            font-size: 13px !important; font-weight: 700 !important; color: var(--text) !important; cursor: pointer;
+        }
+        .park-opt input { width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+        .park-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+        .field-tip { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+        .owner-box {
+            background: var(--accent-soft); border-radius: var(--r-sm); padding: 10px 12px;
+        }
+        .owner-box .select:disabled { opacity: 1; color: var(--text); font-weight: 800; }
+
+        /* 業務帳號管理（開發者） */
+        .dev-panel {
+            display: none; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);
+            padding: 16px; margin-bottom: 14px; scroll-margin-top: 72px;
+        }
+        .dev-panel.open { display: block; }
+        .dev-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .dev-head h3 { font-size: 16px; font-weight: 900; color: var(--text); }
+        .dev-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .dev-form .field label { margin-bottom: 4px; }
+        .dev-form .btn { grid-column: 1 / -1; }
+        @media (min-width: 720px) {
+            .dev-form { grid-template-columns: .8fr 1fr 1.6fr 1fr auto; align-items: end; }
+            .dev-form .btn { grid-column: auto; min-height: 42px; }
+        }
+        .dev-note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 10px 0 12px; }
+        .dev-missing { background: var(--red-soft); color: var(--red-text); border-radius: var(--r-sm); padding: 10px 12px; font-size: 12.5px; font-weight: 700; line-height: 1.7; margin-bottom: 10px; }
+        .agent-list { display: flex; flex-direction: column; gap: 8px; }
+        .agent-row {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+            background: var(--card2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 9px 11px;
+        }
+        .agent-info { font-size: 13px; color: var(--text); line-height: 1.5; min-width: 0; }
+        .agent-info b { font-weight: 900; }
+        .agent-info .meta { color: var(--muted); font-size: 12px; font-weight: 600; }
+        .agent-row .card-actions .btn { min-height: 32px; }
     </style>
 </head>
 <body>
@@ -518,17 +570,26 @@
             <button type="button" data-g="tenant" onclick="setGateTab('tenant')">🙋 租客看屋</button>
         </div>
         <form id="gateAgent" onsubmit="gateAgentSubmit(event)" autocomplete="off">
-            <label for="gPw">業務密碼 <span class="req">*</span></label>
-            <input type="password" id="gPw" class="input" inputmode="numeric" autocomplete="current-password" placeholder="請輸入業務密碼">
+            <label for="gPw">密碼 <span class="req">*</span></label>
+            <input type="password" id="gPw" class="input" autocomplete="current-password" placeholder="共用業務密碼或個人專屬密碼">
             <div class="gate-err" id="gPwErr"></div>
-            <button type="submit" class="btn btn-primary gate-go">進入（可上架、編輯物件）</button>
+            <button type="submit" class="btn btn-primary gate-go" id="gPwBtn">進入</button>
+            <div class="gate-tip">・共用業務密碼：可瀏覽全部物件、複製配案文<br>・個人專屬密碼（向開發者索取）：可上架、編輯自己負責的物件</div>
         </form>
-        <form id="gateTenant" onsubmit="gateTenantSubmit(event)" hidden>
-            <label for="gRef">介紹業務 <span class="req">*</span></label>
-            <input type="text" id="gRef" class="input" maxlength="20" placeholder="例：阿米、蕭湘芹">
+        <form id="gateTenant" onsubmit="gateTenantSubmit(event)" autocomplete="off" hidden>
+            <div class="gate-pair">
+                <div>
+                    <label for="gRegion">地區 <span class="req">*</span></label>
+                    <input type="text" id="gRegion" class="input" maxlength="10" placeholder="例：台中">
+                </div>
+                <div>
+                    <label for="gRef">業務全名 <span class="req">*</span></label>
+                    <input type="text" id="gRef" class="input" maxlength="20" placeholder="例：吳震">
+                </div>
+            </div>
             <div class="gate-err" id="gRefErr"></div>
-            <button type="submit" class="btn btn-green gate-go">開始看屋</button>
-            <div class="gate-tip">請填帶您看屋的星鴻業務姓名；有興趣的物件請直接聯繫這位業務。</div>
+            <button type="submit" class="btn btn-green gate-go" id="gRefBtn">開始看屋</button>
+            <div class="gate-tip">請向帶您看屋的星鴻業務索取「地區」與「業務全名」（例：台中－吳震、彰化－何雯雯）。有興趣的物件請直接聯繫這位業務。</div>
         </form>
     </div>
 </div>
@@ -555,13 +616,56 @@
     <!-- 目前身分 -->
     <div class="role-bar" id="roleBar">
         <span id="roleText"></span>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="switchRole()">🔁 切換身分</button>
+        <div class="role-bar-actions">
+            <button type="button" class="btn btn-gold btn-sm" id="btnUnlock" onclick="switchRole()" hidden>🔑 輸入專屬密碼</button>
+            <button type="button" class="btn btn-gold btn-sm dev-only" onclick="toggleDevPanel()">👥 業務帳號管理</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="switchRole()">🔁 切換身分</button>
+        </div>
     </div>
 
+    <!-- 業務帳號管理（開發者限定） -->
+    <div class="dev-panel dev-only" id="devPanel">
+        <div class="dev-head">
+            <h3>👥 業務帳號管理</h3>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="toggleDevPanel(false)">收起</button>
+        </div>
+        <div class="dev-missing" id="devMissing" hidden>
+            雲端還沒有「業務帳號表」，專屬密碼與租客登入驗證暫時無法使用。<br>
+            請到 Supabase → SQL Editor 貼上執行一次升級語法：
+            <button type="button" class="btn btn-gold btn-sm" onclick="copyMigrationSql()">📋 複製升級 SQL</button>
+        </div>
+        <form class="dev-form" id="agentForm" onsubmit="addAgent(event)" autocomplete="off">
+            <div class="field">
+                <label for="aRegion">地區 <span class="req">*</span></label>
+                <input type="text" id="aRegion" class="input" list="regionList" maxlength="10" placeholder="例：台中">
+            </div>
+            <div class="field">
+                <label for="aName">業務全名 <span class="req">*</span></label>
+                <input type="text" id="aName" class="input" maxlength="20" placeholder="例：吳震">
+            </div>
+            <div class="field">
+                <label for="aContact">聯繫方式 <span class="req">*</span></label>
+                <input type="text" id="aContact" class="input" maxlength="60" placeholder="例：0912-345-678 / LINE: abc">
+            </div>
+            <div class="field">
+                <label for="aPw">專屬密碼 <span class="req">*</span></label>
+                <input type="text" id="aPw" class="input" maxlength="30" placeholder="至少 4 碼" autocomplete="off">
+            </div>
+            <button type="submit" class="btn btn-primary" id="btnAddAgent">➕ 新增業務</button>
+        </form>
+        <div class="dev-note">
+            ・「地區＋業務全名」也是租客登入用的兩組密碼（例：台中－吳震）。<br>
+            ・專屬密碼請自行交給該業務；系統只存加密後的雜湊，之後看不到原密碼，忘記就按「重設密碼」。<br>
+            ・業務用專屬密碼登入後，只能上架、編輯「案件負責人」是自己的物件；舊物件可在編輯時指派負責人。
+        </div>
+        <div class="agent-list" id="agentList"></div>
+    </div>
+    <datalist id="regionList"></datalist>
+
     <!-- 資料表缺欄位提醒（業務限定） -->
-    <div class="schema-banner agent-only" id="schemaBanner">
+    <div class="schema-banner agent-only dev-only" id="schemaBanner">
         ⚠️ <b>雲端資料表缺少新欄位</b>：<span id="schemaMissing"></span>。<br>
-        在補上之前，證照字號、管理費、車位租金<b>存不進去</b>（其他欄位照常儲存，案件內文的證號暫時顯示公司預設證號）。<br>
+        在補上之前，證照字號、管理費、車位租金、案件負責人<b>存不進去</b>，業務專屬密碼與租客登入驗證也無法使用（其他欄位照常儲存，案件內文的證號暫時顯示公司預設證號）。<br>
         請有 Supabase 管理權限的人到 Supabase → SQL Editor 貼上執行一次升級語法：<br>
         <button type="button" class="btn btn-gold btn-sm" onclick="copyMigrationSql()">📋 複製升級 SQL</button>
     </div>
@@ -578,14 +682,14 @@
             </div>
         </div>
         <div class="status-actions">
-            <button class="btn btn-primary" id="btnOpenAdd" onclick="openListingModal()">➕ 上架新案件</button>
-            <button class="btn btn-ghost" onclick="loadListings()">🔄 重新整理</button>
-            <button class="btn btn-gold btn-sm" id="btnSetupToggle" onclick="toggleSetupBox()">⚙️ 連線設定</button>
+            <button class="btn btn-primary can-add" id="btnOpenAdd" onclick="openListingModal()">➕ 上架新案件</button>
+            <button class="btn btn-ghost" onclick="reloadAll()">🔄 重新整理</button>
+            <button class="btn btn-gold btn-sm dev-only" id="btnSetupToggle" onclick="toggleSetupBox()">⚙️ 連線設定</button>
         </div>
     </div>
 
     <!-- Supabase 首次啟用設定精靈 -->
-    <div class="setup-card agent-only" id="setupBox" style="display:none;">
+    <div class="setup-card agent-only dev-only" id="setupBox" style="display:none;">
         <h3>🛠️ Supabase 1 GB 免費雲端圖庫設定精靈</h3>
         <p>本頁面需連接您的 Supabase 專案，才能讓所有業務即時共用案件、上傳照片並在刪案時同步釋放空間。</p>
         <ol>
@@ -612,6 +716,7 @@ create table if not exists public.rental_listings (
   parking_fee text not null default '',
   rental_manager_license text not null default '',
   sales_agent_license text not null default '',
+  owner_name text not null default '',
   photos jsonb not null default '[]'::jsonb,
   total_bytes bigint not null default 0,
   created_at timestamptz not null default now(),
@@ -623,7 +728,28 @@ alter table public.rental_listings
   add column if not exists management_fee text not null default '',
   add column if not exists parking_fee text not null default '',
   add column if not exists rental_manager_license text not null default '',
-  add column if not exists sales_agent_license text not null default '';
+  add column if not exists sales_agent_license text not null default '',
+  add column if not exists owner_name text not null default '';
+
+-- 1-2. 業務帳號表（開發者在網頁上新增業務與專屬密碼）
+create table if not exists public.sales_agents (
+  id uuid primary key default gen_random_uuid(),
+  region text not null,
+  name text not null unique,
+  contact text not null default '',
+  pw_hash text not null unique,
+  created_at timestamptz not null default now()
+);
+alter table public.sales_agents enable row level security;
+drop policy if exists "Allow public select" on public.sales_agents;
+drop policy if exists "Allow public insert" on public.sales_agents;
+drop policy if exists "Allow public update" on public.sales_agents;
+drop policy if exists "Allow public delete" on public.sales_agents;
+create policy "Allow public select" on public.sales_agents for select using (true);
+create policy "Allow public insert" on public.sales_agents for insert with check (true);
+create policy "Allow public update" on public.sales_agents for update using (true) with check (true);
+create policy "Allow public delete" on public.sales_agents for delete using (true);
+grant select, insert, update, delete on public.sales_agents to anon, authenticated;
 notify pgrst, 'reload schema';
 
 -- 2. 開啟免密碼全體業務共用權限
@@ -755,6 +881,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
                         <select id="mCategory" class="select" required>
                             <option value="社宅">🏢 社宅</option>
                             <option value="一般宅">🏠 一般宅</option>
+                            <option value="可一般可社宅">🏢🏠 可一般可社宅</option>
                         </select>
                     </div>
                     <div class="field">
@@ -800,24 +927,6 @@ create policy "Public delete listing photos" on storage.objects for delete using
                         </select>
                     </div>
                     <div class="field">
-                        <label>是否有車位 <span class="req">*</span></label>
-                        <select id="mParking" class="select" onchange="toggleParkingFeeField()" required>
-                            <option value="無車位">❌ 無車位</option>
-                            <option value="有汽車位">🚗 有汽車位</option>
-                            <option value="有機車位">🛵 有機車位</option>
-                            <option value="汽機車位皆有">🚗🛵 汽機車位皆有</option>
-                            <option value="車位另租">🅿️ 車位另租</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="field parking-fee-box" id="parkingFeeWrap" style="display:none;">
-                    <label>🅿️ 車位租金（元／備註）</label>
-                    <input type="text" id="mParkingFee" class="input" placeholder="例：2500（或填「含在租金內」、「另計2000」）">
-                </div>
-
-                <div class="form-grid-2">
-                    <div class="field">
                         <label>是否可神明 <span class="req">*</span></label>
                         <select id="mAltar" class="select" required>
                             <option value="不可神明">❌ 不可神明</option>
@@ -825,6 +934,9 @@ create policy "Public delete listing photos" on storage.objects for delete using
                             <option value="可議">💬 可議</option>
                         </select>
                     </div>
+                </div>
+
+                <div class="form-grid-2">
                     <div class="field">
                         <label>是否可入戶籍 <span class="req">*</span></label>
                         <select id="mHousehold" class="select" required>
@@ -833,9 +945,6 @@ create policy "Public delete listing photos" on storage.objects for delete using
                             <option value="可議">💬 可議</option>
                         </select>
                     </div>
-                </div>
-
-                <div class="form-grid-2">
                     <div class="field">
                         <label>是否可開火 <span class="req">*</span></label>
                         <select id="mCooking" class="select" required>
@@ -844,9 +953,31 @@ create policy "Public delete listing photos" on storage.objects for delete using
                             <option value="不可開火">❌ 不可開火</option>
                         </select>
                     </div>
-                    <div class="field">
-                        <label>案件聯繫方式 <span class="req">*</span></label>
-                        <input type="text" id="mContact" class="input" placeholder="例：王小明 0912-345-678 / LINE: abc" required>
+                </div>
+
+                <div class="field">
+                    <label>是否有車位（可複選，都不勾＝無車位）</label>
+                    <div class="park-opts" id="mParkingOpts">
+                        <label class="park-opt"><input type="checkbox" name="mParking" value="汽車位（平面式）" onchange="toggleParkingFeeField()">🚗 平面汽車位</label>
+                        <label class="park-opt"><input type="checkbox" name="mParking" value="汽車位（機械式）" onchange="toggleParkingFeeField()">🏗️ 機械汽車位</label>
+                        <label class="park-opt"><input type="checkbox" name="mParking" value="機車位" onchange="toggleParkingFeeField()">🛵 機車位</label>
+                        <label class="park-opt"><input type="checkbox" name="mParking" value="車位另租" onchange="toggleParkingFeeField()">🅿️ 車位需另租</label>
+                    </div>
+                    <div class="area-hint bad" id="mParkingHint"></div>
+                </div>
+
+                <div class="field parking-fee-box" id="parkingFeeWrap" style="display:none;">
+                    <label>🅿️ 車位租金（元／備註）</label>
+                    <input type="text" id="mParkingFee" class="input" placeholder="例：2500（或填「含在租金內」、「另計2000」）">
+                </div>
+
+                <div class="field owner-box">
+                    <label for="mOwner">案件負責人 <span class="req">*</span></label>
+                    <select id="mOwner" class="select" onchange="onOwnerChange()"></select>
+                    <div class="field-tip" id="mOwnerHint"></div>
+                    <div id="contactWrap" style="display:none; margin-top:8px;">
+                        <label for="mContact">聯繫方式（未指派負責人時顯示）</label>
+                        <input type="text" id="mContact" class="input" placeholder="例：王小明 0912-345-678 / LINE: abc">
                     </div>
                 </div>
 
@@ -881,7 +1012,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 <div class="field">
                     <label>詳細資訊（坪數、樓層、電梯/爬梯、水電計費、家具設備、看房注意事項等）</label>
                     <textarea id="mDetails" class="textarea" placeholder="例：電梯4樓、約18坪、台水台電、附冷氣洗衣機冰箱，歡迎提前預約看屋！"></textarea>
-                    <div class="auto-footer-hint">※ 儲存後系統會自動依「社宅／一般宅」在內文最底部補上星鴻股份有限公司資訊、不動產經紀人及上方填寫的租賃住宅管理人與不動產營業員字號（複製配案文也會一併帶出）。</div>
+                    <div class="auto-footer-hint">※ 儲存後系統會自動依「社宅／一般宅」（可一般可社宅用一般宅版本）在內文最底部補上星鴻股份有限公司資訊、不動產經紀人及上方填寫的租賃住宅管理人與不動產營業員字號（複製配案文也會一併帶出）。</div>
                 </div>
 
                 <div class="field">
@@ -932,13 +1063,40 @@ create policy "Public delete listing photos" on storage.objects for delete using
     const DEFAULT_AGENT_LICENSE = '（113）登字第465024號'; // 不動產經紀營業員
 
     // 業務密碼只存 SHA-256 雜湊，原始碼裡看不到明碼
-    const AGENT_PW_HASH = 'ff56a7b166205833971f1eeea21189d60016c74b5700cf66dbaf1161d552d5ca';
-    const NEW_COLUMNS = ['management_fee', 'parking_fee', 'rental_manager_license', 'sales_agent_license'];
-    const MIGRATION_SQL = `alter table public.rental_listings
+    const AGENT_PW_HASH = 'ff56a7b166205833971f1eeea21189d60016c74b5700cf66dbaf1161d552d5ca'; // 共用業務密碼（只能瀏覽）
+    const DEV_PW_HASH = 'f79b8977720743f5e7c8b5b2e3813a8a4cc9aacd97eb20fcf41a7169e66ec1b9';   // 開發者密碼
+    const AGENTS_TABLE = 'sales_agents';
+    const DUAL_CATEGORY = '可一般可社宅';
+    const PARKING_OPTIONS = ['汽車位（平面式）', '汽車位（機械式）', '機車位', '車位另租'];
+    const NEW_COLUMNS = ['management_fee', 'parking_fee', 'rental_manager_license', 'sales_agent_license', 'owner_name'];
+    const MIGRATION_SQL = `-- 1) 招租案件表補新欄位
+alter table public.rental_listings
   add column if not exists management_fee text not null default '',
   add column if not exists parking_fee text not null default '',
   add column if not exists rental_manager_license text not null default '',
-  add column if not exists sales_agent_license text not null default '';
+  add column if not exists sales_agent_license text not null default '',
+  add column if not exists owner_name text not null default '';
+
+-- 2) 業務帳號表（開發者在網頁上新增業務與專屬密碼）
+create table if not exists public.sales_agents (
+  id uuid primary key default gen_random_uuid(),
+  region text not null,
+  name text not null unique,
+  contact text not null default '',
+  pw_hash text not null unique,
+  created_at timestamptz not null default now()
+);
+alter table public.sales_agents enable row level security;
+drop policy if exists "Allow public select" on public.sales_agents;
+drop policy if exists "Allow public insert" on public.sales_agents;
+drop policy if exists "Allow public update" on public.sales_agents;
+drop policy if exists "Allow public delete" on public.sales_agents;
+create policy "Allow public select" on public.sales_agents for select using (true);
+create policy "Allow public insert" on public.sales_agents for insert with check (true);
+create policy "Allow public update" on public.sales_agents for update using (true) with check (true);
+create policy "Allow public delete" on public.sales_agents for delete using (true);
+grant select, insert, update, delete on public.sales_agents to anon, authenticated;
+
 notify pgrst, 'reload schema';`;
 
     // 全台縣市與鄉鎮市區（地址辨識用；「臺」一律視為「台」）
@@ -972,6 +1130,9 @@ notify pgrst, 'reload schema';`;
     let sb = null;
     let allListings = [];
     let listingsLoaded = false;
+    let salesAgents = [];
+    let agentsState = 'unknown'; // ok | missing | error | unknown
+    let listingsMissingCols = [];
     let currentCat = 'all';
     const pillState = { pet: false, parking: false, altar: false, household: false, cooking: false, stale: false };
 
@@ -1090,9 +1251,9 @@ notify pgrst, 'reload schema';`;
         listingsLoaded = true;
         allListings.forEach(item => { item.__area = parseArea(item.address); });
         if (allListings.length > 0) {
-            const missing = NEW_COLUMNS.filter(c => !(c in allListings[0]));
-            showSchemaBanner(missing);
+            listingsMissingCols = NEW_COLUMNS.filter(c => !(c in allListings[0]));
         }
+        refreshSchemaBanner();
         updateStatsAndStorage();
         buildRegionOptions();
         renderListings();
@@ -1107,8 +1268,8 @@ notify pgrst, 'reload schema';`;
 
     function updateStatsAndStorage() {
         const total = allListings.length;
-        const social = allListings.filter(x => x.category === '社宅').length;
-        const normal = allListings.filter(x => x.category === '一般宅').length;
+        const social = allListings.filter(x => catMatches(x.category, '社宅')).length;
+        const normal = allListings.filter(x => catMatches(x.category, '一般宅')).length;
         const staleCount = allListings.filter(isListingStale).length;
 
         document.getElementById('cntAll').textContent = total;
@@ -1194,7 +1355,7 @@ notify pgrst, 'reload schema';`;
         const town = document.getElementById('fTown').value;
 
         let list = allListings.filter(item => {
-            if (currentCat !== 'all' && item.category !== currentCat) return false;
+            if (currentCat !== 'all' && !catMatches(item.category, currentCat)) return false;
             const area = item.__area || parseArea(item.address);
             if (county === '__none' && area.county) return false;
             if (county && county !== '__none' && area.county !== county) return false;
@@ -1202,14 +1363,14 @@ notify pgrst, 'reload schema';`;
             if (room && item.room_type !== room) return false;
             if (maxRent && Number(item.rent) > maxRent) return false;
             if (pillState.pet && item.allow_pet === '不可寵') return false;
-            if (pillState.parking && item.parking === '無車位') return false;
+            if (pillState.parking && !hasParking(item.parking)) return false;
             if (pillState.altar && item.allow_altar === '不可神明') return false;
             if (pillState.household && item.allow_household === '不可入戶籍') return false;
             if (pillState.cooking && item.allow_cooking === '不可開火') return false;
             if (pillState.stale && (!isAgent() || !isListingStale(item))) return false;
             if (kw) {
                 const hay = [
-                    item.address, item.details, item.contact, item.room_type, item.category,
+                    item.address, item.details, item.contact, item.owner_name, item.room_type, item.category,
                     item.management_fee, item.parking_fee, item.rental_manager_license, item.sales_agent_license
                 ].join(' ').toLowerCase();
                 if (!hay.includes(kw)) return false;
@@ -1226,7 +1387,7 @@ notify pgrst, 'reload schema';`;
         const container = document.getElementById('listingsContainer');
         if (list.length === 0) {
             const msg = allListings.length === 0
-                ? (isAgent() ? '目前尚無招租案件<br>點擊右上角「➕ 上架新案件」即可發布第一筆案件！' : '目前沒有招租中的物件，請稍後再來看看，或直接詢問您的介紹業務。')
+                ? (canAdd() ? '目前尚無招租案件<br>點擊右上角「➕ 上架新案件」即可發布第一筆案件！' : isAgent() ? '目前尚無招租案件。' : '目前沒有招租中的物件，請稍後再來看看，或直接詢問您的業務。')
                 : '沒有符合目前篩選條件的招租案件<br>可點「清除篩選」查看全部案件。';
             container.innerHTML = `<div class="empty-state">${msg}</div>`;
             return;
@@ -1239,6 +1400,37 @@ notify pgrst, 'reload schema';`;
         if (val === negativeVal) return 'no';
         if (val === '可議' || val === '僅限電器' || val === '車位另租') return 'maybe';
         return 'yes';
+    }
+
+    // ─── 宅別：「可一般可社宅」同時算在社宅與一般宅 ───
+    function catMatches(category, tab) {
+        return category === tab || category === DUAL_CATEGORY;
+    }
+
+    // ─── 車位（複選，存成「汽車位（平面式）、機車位」；都沒勾＝無車位） ───
+    function hasParking(val) {
+        const v = String(val ?? '').trim();
+        return !!v && v !== '無車位';
+    }
+    function parkingClass(val) {
+        if (!hasParking(val)) return 'no';
+        return String(val).includes('另租') ? 'maybe' : 'yes';
+    }
+    function getCheckedParking() {
+        const picked = Array.from(document.querySelectorAll('input[name="mParking"]:checked')).map(x => x.value);
+        return PARKING_OPTIONS.filter(o => picked.includes(o));
+    }
+    function setParkingChecks(val) {
+        const hint = [];
+        const set = new Set();
+        String(val ?? '').split(/[、,，]/).map(x => x.trim()).filter(Boolean).forEach(p => {
+            if (PARKING_OPTIONS.includes(p)) set.add(p);
+            else if (p === '有機車位') set.add('機車位');
+            else if (p === '汽機車位皆有') { set.add('機車位'); hint.push('原資料為「汽機車位皆有」，已勾機車位，請補勾汽車位是平面式或機械式'); }
+            else if (p === '有汽車位') hint.push('原資料為「有汽車位」，請重新勾選汽車位是平面式或機械式');
+        });
+        document.querySelectorAll('input[name="mParking"]').forEach(cb => { cb.checked = set.has(cb.value); });
+        document.getElementById('mParkingHint').textContent = hint.join('；');
     }
 
     function formatFeeLabel(raw) {
@@ -1299,8 +1491,12 @@ notify pgrst, 'reload schema';`;
     }
 
     function toggleParkingFeeField() {
-        const hasParking = document.getElementById('mParking').value !== '無車位';
-        document.getElementById('parkingFeeWrap').style.display = hasParking ? '' : 'none';
+        const any = getCheckedParking().length > 0;
+        document.getElementById('parkingFeeWrap').style.display = any ? '' : 'none';
+        if (any && /請重新勾選|請補勾/.test(document.getElementById('mParkingHint').textContent)
+            && getCheckedParking().some(p => p.startsWith('汽車位'))) {
+            document.getElementById('mParkingHint').textContent = '';
+        }
     }
 
     function formatRelativeTime(iso) {
@@ -1315,10 +1511,12 @@ notify pgrst, 'reload schema';`;
     function buildCardHtml(item) {
         const photos = Array.isArray(item.photos) ? item.photos : [];
         const safeId = escapeHtml(item.id);
-        const isSocial = item.category === '社宅';
+        const catBadge = item.category === '社宅' ? ['badge-social', '🏢 社宅']
+            : item.category === DUAL_CATEGORY ? ['badge-dual', '🏢🏠 可一般可社宅'] : ['badge-normal', '🏠 一般宅'];
         const timeInfo = formatRelativeTime(item.updated_at || item.created_at);
         const mgmtLabel = formatFeeLabel(item.management_fee);
-        const parkFeeLabel = item.parking !== '無車位' ? formatFeeLabel(item.parking_fee) : '';
+        const parkFeeLabel = hasParking(item.parking) ? formatFeeLabel(item.parking_fee) : '';
+        const editable = canEdit(item);
         const autoFooter = buildAutoFooter(item);
 
         const coverHtml = photos.length > 0
@@ -1335,7 +1533,7 @@ notify pgrst, 'reload schema';`;
         <div class="listing-card">
             <div class="card-media" onclick="openLightboxFor('${safeId}', 0)">
                 ${coverHtml}
-                <span class="media-badge-cat ${isSocial ? 'badge-social' : 'badge-normal'}">${isSocial ? '🏢 社宅' : '🏠 一般宅'}</span>
+                <span class="media-badge-cat ${catBadge[0]}">${catBadge[1]}</span>
                 ${timeInfo.stale && isAgent() ? '<span class="media-badge-stale">⚠️ 逾14天未更新</span>' : ''}
                 <span class="media-badge-count">📷 ${photos.length} 張</span>
             </div>
@@ -1352,32 +1550,32 @@ notify pgrst, 'reload schema';`;
                 </div>
                 <div class="cond-tags">
                     <span class="cond-tag ${condClass(item.allow_pet, '不可寵')}">🐾 ${escapeHtml(item.allow_pet)}</span>
-                    <span class="cond-tag ${condClass(item.parking, '無車位')}">🚗 ${escapeHtml(item.parking)}${parkFeeLabel ? `（${escapeHtml(parkFeeLabel)}）` : ''}</span>
+                    <span class="cond-tag ${parkingClass(item.parking)}">🚗 ${escapeHtml(hasParking(item.parking) ? item.parking : '無車位')}${parkFeeLabel ? `（${escapeHtml(parkFeeLabel)}）` : ''}</span>
                     <span class="cond-tag ${condClass(item.allow_altar, '不可神明')}">🙏 ${escapeHtml(item.allow_altar)}</span>
                     <span class="cond-tag ${condClass(item.allow_household, '不可入戶籍')}">🪪 ${escapeHtml(item.allow_household)}</span>
                     <span class="cond-tag ${condClass(item.allow_cooking, '不可開火')}">🔥 ${escapeHtml(item.allow_cooking)}</span>
                 </div>
                 <div class="card-details">${item.details ? `<div>${escapeHtml(item.details)}</div>` : ''}<div class="card-legal-footer ${item.details ? 'has-body' : ''}">${escapeHtml(autoFooter)}</div></div>
                 ${isAgent() ? `<div class="card-contact">
-                    <span>📞 ${escapeHtml(item.contact)}</span>
+                    <span>${escapeHtml(ownerLineText(item))}</span>
                     <button class="btn btn-ghost btn-sm" onclick="copyListingInfo('${safeId}')">📋 複製配案文</button>
                 </div>` : `<div class="card-contact tenant-contact">
-                    <span>📞 有興趣請洽您的介紹業務：${escapeHtml(getReferrer())}</span>
+                    <span>📞 有興趣請洽您的業務：${escapeHtml(tenantContactText())}</span>
                 </div>`}
                 <div class="card-footer agent-only">
                     <span class="card-updated">🕒 ${escapeHtml(timeInfo.label)}</span>
-                    <div class="card-actions">
+                    ${editable ? `<div class="card-actions">
                         <button class="btn btn-green btn-sm" onclick="refreshListingDate('${safeId}')">🔄 確認仍在租</button>
                         <button class="btn btn-ghost btn-sm" onclick="openListingModal('${safeId}')">✏️ 編輯</button>
                         <button class="btn btn-danger btn-sm" onclick="deleteListing('${safeId}')">🗑️ 刪除</button>
-                    </div>
+                    </div>` : ''}
                 </div>
             </div>
         </div>`;
     }
 
     function openListingModal(editId = '') {
-        if (!isAgent()) return;
+        if (!canAdd()) return;
         if (!sb) {
             alert('請先完成 Supabase 連線設定');
             return;
@@ -1390,7 +1588,7 @@ notify pgrst, 'reload schema';`;
 
         if (editId) {
             const item = allListings.find(x => x.id === editId);
-            if (!item) return;
+            if (!item || !canEdit(item)) return;
             document.getElementById('modalTitle').textContent = '✏️ 編輯招租案件資訊';
             document.getElementById('mCategory').value = item.category;
             document.getElementById('mRoomType').value = item.room_type;
@@ -1398,12 +1596,13 @@ notify pgrst, 'reload schema';`;
             document.getElementById('mRent').value = item.rent;
             document.getElementById('mManagementFee').value = item.management_fee || '';
             document.getElementById('mPet').value = item.allow_pet;
-            document.getElementById('mParking').value = item.parking;
+            setParkingChecks(item.parking);
             document.getElementById('mParkingFee').value = item.parking_fee || '';
             document.getElementById('mAltar').value = item.allow_altar;
             document.getElementById('mHousehold').value = item.allow_household;
             document.getElementById('mCooking').value = item.allow_cooking;
-            document.getElementById('mContact').value = item.contact;
+            document.getElementById('mContact').value = item.owner_name ? '' : (item.contact || '');
+            fillOwnerField(item.owner_name || '');
             document.getElementById('mDetails').value = item.details || '';
 
             const mgr = parseLicenseParts(item.rental_manager_license);
@@ -1417,6 +1616,8 @@ notify pgrst, 'reload schema';`;
             photoItems = photos.map(p => ({ kind: 'existing', path: p.path, url: p.url, bytes: Number(p.bytes) || 0 }));
         } else {
             document.getElementById('modalTitle').textContent = '➕ 上架新招租案件';
+            setParkingChecks('');
+            fillOwnerField(isDev() ? '' : (getMe().name || ''));
             // 帶入此裝置上次填寫的證照字號方便重複上架（仍可自由修改）
             document.getElementById('mMgrYear').value = localStorage.getItem('xf_mgr_yr') || '';
             document.getElementById('mMgrNo').value = localStorage.getItem('xf_mgr_no') || '';
@@ -1560,7 +1761,12 @@ notify pgrst, 'reload schema';`;
 
     async function submitListing(e) {
         e.preventDefault();
-        if (!sb || !isAgent()) return;
+        if (!sb || !canAdd()) return;
+        const editIdCheck = document.getElementById('editId').value;
+        const editingItem = editIdCheck ? allListings.find(x => x.id === editIdCheck) : null;
+        if (editIdCheck && (!editingItem || !canEdit(editingItem))) { alert('你沒有編輯這筆物件的權限'); return; }
+        const ownerName = isDev() ? document.getElementById('mOwner').value : (getMe().name || '');
+        if (!isDev() && !ownerName) { alert('找不到你的業務帳號，請重新登入'); return; }
 
         const mgrYear = document.getElementById('mMgrYear').value.trim();
         const mgrNo = document.getElementById('mMgrNo').value.trim();
@@ -1617,8 +1823,17 @@ notify pgrst, 'reload schema';`;
             }
 
             btn.textContent = '⏳ 正在寫入雲端資料庫...';
-            const parkingVal = document.getElementById('mParking').value;
-            const parkingFeeVal = parkingVal === '無車位' ? '' : document.getElementById('mParkingFee').value.trim();
+            const parkingPicked = getCheckedParking();
+            const parkingVal = parkingPicked.length ? parkingPicked.join('、') : '無車位';
+            const parkingFeeVal = parkingPicked.length ? document.getElementById('mParkingFee').value.trim() : '';
+            let contactVal;
+            if (ownerName) {
+                const a = agentByName(ownerName);
+                contactVal = a ? `${a.name} ${a.contact}`.trim()
+                    : (editingItem && editingItem.owner_name === ownerName && editingItem.contact) ? editingItem.contact : ownerName;
+            } else {
+                contactVal = document.getElementById('mContact').value.trim();
+            }
             const mgrLicense = formatLicense(mgrYear, mgrNo);
             const agentLicense = formatLicense(agentYear, agentNo);
 
@@ -1636,7 +1851,8 @@ notify pgrst, 'reload schema';`;
                 allow_altar: document.getElementById('mAltar').value,
                 allow_household: document.getElementById('mHousehold').value,
                 allow_cooking: document.getElementById('mCooking').value,
-                contact: document.getElementById('mContact').value.trim(),
+                contact: contactVal,
+                owner_name: ownerName,
                 details: document.getElementById('mDetails').value.trim(),
                 rental_manager_license: mgrLicense,
                 sales_agent_license: agentLicense,
@@ -1662,9 +1878,10 @@ notify pgrst, 'reload schema';`;
             closeListingModal();
             await loadListings();
             if (dropped.length > 0) {
-                showSchemaBanner(dropped);
+                listingsMissingCols = Array.from(new Set([...listingsMissingCols, ...dropped]));
+                refreshSchemaBanner();
                 alert('案件已儲存，但雲端資料表缺少欄位：' + dropped.join('、') +
-                      '\n證照字號／管理費／車位租金這次沒有存進去。\n請到頁面上方紅色提醒框複製升級 SQL，交給有 Supabase 權限的人執行一次。');
+                      '\n證照字號／管理費／車位租金／案件負責人這次沒有存進去。\n請到頁面上方紅色提醒框複製升級 SQL，交給有 Supabase 權限的人執行一次。');
             } else {
                 showToast(editId ? '✅ 案件與照片已更新' : '✅ 新案件已成功上架');
             }
@@ -1682,7 +1899,8 @@ notify pgrst, 'reload schema';`;
     }
 
     async function refreshListingDate(id) {
-        if (!sb || !isAgent()) return;
+        const target = allListings.find(x => x.id === id);
+        if (!sb || !target || !canEdit(target)) return;
         const { error } = await sb
             .from(TABLE_NAME)
             .update({ updated_at: new Date().toISOString() })
@@ -1696,9 +1914,8 @@ notify pgrst, 'reload schema';`;
     }
 
     async function deleteListing(id) {
-        if (!isAgent()) return;
         const item = allListings.find(x => x.id === id);
-        if (!item) return;
+        if (!item || !canEdit(item)) return;
         const photos = Array.isArray(item.photos) ? item.photos : [];
         const freedKB = Math.round(
             (Number(item.total_bytes) || photos.reduce((s, p) => s + (Number(p.bytes) || 0), 0)) / 1024
@@ -1742,8 +1959,9 @@ notify pgrst, 'reload schema';`;
         const item = allListings.find(x => x.id === id);
         if (!item) return;
         const mgmtText = formatFeeCopyText(item.management_fee);
-        const parkFeeText = item.parking !== '無車位' ? formatFeeCopyText(item.parking_fee) : '';
-        const parkingCond = parkFeeText ? `${item.parking}（車位租金：${parkFeeText}）` : item.parking;
+        const parkText = hasParking(item.parking) ? item.parking : '無車位';
+        const parkFeeText = hasParking(item.parking) ? formatFeeCopyText(item.parking_fee) : '';
+        const parkingCond = parkFeeText ? `${parkText}（車位租金：${parkFeeText}）` : parkText;
 
         const text = [
             `【${item.category}招租案件】${item.address}`,
@@ -1752,7 +1970,7 @@ notify pgrst, 'reload schema';`;
             `🏠 房型：${item.room_type}`,
             `📌 條件：${item.allow_pet}｜${parkingCond}｜${item.allow_altar}｜${item.allow_household}｜${item.allow_cooking}`,
             item.details ? `📝 說明：${item.details}` : null,
-            `📞 聯繫：${item.contact}`,
+            `📞 聯繫：${ownerContactText(item)}`,
             '',
             buildAutoFooter(item)
         ].filter(line => line !== null).join('\n');
@@ -1810,9 +2028,11 @@ notify pgrst, 'reload schema';`;
         throw new Error('寫入失敗（資料表欄位不符）');
     }
 
-    function showSchemaBanner(missing) {
+    function refreshSchemaBanner() {
+        const missing = [...listingsMissingCols];
+        if (agentsState === 'missing') missing.push('業務帳號表 sales_agents');
         const box = document.getElementById('schemaBanner');
-        if (!missing || missing.length === 0) { box.classList.remove('show'); return; }
+        if (missing.length === 0) { box.classList.remove('show'); return; }
         document.getElementById('schemaMissing').textContent = missing.join('、');
         box.classList.add('show');
     }
@@ -1903,16 +2123,81 @@ notify pgrst, 'reload schema';`;
         renderListings();
     }
 
-    // ─── 進入身分：業務（密碼）／租客（介紹業務） ───
+    // ─── 進入身分 ───
+    // agent＝共用業務密碼（只能瀏覽）｜editor＝個人專屬密碼（上架、編輯自己負責的物件）
+    // dev＝開發者（編輯全部、管理業務帳號）｜tenant＝租客（地區＋業務全名）
     function getRole() { return localStorage.getItem('xf_role') || ''; }
-    function isAgent() { return getRole() === 'agent'; }
-    function getReferrer() { return localStorage.getItem('xf_referrer') || ''; }
+    function isDev() { return getRole() === 'dev'; }
+    function isEditor() { return getRole() === 'editor'; }
+    function isAgent() { return ['agent', 'editor', 'dev'].includes(getRole()); }
+    function canAdd() { return isDev() || isEditor(); }
+    function getMe() {
+        try { return JSON.parse(localStorage.getItem('xf_me') || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveMe(me) { localStorage.setItem('xf_me', JSON.stringify(me || {})); }
+    function canEdit(item) {
+        if (!item) return false;
+        if (isDev()) return true;
+        const me = getMe();
+        return isEditor() && !!me.name && String(item.owner_name || '').trim() === me.name;
+    }
+
+    function normRegion(v) {
+        return String(v ?? '').replace(/臺/g, '台').replace(/\s+/g, '').replace(/[市縣]$/, '');
+    }
+    function normName(v) { return String(v ?? '').replace(/\s+/g, ''); }
+    function agentByName(name) {
+        const n = normName(name);
+        return n ? salesAgents.find(a => normName(a.name) === n) || null : null;
+    }
+    // 業務看到的「案件負責人」聯繫方式
+    function ownerContactText(item) {
+        const owner = String(item.owner_name || '').trim();
+        if (owner) {
+            const a = agentByName(owner);
+            if (a) return `${a.name} ${a.contact}`.trim();
+            return item.contact || owner;
+        }
+        return item.contact || '未指派';
+    }
+    function ownerLineText(item) {
+        if (String(item.owner_name || '').trim()) return `👤 案件負責人：${ownerContactText(item)}`;
+        return item.contact ? `📞 聯繫：${item.contact}（未指派負責人）` : '👤 案件負責人：未指派';
+    }
+    // 租客看到的是登入時填的業務
+    function tenantContactText() {
+        const me = getMe();
+        return `${me.name || ''} ${me.contact || ''}`.trim();
+    }
+
+    async function loadAgents() {
+        if (!sb) { agentsState = 'error'; return agentsState; }
+        const { data, error } = await sb.from(AGENTS_TABLE).select('*').order('created_at', { ascending: true });
+        if (error) {
+            console.warn('業務帳號表讀取失敗', error);
+            const msg = `${error.code || ''} ${error.message || ''}`;
+            agentsState = /PGRST205|42P01|does not exist|Could not find the table/i.test(msg) ? 'missing' : 'error';
+            salesAgents = [];
+        } else {
+            agentsState = 'ok';
+            salesAgents = Array.isArray(data) ? data : [];
+        }
+        refreshSchemaBanner();
+        renderAgentList();
+        buildRegionDatalist();
+        return agentsState;
+    }
+    async function ensureAgents() {
+        if (agentsState === 'ok' || agentsState === 'missing') return agentsState;
+        if (!sb && !initSupabase()) return 'error';
+        return loadAgents();
+    }
 
     function setGateTab(tab) {
         document.querySelectorAll('.gate-seg button').forEach(b => b.classList.toggle('on', b.dataset.g === tab));
         document.getElementById('gateAgent').hidden = tab !== 'agent';
         document.getElementById('gateTenant').hidden = tab !== 'tenant';
-        setTimeout(() => document.getElementById(tab === 'agent' ? 'gPw' : 'gRef').focus(), 0);
+        setTimeout(() => document.getElementById(tab === 'agent' ? 'gPw' : 'gRegion').focus(), 0);
     }
 
     async function sha256Hex(text) {
@@ -1924,74 +2209,309 @@ notify pgrst, 'reload schema';`;
         e.preventDefault();
         const input = document.getElementById('gPw');
         const err = document.getElementById('gPwErr');
+        const btn = document.getElementById('gPwBtn');
         const pw = input.value.trim();
-        if (!pw) { err.textContent = '請輸入業務密碼'; return; }
-        let ok = false;
-        try { ok = (await sha256Hex(pw)) === AGENT_PW_HASH; } catch (ex) { err.textContent = '此瀏覽器無法驗證密碼，請改用 Chrome／Safari 開啟'; return; }
-        if (!ok) { err.textContent = '密碼錯誤，請再試一次'; input.select(); return; }
+        if (!pw) { err.textContent = '請輸入密碼'; return; }
+        let h;
+        try { h = await sha256Hex(pw); } catch (ex) { err.textContent = '此瀏覽器無法驗證密碼，請改用 Chrome／Safari 開啟'; return; }
+        let role = '', me = {};
+        if (h === DEV_PW_HASH) role = 'dev';
+        else if (h === AGENT_PW_HASH) role = 'agent';
+        else {
+            btn.disabled = true;
+            const st = await ensureAgents();
+            btn.disabled = false;
+            const a = st === 'ok' ? salesAgents.find(x => x.pw_hash === h) : null;
+            if (a) { role = 'editor'; me = { id: a.id, name: a.name, region: a.region, contact: a.contact, pw: h }; }
+            else if (st === 'error') { err.textContent = '連不到雲端資料庫，請確認網路後再試'; return; }
+            else if (st === 'missing') { err.textContent = '密碼錯誤（個人專屬密碼要等開發者完成資料庫升級後才能用）'; input.select(); return; }
+        }
+        if (!role) { err.textContent = '密碼錯誤，請再試一次'; input.select(); return; }
         err.textContent = '';
         input.value = '';
-        localStorage.setItem('xf_role', 'agent');
+        localStorage.setItem('xf_role', role);
+        saveMe(me);
+        enterPage();
+        if (role === 'editor') showToast(`✅ ${me.name}，已取得上架與編輯權限`);
+    }
+
+    async function gateTenantSubmit(e) {
+        e.preventDefault();
+        const err = document.getElementById('gRefErr');
+        const btn = document.getElementById('gRefBtn');
+        const region = document.getElementById('gRegion').value.trim();
+        const name = document.getElementById('gRef').value.trim();
+        if (!region) { err.textContent = '請填寫地區（例：台中）'; document.getElementById('gRegion').focus(); return; }
+        if (!name) { err.textContent = '請填寫業務全名（例：吳震）'; document.getElementById('gRef').focus(); return; }
+        btn.disabled = true;
+        const st = await ensureAgents();
+        btn.disabled = false;
+        let me;
+        if (st === 'ok') {
+            const a = salesAgents.find(x => normRegion(x.region) === normRegion(region) && normName(x.name) === normName(name));
+            if (!a) { err.textContent = '地區或業務全名不正確，請向您的業務確認'; return; }
+            me = { id: a.id, name: a.name, region: a.region, contact: a.contact };
+        } else if (st === 'missing') {
+            // 業務帳號表尚未建立：先照填寫內容放行（只顯示業務姓名）
+            me = { id: '', name, region, contact: '' };
+        } else {
+            err.textContent = '連不到雲端資料庫，請確認網路後再試';
+            return;
+        }
+        err.textContent = '';
+        localStorage.setItem('xf_role', 'tenant');
+        saveMe(me);
         enterPage();
     }
 
-    function gateTenantSubmit(e) {
-        e.preventDefault();
-        const input = document.getElementById('gRef');
-        const name = input.value.trim();
-        if (!name) { document.getElementById('gRefErr').textContent = '請填寫介紹業務的姓名'; input.focus(); return; }
-        document.getElementById('gRefErr').textContent = '';
-        localStorage.setItem('xf_role', 'tenant');
-        localStorage.setItem('xf_referrer', name);
-        enterPage();
+    function forceGate(tab, msg) {
+        localStorage.removeItem('xf_role');
+        localStorage.removeItem('xf_me');
+        if (document.getElementById('listingModal').classList.contains('open')) closeListingModal();
+        toggleDevPanel(false);
+        document.getElementById('gate').hidden = false;
+        document.body.style.overflow = 'hidden';
+        applyRole();
+        setGateTab(tab);
+        document.getElementById(tab === 'agent' ? 'gPwErr' : 'gRefErr').textContent = msg || '';
     }
 
     function switchRole() {
-        localStorage.removeItem('xf_role');
-        if (document.getElementById('listingModal').classList.contains('open')) closeListingModal();
-        document.getElementById('gRef').value = getReferrer();
-        document.getElementById('gate').hidden = false;
-        document.body.style.overflow = 'hidden';
-        setGateTab('agent');
+        const wasTenant = getRole() === 'tenant';
+        const me = getMe();
+        forceGate(wasTenant ? 'tenant' : 'agent', '');
+        localStorage.removeItem('xf_referrer');
+        if (wasTenant) {
+            document.getElementById('gRegion').value = me.region || '';
+            document.getElementById('gRef').value = me.name || '';
+        }
+    }
+
+    // 雲端資料載入後，確認目前登入的業務／租客帳號仍有效，並更新聯繫方式
+    function syncSession() {
+        const role = getRole();
+        const me = getMe();
+        if (role === 'editor') {
+            if (agentsState === 'ok') {
+                const a = salesAgents.find(x => x.id === me.id);
+                if (!a || a.pw_hash !== me.pw) { forceGate('agent', '你的專屬密碼已被變更或帳號已移除，請重新登入'); return; }
+                saveMe({ ...me, name: a.name, region: a.region, contact: a.contact });
+            } else if (agentsState === 'missing') {
+                forceGate('agent', '業務帳號表不存在，請改用共用密碼或聯絡開發者'); return;
+            }
+        } else if (role === 'tenant' && agentsState === 'ok') {
+            const a = me.id ? salesAgents.find(x => x.id === me.id)
+                : salesAgents.find(x => normRegion(x.region) === normRegion(me.region) && normName(x.name) === normName(me.name));
+            if (!a) {
+                forceGate('tenant', '業務資料已變更，請重新輸入地區與業務全名');
+                document.getElementById('gRegion').value = me.region || '';
+                document.getElementById('gRef').value = me.name || '';
+                return;
+            }
+            saveMe({ ...me, id: a.id, name: a.name, region: a.region, contact: a.contact });
+        }
+        applyRole();
+        if (listingsLoaded) renderListings();
     }
 
     function applyRole() {
-        const agent = isAgent();
-        document.body.classList.toggle('role-agent', agent);
-        document.body.classList.toggle('role-tenant', !agent);
-        if (agent) {
+        const role = getRole();
+        const staff = isAgent();
+        const me = getMe();
+        document.body.classList.toggle('role-agent', staff);
+        document.body.classList.toggle('role-tenant', !staff);
+        document.body.classList.toggle('role-editor', role === 'editor');
+        document.body.classList.toggle('role-dev', role === 'dev');
+        document.getElementById('btnUnlock').hidden = role !== 'agent';
+        if (staff) {
             document.getElementById('heroEyebrow').textContent = '🏘️ SHARED RENTAL BOARD';
             document.getElementById('heroTitle').textContent = '招租案件上架與配案中心';
             document.getElementById('heroSub').textContent = '全體業務共用即時案件庫｜一般宅 / 社宅分類、照片自動壓縮上傳、刪案同步釋放雲端空間';
-            document.getElementById('roleText').textContent = '🧑‍💼 業務模式：可上架、編輯、刪除物件';
+            document.getElementById('roleText').textContent =
+                role === 'dev' ? '🛠️ 開發者：可上架、編輯全部物件，管理業務帳號'
+                : role === 'editor' ? `✏️ ${me.name || ''}：可上架、編輯自己負責的物件`
+                : '👀 業務瀏覽模式：可查看、複製配案文（上架／編輯需專屬密碼）';
         } else {
             document.getElementById('heroEyebrow').textContent = '🏘️ 星鴻包租代管';
             document.getElementById('heroTitle').textContent = '招租物件一覽';
-            document.getElementById('heroSub').textContent = '可依地區、房型、租金篩選；有興趣的物件請直接聯繫您的介紹業務。';
-            document.getElementById('roleText').textContent = `🙋 租客看屋｜介紹業務：${getReferrer()}`;
+            document.getElementById('heroSub').textContent = '可依地區、房型、租金篩選；有興趣的物件請直接聯繫您的業務。';
+            document.getElementById('roleText').textContent = `🙋 租客看屋｜您的業務：${tenantContactText()}`;
             pillState.stale = false;
             document.getElementById('pillStale').classList.remove('warn-on');
         }
+        if (role !== 'dev') toggleDevPanel(false);
+        refreshSchemaBanner();
     }
 
     function enterPage() {
         document.getElementById('gate').hidden = true;
         document.body.style.overflow = '';
         applyRole();
+        renderAgentList();
         if (listingsLoaded) renderListings();
     }
 
     function initRoleGate() {
         const role = getRole();
-        if (role === 'agent' || (role === 'tenant' && getReferrer())) {
+        const me = getMe();
+        const valid = role === 'agent' || role === 'dev' || (role === 'editor' && me.id) || (role === 'tenant' && me.name);
+        if (valid) {
             document.getElementById('gate').hidden = true;
-            applyRole();
         } else {
-            document.getElementById('gRef').value = getReferrer();
+            localStorage.removeItem('xf_role');
+            if (role === 'tenant' || localStorage.getItem('xf_referrer')) setGateTab('tenant');
             document.body.style.overflow = 'hidden';
-            applyRole();
+        }
+        applyRole();
+    }
+
+    // ─── 案件負責人欄位 ───
+    function fillOwnerField(current) {
+        const sel = document.getElementById('mOwner');
+        let opts;
+        if (isDev()) {
+            opts = [['', '（未指派）']].concat(salesAgents.map(a => [a.name, `${a.name}（${a.region}）`]));
+            if (current && !agentByName(current)) opts.push([current, `${current}（帳號已刪除）`]);
+            sel.disabled = false;
+        } else {
+            const me = getMe();
+            opts = [[me.name || '', me.name || '']];
+            sel.disabled = true;
+        }
+        sel.innerHTML = opts.map(([v, t]) => `<option value="${escapeAttr(v)}">${escapeHtml(t)}</option>`).join('');
+        sel.value = isDev() ? (agentByName(current)?.name || current || '') : (getMe().name || '');
+        onOwnerChange();
+    }
+    function onOwnerChange() {
+        const owner = document.getElementById('mOwner').value;
+        const hint = document.getElementById('mOwnerHint');
+        document.getElementById('contactWrap').style.display = isDev() && !owner ? '' : 'none';
+        if (!isDev()) {
+            hint.textContent = '上架後只有你和開發者可以編輯這筆物件。業務看到的聯繫方式：' + tenantContactText();
+        } else if (owner) {
+            const a = agentByName(owner);
+            hint.textContent = '業務看到的聯繫方式：' + (a ? `${a.name} ${a.contact}` : owner) + '；此業務用專屬密碼登入可編輯這筆物件。';
+        } else {
+            hint.textContent = agentsState === 'missing'
+                ? '業務帳號表尚未建立，暫時無法指派負責人。'
+                : '未指派：只有開發者能編輯。可從清單選一位業務指派為負責人。';
         }
     }
+
+    // ─── 業務帳號管理（開發者） ───
+    function toggleDevPanel(force) {
+        const panel = document.getElementById('devPanel');
+        const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+        panel.classList.toggle('open', open && isDev());
+        if (open && isDev()) { renderAgentList(); panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+
+    function buildRegionDatalist() {
+        const names = COUNTY_ORDER.map(c => c.replace(/[市縣]$/, ''));
+        salesAgents.forEach(a => { const r = normRegion(a.region); if (r && !names.includes(r)) names.push(r); });
+        document.getElementById('regionList').innerHTML = names.map(n => `<option value="${escapeAttr(n)}">`).join('');
+    }
+
+    function renderAgentList() {
+        const box = document.getElementById('agentList');
+        if (!box || !isDev()) return;
+        document.getElementById('devMissing').hidden = agentsState !== 'missing';
+        document.getElementById('btnAddAgent').disabled = agentsState !== 'ok';
+        if (agentsState === 'error') { box.innerHTML = '<div class="empty-state">業務帳號讀取失敗，請按「🔄 重新整理」再試。</div>'; return; }
+        if (agentsState !== 'ok') { box.innerHTML = ''; return; }
+        if (salesAgents.length === 0) { box.innerHTML = '<div class="empty-state">還沒有任何業務帳號，請從上方新增。</div>'; return; }
+        const sorted = [...salesAgents].sort((a, b) =>
+            normRegion(a.region).localeCompare(normRegion(b.region), 'zh-Hant') || a.name.localeCompare(b.name, 'zh-Hant'));
+        box.innerHTML = sorted.map(a => {
+            const cnt = allListings.filter(x => normName(x.owner_name) === normName(a.name)).length;
+            const id = escapeAttr(a.id);
+            return `<div class="agent-row">
+                <div class="agent-info"><b>${escapeHtml(normRegion(a.region))}－${escapeHtml(a.name)}</b>
+                    <div class="meta">📞 ${escapeHtml(a.contact || '（未填）')}｜負責 ${cnt} 筆物件</div></div>
+                <div class="card-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="editAgentContact('${id}')">✏️ 改聯繫方式</button>
+                    <button type="button" class="btn btn-gold btn-sm" onclick="resetAgentPw('${id}')">🔑 重設密碼</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteAgent('${id}')">🗑️ 刪除</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    async function checkNewPassword(pw, exceptId) {
+        if (pw.length < 4) return '專屬密碼至少要 4 碼';
+        const h = await sha256Hex(pw);
+        if (h === AGENT_PW_HASH || h === DEV_PW_HASH) return '專屬密碼不能和共用業務密碼或開發者密碼相同';
+        if (salesAgents.some(a => a.pw_hash === h && a.id !== exceptId)) return '這組密碼已經有其他業務在用，請換一組';
+        return '';
+    }
+
+    async function addAgent(e) {
+        e.preventDefault();
+        if (!isDev() || !sb || agentsState !== 'ok') return;
+        const region = normRegion(document.getElementById('aRegion').value);
+        const name = document.getElementById('aName').value.trim();
+        const contact = document.getElementById('aContact').value.trim();
+        const pw = document.getElementById('aPw').value.trim();
+        if (!region || !name || !contact || !pw) { alert('地區、業務全名、聯繫方式、專屬密碼都要填'); return; }
+        if (agentByName(name)) { alert(`已經有「${name}」這位業務了（姓名用來綁定物件，不能重複）。同名請加註，例如「${name}B」。`); return; }
+        const pwErr = await checkNewPassword(pw, null);
+        if (pwErr) { alert(pwErr); return; }
+        const btn = document.getElementById('btnAddAgent');
+        btn.disabled = true;
+        const { error } = await sb.from(AGENTS_TABLE).insert([{ region, name, contact, pw_hash: await sha256Hex(pw) }]);
+        btn.disabled = false;
+        if (error) {
+            alert(/duplicate|unique|23505/i.test(`${error.code} ${error.message}`) ? '姓名或密碼和現有業務重複，請換一組' : '新增失敗：' + error.message);
+            return;
+        }
+        document.getElementById('agentForm').reset();
+        await loadAgents();
+        renderListings();
+        showToast(`✅ 已新增 ${region}－${name}，請把專屬密碼交給本人`);
+    }
+
+    async function editAgentContact(id) {
+        const a = salesAgents.find(x => x.id === id);
+        if (!a || !isDev()) return;
+        const v = prompt(`修改「${a.name}」的聯繫方式（物件卡片與租客看到的都會一起更新）`, a.contact || '');
+        if (v === null) return;
+        const contact = v.trim();
+        if (!contact) { alert('聯繫方式不能空白'); return; }
+        const { error } = await sb.from(AGENTS_TABLE).update({ contact }).eq('id', id);
+        if (error) { alert('更新失敗：' + error.message); return; }
+        // 同步更新此業務負責物件的聯繫文字（刪帳號後仍保留最後聯繫方式）
+        await sb.from(TABLE_NAME).update({ contact: `${a.name} ${contact}` }).eq('owner_name', a.name);
+        await loadAgents();
+        await loadListings();
+        showToast('✅ 聯繫方式已更新');
+    }
+
+    async function resetAgentPw(id) {
+        const a = salesAgents.find(x => x.id === id);
+        if (!a || !isDev()) return;
+        const v = prompt(`輸入「${a.name}」的新專屬密碼（舊密碼會立即失效）`, '');
+        if (v === null) return;
+        const pw = v.trim();
+        const pwErr = await checkNewPassword(pw, id);
+        if (pwErr) { alert(pwErr); return; }
+        const { error } = await sb.from(AGENTS_TABLE).update({ pw_hash: await sha256Hex(pw) }).eq('id', id);
+        if (error) { alert('更新失敗：' + error.message); return; }
+        await loadAgents();
+        showToast(`🔑 已重設 ${a.name} 的專屬密碼`);
+    }
+
+    async function deleteAgent(id) {
+        const a = salesAgents.find(x => x.id === id);
+        if (!a || !isDev()) return;
+        const cnt = allListings.filter(x => normName(x.owner_name) === normName(a.name)).length;
+        if (!confirm(`確定刪除業務帳號「${normRegion(a.region)}－${a.name}」？\n\n・他的專屬密碼與租客登入（地區＋姓名）會立即失效\n・他負責的 ${cnt} 筆物件不會刪除，負責人名字保留，之後只有開發者能編輯（可再指派給別人）`)) return;
+        const { error } = await sb.from(AGENTS_TABLE).delete().eq('id', id);
+        if (error) { alert('刪除失敗：' + error.message); return; }
+        await loadAgents();
+        renderListings();
+        showToast(`🗑️ 已刪除 ${a.name} 的帳號`);
+    }
+
     initRoleGate();
 
     function escapeHtml(str) {
@@ -2025,9 +2545,18 @@ notify pgrst, 'reload schema';`;
         }
     });
 
-    window.onload = function () {
+    async function reloadAll() {
+        if (!sb) return;
+        await loadAgents();
+        await loadListings();
+        syncSession();
+    }
+
+    window.onload = async function () {
         if (initSupabase()) {
-            loadListings();
+            await loadAgents();
+            await loadListings();
+            syncSession();
         }
     };
 </script>
