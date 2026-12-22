@@ -3173,12 +3173,29 @@ notify pgrst, 'reload schema';`;
         return ok;
     }
 
+    // 外部連結帶 ?region=地區&agent=業務全名 時，自動選「租客看屋」並進入；已登入的業務不受影響
+    const tenantLink = (() => {
+        const q = new URLSearchParams(location.search);
+        const region = (q.get('region') || '').trim().slice(0, 10);
+        const agent = (q.get('agent') || '').trim().slice(0, 20);
+        return region && agent ? { region, agent } : null;
+    })();
+    function fillTenantLink() {
+        if (!tenantLink || isAgent()) return false;
+        setGateTab('tenant');
+        document.getElementById('gRegion').value = tenantLink.region;
+        document.getElementById('gRef').value = tenantLink.agent;
+        return true;
+    }
+
     initRoleGate();
+    fillTenantLink();
 
     window.onload = async function () {
         syncAllSegThumbs(true);
         if (initSupabase()) {
             await loadAgents();
+            if (fillTenantLink()) await gateTenantSubmit(new Event('submit'));
             await loadListings();
             syncSession();
         }
