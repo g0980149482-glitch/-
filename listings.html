@@ -159,7 +159,7 @@
 
         /* 細緻容量條 */
         .storage-mini {
-            display: inline-flex; align-items: center; gap: 10px;
+            display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
             font-size: 11.5px; font-weight: 600; color: var(--muted);
             font-variant-numeric: tabular-nums;
         }
@@ -255,6 +255,7 @@
             .cat-seg { flex: none; }
             .search-wrap { flex: 1; }
         }
+        .view-seg { grid-template-columns: 1fr 1fr; }
         .cat-seg { grid-template-columns: repeat(3, auto); }
         @media (max-width: 759px) {
             .cat-seg { grid-template-columns: repeat(3, 1fr); }
@@ -420,6 +421,37 @@
         .cond-tag.yes { background: var(--green-soft); color: var(--green); }
         .cond-tag.maybe { background: var(--gold-soft); color: var(--gold-text); }
 
+        /* 規格表與設備 */
+        .spec-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 0;
+            padding: 10px 12px; background: var(--card2); border-radius: 12px;
+        }
+        .spec-grid > div { min-width: 0; display: flex; gap: 7px; font-size: 12.5px; line-height: 1.5; }
+        .spec-grid dt { flex: none; color: var(--muted); font-weight: 600; }
+        .spec-grid dd { margin: 0; color: var(--text); font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .spec-grid .wide { grid-column: 1 / -1; }
+
+        /* 收藏與暫停 */
+        .fav-btn {
+            position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; border: 0;
+            background: rgba(0,0,0,.52); color: #fff; cursor: pointer; padding: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            transition: transform 130ms var(--ease-out), color 150ms ease;
+        }
+        .fav-btn .ic { width: 20px; height: 20px; }
+        .fav-btn:active { transform: scale(0.9); }
+        .fav-btn.on { color: #ff5a6e; }
+        .fav-btn.on .ic { fill: currentColor; }
+        .fav-count { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--red); font-variant-numeric: tabular-nums; }
+        .fav-count .ic { fill: currentColor; }
+        .media-badge-paused {
+            position: absolute; left: 10px; bottom: 10px; background: rgba(60,60,67,.92); color: #fff;
+            padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+        }
+        .listing-card.is-paused .card-media img { filter: grayscale(1); opacity: .6; }
+        .viewer-stats { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text2); }
+
         /* 內文 + 法定底部文字（單一平靜容器，長文自動摺疊） */
         .card-details {
             background: var(--card2); border-radius: 12px;
@@ -550,6 +582,16 @@
         .field label .req { color: var(--red); }
         .area-hint { margin-top: 5px; font-size: 11.5px; font-weight: 700; color: var(--green); }
         .area-hint.bad { color: var(--gold-text); }
+
+        /* 格局與設備 */
+        .layout-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .field .layout-cell { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; color: var(--text); }
+        .layout-cell .input { padding: 8px 4px; text-align: center; min-width: 0; }
+        .layout-cell span { flex: none; }
+        .equip-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+        .equip-add { display: flex; gap: 6px; margin-top: 8px; }
+        .equip-add .btn { flex: none; min-height: 38px; }
+        .deposit-box { min-height: 38px; display: flex; align-items: center; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 
         /* 車位複選 */
         .park-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -825,6 +867,7 @@
         <div class="storage-mini agent-only" id="storageMini">
             <div class="storage-track"><div class="storage-fill" id="storageFill"></div></div>
             <span id="storageText">讀取中…</span>
+            <span class="viewer-stats" id="viewerStats" hidden><span class="status-dot"></span><span id="viewerStatsText"></span></span>
         </div>
     </header>
 
@@ -991,6 +1034,11 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
     <!-- 篩選列 -->
     <section class="filter-bar" aria-label="篩選條件">
+        <div class="seg-track view-seg" id="viewSeg" role="tablist" aria-label="檢視範圍" hidden>
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" class="seg-btn on" data-view="all" onclick="setViewMode('all')">全部物件</button>
+            <button type="button" class="seg-btn" data-view="own" onclick="setViewMode('own')"><span id="viewOwnLabel">我的物件</span> <span class="seg-cnt" id="cntOwn">0</span></button>
+        </div>
         <div class="filter-top">
             <div class="seg-track cat-seg" id="catSeg" role="tablist" aria-label="宅別篩選">
                 <span class="seg-thumb" aria-hidden="true"></span>
@@ -1024,13 +1072,9 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 <option value="">全部房型</option>
                 <option value="獨立套房">獨立套房</option>
                 <option value="分租套房">分租套房</option>
-                <option value="雅房">雅房</option>
-                <option value="1房1廳">1房1廳</option>
-                <option value="2房">2房</option>
-                <option value="3房">3房</option>
-                <option value="4房以上">4房以上</option>
+                <option value="分層出租">分層出租</option>
                 <option value="整層住家">整層住家</option>
-                <option value="透天">透天</option>
+                <option value="透天厝">透天厝</option>
             </select>
             <select id="fMaxRent" class="select" onchange="renderListings()" aria-label="租金上限">
                 <option value="">不限租金</option>
@@ -1052,9 +1096,9 @@ create policy "Public delete listing photos" on storage.objects for delete using
             <button type="button" class="pill-check" data-pill="pet" onclick="togglePill(this, 'pet')">可寵</button>
             <button type="button" class="pill-check" data-pill="parking" onclick="togglePill(this, 'parking')">有車位</button>
             <button type="button" class="pill-check" data-pill="altar" onclick="togglePill(this, 'altar')">可神明</button>
-            <button type="button" class="pill-check" data-pill="household" onclick="togglePill(this, 'household')">可入戶籍</button>
             <button type="button" class="pill-check" data-pill="cooking" onclick="togglePill(this, 'cooking')">可開火</button>
             <button type="button" class="pill-check agent-only" id="pillStale" data-pill="stale" onclick="togglePill(this, 'stale')" hidden>逾14天 (<span id="cntStale">0</span>)</button>
+            <button type="button" class="pill-check agent-only" id="pillPaused" data-pill="paused" onclick="togglePill(this, 'paused')" hidden>暫停中 (<span id="cntPaused">0</span>)</button>
             <button type="button" class="btn btn-text btn-sm" id="btnResetFilters" style="margin-left:auto;" onclick="resetFilters()" hidden>重設</button>
         </div>
     </section>
@@ -1090,6 +1134,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
         <form id="listingForm" class="modal-form" onsubmit="submitListing(event)">
             <div class="modal-body">
                 <input type="hidden" id="editId">
+                <div class="notice-bar notice-warn" id="formSchemaNote" style="margin:0;">資料庫尚未升級，格局、坪數、設備等新欄位暫時存不進去，請先通知開發者</div>
 
                 <div class="form-grid-2">
                     <div class="field">
@@ -1103,16 +1148,24 @@ create policy "Public delete listing photos" on storage.objects for delete using
                     <div class="field">
                         <label for="mRoomType">房型 <span class="req">*</span></label>
                         <select id="mRoomType" class="select" required>
+                            <option value="">請選擇</option>
                             <option value="獨立套房">獨立套房</option>
                             <option value="分租套房">分租套房</option>
-                            <option value="雅房">雅房</option>
-                            <option value="1房1廳">1房1廳</option>
-                            <option value="2房">2房</option>
-                            <option value="3房">3房</option>
-                            <option value="4房以上">4房以上</option>
+                            <option value="分層出租">分層出租</option>
                             <option value="整層住家">整層住家</option>
-                            <option value="透天">透天</option>
+                            <option value="透天厝">透天厝</option>
                         </select>
+                        <div class="area-hint bad" id="mRoomHint"></div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>格局</label>
+                    <div class="layout-row">
+                        <label class="layout-cell"><input type="number" id="mLayRoom" class="input" inputmode="numeric" min="0" max="99" step="1"><span>房</span></label>
+                        <label class="layout-cell"><input type="number" id="mLayHall" class="input" inputmode="numeric" min="0" max="99" step="1"><span>廳</span></label>
+                        <label class="layout-cell"><input type="number" id="mLayBath" class="input" inputmode="decimal" min="0" max="99" step="0.5"><span>衛</span></label>
+                        <label class="layout-cell"><input type="number" id="mLayBalcony" class="input" inputmode="numeric" min="0" max="99" step="1"><span>陽台</span></label>
                     </div>
                 </div>
 
@@ -1125,11 +1178,54 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 <div class="form-grid-2">
                     <div class="field">
                         <label for="mRent">月租金（元）<span class="req">*</span></label>
-                        <input type="number" id="mRent" class="input tabular" inputmode="numeric" min="0" step="100" placeholder="16500" required>
+                        <input type="number" id="mRent" class="input tabular" inputmode="numeric" min="0" step="1" placeholder="16500" required oninput="updateDepositHint()">
                     </div>
                     <div class="field">
                         <label for="mManagementFee">管理費</label>
                         <input type="text" id="mManagementFee" class="input" placeholder="1500、含管理費、無">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label>押金</label>
+                        <div class="deposit-box" id="mDeposit"></div>
+                    </div>
+                    <div class="field">
+                        <label for="mMinLease">最短租期</label>
+                        <input type="text" id="mMinLease" class="input" maxlength="30" placeholder="例：1 年">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="mPing">坪數</label>
+                        <input type="number" id="mPing" class="input tabular" inputmode="decimal" min="0" step="any" placeholder="18">
+                    </div>
+                    <div class="field">
+                        <label for="mFloor">樓層</label>
+                        <input type="text" id="mFloor" class="input" maxlength="30" placeholder="例：3樓／共7樓">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="mWaterSel">水費計算</label>
+                        <select id="mWaterSel" class="select" onchange="onUtilityChange('Water')">
+                            <option value="">未填</option>
+                            <option value="台水自行繳納">台水自行繳納</option>
+                            <option value="__custom">自行填寫</option>
+                        </select>
+                        <input type="text" id="mWaterText" class="input" style="margin-top:6px;" maxlength="60" placeholder="例：每月 200 元" aria-label="水費計算方式" hidden>
+                    </div>
+                    <div class="field">
+                        <label for="mPowerSel">電費計算</label>
+                        <select id="mPowerSel" class="select" onchange="onUtilityChange('Power')">
+                            <option value="">未填</option>
+                            <option value="台電自行繳納">台電自行繳納</option>
+                            <option value="__custom">自行填寫</option>
+                        </select>
+                        <input type="text" id="mPowerText" class="input" style="margin-top:6px;" maxlength="60" placeholder="例：每度 5 元" aria-label="電費計算方式" hidden>
                     </div>
                 </div>
 
@@ -1154,11 +1250,11 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
                 <div class="form-grid-2">
                     <div class="field">
-                        <label for="mHousehold">入戶籍 <span class="req">*</span></label>
-                        <select id="mHousehold" class="select" required>
-                            <option value="可入戶籍">可入戶籍</option>
-                            <option value="不可入戶籍">不可入戶籍</option>
-                            <option value="可議">可議</option>
+                        <label for="mElevator">是否有電梯</label>
+                        <select id="mElevator" class="select">
+                            <option value="">未填</option>
+                            <option value="是">是</option>
+                            <option value="否">否</option>
                         </select>
                     </div>
                     <div class="field">
@@ -1185,6 +1281,15 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 <div class="field parking-fee-box" id="parkingFeeWrap" style="display:none;">
                     <label for="mParkingFee">車位租金</label>
                     <input type="text" id="mParkingFee" class="input" placeholder="例：2500 或「含在租金內」">
+                </div>
+
+                <div class="field">
+                    <label>設備（可複選）</label>
+                    <div class="equip-opts" id="mEquipOpts"></div>
+                    <div class="equip-add">
+                        <input type="text" id="mEquipNew" class="input" maxlength="20" placeholder="其他設備" aria-label="其他設備" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addCustomEquip();}">
+                        <button type="button" class="btn btn-ghost" onclick="addCustomEquip()">新增</button>
+                    </div>
                 </div>
 
                 <div class="owner-box">
@@ -1233,7 +1338,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
 
                 <div class="field">
                     <label for="mDetails">詳細資訊</label>
-                    <textarea id="mDetails" class="textarea" placeholder="坪數、樓層、電梯、水電計費、設備等"></textarea>
+                    <textarea id="mDetails" class="textarea" placeholder="其他補充說明"></textarea>
                 </div>
 
                 <div class="field">
@@ -1332,7 +1437,12 @@ create policy "Public delete listing photos" on storage.objects for delete using
     const DEV_PW_HASH = 'f79b8977720743f5e7c8b5b2e3813a8a4cc9aacd97eb20fcf41a7169e66ec1b9';
     const DUAL_CATEGORY = '可一般可社宅';
     const PARKING_OPTIONS = ['汽車位（平面式）', '汽車位（機械式）', '機車位', '車位另租'];
-    const NEW_COLUMNS = ['management_fee', 'parking_fee', 'rental_manager_license', 'sales_agent_license', 'owner_name'];
+    const NEW_COLUMNS = ['management_fee', 'parking_fee', 'rental_manager_license', 'sales_agent_license', 'owner_name',
+        'is_paused', 'layout', 'area_ping', 'floor_info', 'elevator', 'water_fee', 'electric_fee', 'min_lease', 'equipment'];
+    const ROOM_TYPES = ['獨立套房', '分租套房', '分層出租', '整層住家', '透天厝'];
+    const EQUIP_OPTIONS = ['冷氣', '冰箱', '熱水器', '洗衣機', '電視', '天然瓦斯', '網路', '第四台', '陽台', '床', '沙發'];
+    const DEPOSIT_MONTHS = 2;
+    const HEARTBEAT_MS = 45000; // 租客回報在線、業務更新統計的間隔
 
     const MIGRATION_SQL = `-- 1) 招租案件表補新欄位
 alter table public.rental_listings
@@ -1382,7 +1492,65 @@ create policy "Allow public update" on public.sales_agents for update using (tru
 create policy "Allow public delete" on public.sales_agents for delete using (true);
 grant select, insert, update, delete on public.sales_agents to anon, authenticated;
 
+-- 3) 物件新欄位：暫停招租、格局、坪數、樓層、電梯、水電、租期、設備
+alter table public.rental_listings
+  add column if not exists is_paused boolean not null default false,
+  add column if not exists layout text not null default '',
+  add column if not exists area_ping text not null default '',
+  add column if not exists floor_info text not null default '',
+  add column if not exists elevator text not null default '',
+  add column if not exists water_fee text not null default '',
+  add column if not exists electric_fee text not null default '',
+  add column if not exists min_lease text not null default '',
+  add column if not exists equipment text not null default '';
+
+-- 4) 觀看人數與收藏數（訪客只存隨機代號；兩張表不開放直接讀寫，只能透過下面的函式）
+create table if not exists public.listing_visitors (
+  visitor_id uuid primary key,
+  first_seen timestamptz not null default now(),
+  last_seen timestamptz not null default now()
+);
+create table if not exists public.listing_favorites (
+  listing_id uuid not null references public.rental_listings(id) on delete cascade,
+  visitor_id uuid not null,
+  created_at timestamptz not null default now(),
+  primary key (listing_id, visitor_id)
+);
+alter table public.listing_visitors enable row level security;
+alter table public.listing_favorites enable row level security;
+
+create or replace function public.track_visit(p_visitor uuid)
+returns void language sql security definer set search_path = '' as $$
+  insert into public.listing_visitors (visitor_id) values (p_visitor)
+  on conflict (visitor_id) do update set last_seen = now();
+$$;
+
+create or replace function public.sync_favorites(p_visitor uuid, p_listings uuid[])
+returns void language sql security definer set search_path = '' as $$
+  delete from public.listing_favorites
+  where visitor_id = p_visitor and not (listing_id = any(p_listings));
+  insert into public.listing_favorites (listing_id, visitor_id)
+  select id, p_visitor from public.rental_listings where id = any(p_listings)
+  on conflict do nothing;
+$$;
+
+create or replace function public.listing_stats()
+returns json language sql stable security definer set search_path = '' as $$
+  select json_build_object(
+    'online', (select count(*) from public.listing_visitors where last_seen > now() - interval '100 seconds'),
+    'total', (select count(*) from public.listing_visitors),
+    'favorites', (select coalesce(json_object_agg(listing_id, cnt), '{}'::json)
+      from (select listing_id, count(*) as cnt from public.listing_favorites group by listing_id) f)
+  );
+$$;
+
+grant execute on function public.track_visit(uuid) to anon, authenticated;
+grant execute on function public.sync_favorites(uuid, uuid[]) to anon, authenticated;
+grant execute on function public.listing_stats() to anon, authenticated;
+
 notify pgrst, 'reload schema';`;
+    // 首次建表語法後面接上同一份升級語法，避免兩處內容不一致
+    document.getElementById('sqlSnippet').textContent += '\n\n' + MIGRATION_SQL;
 
     // 全台縣市與鄉鎮市區
     const TW_AREAS = {
@@ -1419,6 +1587,9 @@ notify pgrst, 'reload schema';`;
         edit: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
         trash: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
         refresh: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+        pause: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',
+        play: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></svg>',
+        heart: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>',
         phone: '<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92Z"/></svg>'
     };
 
@@ -1430,8 +1601,14 @@ notify pgrst, 'reload schema';`;
     let agentsMissingLicCols = false;
     let listingsMissingCols = [];
     let currentCat = 'all';
-    const pillState = { pet: false, parking: false, altar: false, household: false, cooking: false, stale: false };
+    const pillState = { pet: false, parking: false, altar: false, cooking: false, stale: false, paused: false };
+    let viewMode = 'all'; // all | own（業務＝我的物件，租客＝我的最愛）
+    let siteStats = null; // { online, total, favorites }
+    let statsState = 'unknown'; // ok | missing | error | unknown
     const expandedDetails = new Set();
+    const favorites = new Set((() => {
+        try { const a = JSON.parse(localStorage.getItem('xf_favorites') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    })());
 
     let photoItems = [];
     let removedPhotoPaths = [];
@@ -1462,6 +1639,7 @@ notify pgrst, 'reload schema';`;
     function syncAllSegThumbs(instant = false) {
         updateSegThumb('gateSeg', instant);
         updateSegThumb('catSeg', instant);
+        updateSegThumb('viewSeg', instant);
     }
 
     // ─── Supabase 初始化 ───
@@ -1575,24 +1753,54 @@ notify pgrst, 'reload schema';`;
             listingsMissingCols = NEW_COLUMNS.filter(c => !(c in allListings[0]));
         }
         refreshSchemaBanner();
-        updateStatsAndStorage();
-        buildRegionOptions();
         renderAgentList();
-        renderListings();
+        refreshViews();
         return true;
     }
 
+    // 暫停招租的物件只有開發者與負責業務看得到
+    function canView(item) { return !item.is_paused || canEdit(item); }
+    function isOwn(item) {
+        if (getRole() === 'tenant') return favorites.has(item.id);
+        const me = getMe();
+        return isEditor() && !!me.name && normName(item.owner_name) === normName(me.name);
+    }
+    function baseListings() {
+        return allListings.filter(x => canView(x) && (viewMode === 'all' || isOwn(x)));
+    }
+    function refreshViews() {
+        updateStatsAndStorage();
+        buildRegionOptions();
+        renderListings();
+    }
+    function setViewMode(mode) {
+        viewMode = mode;
+        document.querySelectorAll('#viewSeg .seg-btn').forEach(b => b.classList.toggle('on', b.dataset.view === mode));
+        updateSegThumb('viewSeg');
+        refreshViews();
+    }
+
     function isListingStale(item) {
+        if (item.is_paused) return false;
         const ts = new Date(item.updated_at || item.created_at).getTime();
         if (!ts) return false;
         return Math.floor((Date.now() - ts) / 86400000) > STALE_DAYS;
     }
 
     function updateStatsAndStorage() {
-        const total = allListings.length;
-        const social = allListings.filter(x => catMatches(x.category, '社宅')).length;
-        const normal = allListings.filter(x => catMatches(x.category, '一般宅')).length;
-        const staleCount = allListings.filter(isListingStale).length;
+        const base = baseListings();
+        const total = base.length;
+        const social = base.filter(x => catMatches(x.category, '社宅')).length;
+        const normal = base.filter(x => catMatches(x.category, '一般宅')).length;
+        const staleCount = base.filter(isListingStale).length;
+        const pausedCount = base.filter(x => x.is_paused).length;
+        document.getElementById('cntPaused').textContent = pausedCount;
+        document.getElementById('pillPaused').hidden = pausedCount === 0;
+        if (pausedCount === 0 && pillState.paused) {
+            pillState.paused = false;
+            document.getElementById('pillPaused').classList.remove('warn-on');
+        }
+        updateOwnCount();
 
         document.getElementById('cntAll').textContent = total;
         document.getElementById('cntSocial').textContent = social;
@@ -1632,6 +1840,9 @@ notify pgrst, 'reload schema';`;
 
         requestAnimationFrame(() => updateSegThumb('catSeg'));
     }
+    function updateOwnCount() {
+        document.getElementById('cntOwn').textContent = allListings.filter(x => canView(x) && isOwn(x)).length;
+    }
 
     // ─── 篩選控制 ───
     function setCatFilter(cat, el) {
@@ -1657,7 +1868,7 @@ notify pgrst, 'reload schema';`;
 
     function togglePill(el, key) {
         pillState[key] = !pillState[key];
-        const cls = key === 'stale' ? 'warn-on' : 'on';
+        const cls = key === 'stale' || key === 'paused' ? 'warn-on' : 'on';
         el.classList.toggle(cls, pillState[key]);
         renderListings();
     }
@@ -1706,24 +1917,26 @@ notify pgrst, 'reload schema';`;
 
         document.getElementById('btnResetFilters').hidden = !hasActiveFilters();
 
-        let list = allListings.filter(item => {
+        const base = baseListings();
+        let list = base.filter(item => {
             if (currentCat !== 'all' && !catMatches(item.category, currentCat)) return false;
             const area = item.__area || parseArea(item.address);
             if (county === '__none' && area.county) return false;
             if (county && county !== '__none' && area.county !== county) return false;
             if (town && area.town !== town) return false;
-            if (room && item.room_type !== room) return false;
+            if (room && roomTypeLabel(item.room_type) !== room) return false;
             if (maxRent && Number(item.rent) > maxRent) return false;
             if (pillState.pet && item.allow_pet === '不可寵') return false;
             if (pillState.parking && !hasParking(item.parking)) return false;
             if (pillState.altar && item.allow_altar === '不可神明') return false;
-            if (pillState.household && item.allow_household === '不可入戶籍') return false;
             if (pillState.cooking && item.allow_cooking === '不可開火') return false;
             if (pillState.stale && (!isAgent() || !isListingStale(item))) return false;
+            if (pillState.paused && !item.is_paused) return false;
             if (kw) {
                 const hay = [
-                    item.address, item.details, item.contact, item.owner_name, item.room_type, item.category,
-                    item.management_fee, item.parking_fee, item.rental_manager_license, item.sales_agent_license
+                    displayAddress(item), item.details, roomTypeLabel(item.room_type), item.category,
+                    item.layout, item.floor_info, item.equipment, item.management_fee, item.parking_fee,
+                    ...(isAgent() ? [item.contact, item.owner_name, item.rental_manager_license, item.sales_agent_license] : [])
                 ].join(' ').toLowerCase();
                 if (!hay.includes(kw)) return false;
             }
@@ -1737,19 +1950,21 @@ notify pgrst, 'reload schema';`;
         });
 
         const meta = document.getElementById('resultMeta');
-        if (allListings.length > 0 && hasActiveFilters()) {
+        if (base.length > 0 && hasActiveFilters()) {
             meta.hidden = false;
-            document.getElementById('resultCountText').textContent = `符合 ${list.length} / ${allListings.length} 筆`;
+            document.getElementById('resultCountText').textContent = `符合 ${list.length} / ${base.length} 筆`;
         } else {
             meta.hidden = true;
         }
 
         const container = document.getElementById('listingsContainer');
         if (list.length === 0) {
-            const msg = allListings.length === 0
+            const msg = base.length === 0 && viewMode === 'own'
+                ? (isEditor() ? '你還沒有物件，點上方「上架案件」發布' : '還沒有收藏，點物件照片右上角的愛心加入最愛')
+                : base.length === 0
                 ? (canAdd() ? '尚無案件，點上方「上架案件」發布第一筆' : '目前沒有招租物件')
                 : '沒有符合條件的案件';
-            const btn = allListings.length > 0 && hasActiveFilters()
+            const btn = base.length > 0 && hasActiveFilters()
                 ? `<div style="margin-top:12px;"><button type="button" class="btn btn-ghost btn-sm" onclick="resetFilters()">重設篩選</button></div>`
                 : '';
             container.innerHTML = `<div class="empty-state">${msg}${btn}</div>`;
@@ -1768,6 +1983,112 @@ notify pgrst, 'reload schema';`;
     // 宅別：「可一般可社宅」同時符合社宅與一般宅篩選
     function catMatches(category, tab) {
         return category === tab || category === DUAL_CATEGORY;
+    }
+
+    // 房型：舊資料「透天」視同「透天厝」，其他舊分類（雅房、2房…）照原文顯示，編輯時需重選
+    function roomTypeLabel(v) { return v === '透天' ? '透天厝' : String(v ?? ''); }
+
+    // 格局：存成「2房1廳1衛1陽台」，顯示時略過 0
+    const LAYOUT_FIELDS = [['mLayRoom', '房'], ['mLayHall', '廳'], ['mLayBath', '衛'], ['mLayBalcony', '陽台']];
+    function readLayout() {
+        return LAYOUT_FIELDS.map(([id, u]) => {
+            const v = document.getElementById(id).value.trim();
+            return v === '' ? '' : `${Number(v)}${u}`;
+        }).join('');
+    }
+    function fillLayout(str) {
+        LAYOUT_FIELDS.forEach(([id, u]) => {
+            const m = String(str ?? '').match(new RegExp(`(\\d+(?:\\.\\d+)?)${u}`));
+            document.getElementById(id).value = m ? m[1] : '';
+        });
+    }
+    function layoutLabel(str) {
+        return (String(str ?? '').match(/\d+(?:\.\d+)?(?:房|廳|衛|陽台)/g) || []).filter(x => parseFloat(x) > 0).join('');
+    }
+
+    // 租客看到的地址：保留到路段或巷，弄、號、樓以後拿掉
+    function maskAddress(addr) {
+        const s = String(addr ?? '').trim();
+        const num = '[0-9０-９一二三四五六七八九十百零〇]';
+        const cuts = [
+            new RegExp(`(?:臨|${num})(?:${num}|[之\\-－–~～、,，.\\s])*[弄號号]`),
+            new RegExp(`(?:地下)?(?:${num})+\\s*(?:樓|F|f)`)
+        ].map(re => s.search(re)).filter(i => i >= 0);
+        // 沒寫「號」的門牌，例如「大明路64-3」
+        const bare = /(路|街|大道|段|巷)\s*[0-9０-９](?![0-9０-９之\-－\s]*[巷段])/.exec(s);
+        if (bare) cuts.push(bare.index + bare[1].length);
+        const out = (cuts.length ? s.slice(0, Math.min(...cuts)) : s).replace(/[\s、,，\-－(（]+$/, '');
+        if (out) return out;
+        const a = parseArea(s);
+        return a.county + a.town || '詳細地址請洽業務';
+    }
+    function displayAddress(item) { return isAgent() ? String(item.address ?? '') : maskAddress(item.address); }
+
+    function depositText(rent) {
+        const n = Number(rent) || 0;
+        return n > 0 ? `二個月租金（${(n * DEPOSIT_MONTHS).toLocaleString()} 元）` : '二個月租金';
+    }
+    function updateDepositHint() {
+        document.getElementById('mDeposit').textContent = depositText(document.getElementById('mRent').value);
+    }
+
+    function onUtilityChange(kind) {
+        const custom = document.getElementById(`m${kind}Sel`).value === '__custom';
+        const inp = document.getElementById(`m${kind}Text`);
+        inp.hidden = !custom;
+        if (!custom) inp.value = '';
+    }
+    function fillUtility(kind, val) {
+        const sel = document.getElementById(`m${kind}Sel`);
+        const v = String(val ?? '').trim();
+        sel.value = !v ? '' : [...sel.options].some(o => o.value === v) ? v : '__custom';
+        onUtilityChange(kind);
+        if (sel.value === '__custom') document.getElementById(`m${kind}Text`).value = v;
+    }
+    function readUtility(kind) {
+        const v = document.getElementById(`m${kind}Sel`).value;
+        return v === '__custom' ? document.getElementById(`m${kind}Text`).value.trim() : v;
+    }
+
+    function splitList(str) { return String(str ?? '').split(/[、,，]/).map(x => x.trim()).filter(Boolean); }
+    function equipOptHtml(name, checked) {
+        return `<label class="park-opt"><input type="checkbox" name="mEquip" value="${escapeAttr(name)}" ${checked ? 'checked' : ''}>${escapeHtml(name)}</label>`;
+    }
+    function fillEquip(str) {
+        const picked = splitList(str);
+        const names = [...EQUIP_OPTIONS, ...picked.filter((x, i) => !EQUIP_OPTIONS.includes(x) && picked.indexOf(x) === i)];
+        document.getElementById('mEquipOpts').innerHTML = names.map(n => equipOptHtml(n, picked.includes(n))).join('');
+        document.getElementById('mEquipNew').value = '';
+    }
+    function addCustomEquip() {
+        const inp = document.getElementById('mEquipNew');
+        const box = document.getElementById('mEquipOpts');
+        splitList(inp.value).forEach(name => {
+            const exist = [...box.querySelectorAll('input')].find(x => x.value === name);
+            if (exist) exist.checked = true;
+            else box.insertAdjacentHTML('beforeend', equipOptHtml(name, true));
+        });
+        inp.value = '';
+    }
+    function readEquip() {
+        addCustomEquip(); // 打了字但沒按「新增」也一併存入
+        return [...document.querySelectorAll('input[name="mEquip"]:checked')].map(x => x.value).join('、');
+    }
+
+    // 物件規格（卡片與文案共用）
+    function listingSpecs(item) {
+        const ping = String(item.area_ping ?? '').trim();
+        return [
+            ['格局', layoutLabel(item.layout)],
+            ['坪數', ping ? `${ping} 坪` : ''],
+            ['樓層', item.floor_info],
+            ['電梯', item.elevator === '是' ? '有' : item.elevator === '否' ? '無' : ''],
+            ['水費', item.water_fee],
+            ['電費', item.electric_fee],
+            ['租期', item.min_lease ? `最短 ${item.min_lease}` : ''],
+            ['押金', depositText(item.rent)],
+            ['設備', item.equipment]
+        ].filter(x => String(x[1] ?? '').trim());
     }
 
     // 車位複選
@@ -1945,13 +2266,16 @@ notify pgrst, 'reload schema';`;
         const parkFeeLabel = hasParking(item.parking) ? formatFeeLabel(item.parking_fee) : '';
         const editable = canEdit(item);
         const autoFooter = buildAutoFooter(item);
+        const address = displayAddress(item);
+        const isFav = favorites.has(item.id);
+        const legacyRoom = editable && !ROOM_TYPES.includes(roomTypeLabel(item.room_type));
 
         const rawDetails = String(item.details || '').trim();
         const needsClamp = rawDetails && (rawDetails.split('\n').length > 4 || rawDetails.length > 160);
         const isExpanded = expandedDetails.has(item.id);
 
         const coverHtml = photos.length > 0
-            ? `<img src="${escapeAttr(photos[0].url)}" alt="${escapeAttr(item.address)}" loading="lazy">`
+            ? `<img src="${escapeAttr(photos[0].url)}" alt="${escapeAttr(address)}" loading="lazy">`
             : `<div class="card-media-empty"><svg class="ic" style="width:26px;height:26px;" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-4.5-4.5L7 19"/></svg><span>無照片</span></div>`;
 
         const thumbsHtml = photos.length > 1
@@ -1972,10 +2296,14 @@ notify pgrst, 'reload schema';`;
                         <span class="contact-name">${escapeHtml(ownerLineText(item))}</span>
                         <span class="contact-time">${escapeHtml(timeInfo.label)}</span>
                     </div>
+                    <span class="fav-count" data-fav-count="${safeId}" title="收藏數" ${siteStats ? '' : 'hidden'}>${ICONS.heart}<span>${favCount(item.id)}</span></span>
                     <button type="button" class="btn btn-ghost btn-sm" onclick="copyListingInfo('${safeId}', this)">${ICONS.copy}複製文案</button>
                 </div>
                 ${editable ? `<div class="card-actions">
-                    <button type="button" class="btn btn-green btn-sm" onclick="refreshListingDate('${safeId}')">${ICONS.refresh}仍在租</button>
+                    ${item.is_paused
+                        ? `<button type="button" class="btn btn-green btn-sm" onclick="togglePause('${safeId}')">${ICONS.play}恢復招租</button>`
+                        : `<button type="button" class="btn btn-green btn-sm" onclick="refreshListingDate('${safeId}')">${ICONS.refresh}仍在租</button>
+                    <button type="button" class="btn btn-gold btn-sm" onclick="togglePause('${safeId}')">${ICONS.pause}暫停招租</button>`}
                     <button type="button" class="btn btn-ghost btn-sm" onclick="openListingModal('${safeId}')">${ICONS.edit}編輯</button>
                     <button type="button" class="btn btn-danger btn-sm" onclick="deleteListing('${safeId}')">${ICONS.trash}刪除</button>
                 </div>` : ''}`;
@@ -1992,27 +2320,30 @@ notify pgrst, 'reload schema';`;
         }
 
         return `
-        <article class="listing-card">
+        <article class="listing-card ${item.is_paused ? 'is-paused' : ''}">
             <div class="card-media" onclick="openLightboxFor('${safeId}', 0)">
                 ${coverHtml}
                 <span class="media-badge-cat ${catBadge[0]}">${catBadge[1]}</span>
                 ${timeInfo.stale && isAgent() ? '<span class="media-badge-stale">逾14天</span>' : ''}
+                ${item.is_paused ? '<span class="media-badge-paused">暫停招租（僅負責業務與開發者可見）</span>' : ''}
+                ${isAgent() ? '' : `<button type="button" class="fav-btn ${isFav ? 'on' : ''}" aria-pressed="${isFav}" aria-label="收藏" onclick="toggleFavorite(event, '${safeId}', this)">${ICONS.heart}</button>`}
                 ${photos.length > 0 ? `<span class="media-badge-count">${photos.length} 張</span>` : ''}
             </div>
             ${thumbsHtml}
             <div class="card-body">
                 <div class="card-price-row">
                     <span class="card-rent">$${Number(item.rent).toLocaleString()}<small>/月</small></span>
-                    <span class="meta-chip accent">${escapeHtml(item.room_type)}</span>
+                    <span class="meta-chip accent">${escapeHtml(roomTypeLabel(item.room_type))}${legacyRoom ? '（請重選房型）' : ''}</span>
                     ${mgmtLabel ? `<span class="meta-chip">管理費 ${escapeHtml(mgmtLabel)}</span>` : ''}
                     ${parkFeeLabel ? `<span class="meta-chip">車位 ${escapeHtml(parkFeeLabel)}</span>` : ''}
                 </div>
-                <div class="card-address">${escapeHtml(item.address)}</div>
+                <div class="card-address">${escapeHtml(address)}</div>
+                <dl class="spec-grid">${listingSpecs(item).map(([k, v]) =>
+                    `<div class="${k === '設備' || k === '押金' || String(v).length > 9 ? 'wide' : ''}"><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
                 <div class="cond-tags">
                     <span class="cond-tag ${condClass(item.allow_pet, '不可寵')}">${escapeHtml(item.allow_pet)}</span>
                     <span class="cond-tag ${parkingClass(item.parking)}">${escapeHtml(hasParking(item.parking) ? item.parking : '無車位')}${parkFeeLabel ? `（${escapeHtml(parkFeeLabel)}）` : ''}</span>
                     <span class="cond-tag ${condClass(item.allow_altar, '不可神明')}">${escapeHtml(item.allow_altar)}</span>
-                    <span class="cond-tag ${condClass(item.allow_household, '不可入戶籍')}">${escapeHtml(item.allow_household)}</span>
                     <span class="cond-tag ${condClass(item.allow_cooking, '不可開火')}">${escapeHtml(item.allow_cooking)}</span>
                 </div>
                 <div class="card-details">${detailsHtml}<div class="card-legal-footer ${rawDetails ? 'has-body' : ''}">${escapeHtml(autoFooter)}</div></div>
@@ -2036,7 +2367,18 @@ notify pgrst, 'reload schema';`;
             if (!item || !canEdit(item)) return;
             document.getElementById('modalTitle').textContent = '編輯案件';
             document.getElementById('mCategory').value = item.category;
-            document.getElementById('mRoomType').value = item.room_type;
+            const room = roomTypeLabel(item.room_type);
+            const roomOk = ROOM_TYPES.includes(room);
+            document.getElementById('mRoomType').value = roomOk ? room : '';
+            document.getElementById('mRoomHint').textContent = roomOk ? '' : `原為「${room}」，請重選`;
+            fillLayout(item.layout || (/^\d房(\d廳)?$/.test(room) ? room : ''));
+            document.getElementById('mPing').value = item.area_ping || '';
+            document.getElementById('mFloor').value = item.floor_info || '';
+            document.getElementById('mElevator').value = item.elevator || '';
+            fillUtility('Water', item.water_fee);
+            fillUtility('Power', item.electric_fee);
+            document.getElementById('mMinLease').value = item.min_lease || '';
+            fillEquip(item.equipment);
             document.getElementById('mAddress').value = item.address;
             document.getElementById('mRent').value = item.rent;
             document.getElementById('mManagementFee').value = item.management_fee || '';
@@ -2044,7 +2386,6 @@ notify pgrst, 'reload schema';`;
             setParkingChecks(item.parking);
             document.getElementById('mParkingFee').value = item.parking_fee || '';
             document.getElementById('mAltar').value = item.allow_altar;
-            document.getElementById('mHousehold').value = item.allow_household;
             document.getElementById('mCooking').value = item.allow_cooking;
             document.getElementById('mContact').value = item.owner_name ? '' : (item.contact || '');
             document.getElementById('mDetails').value = item.details || '';
@@ -2061,6 +2402,11 @@ notify pgrst, 'reload schema';`;
             photoItems = photos.map(p => ({ kind: 'existing', path: p.path, url: p.url, bytes: Number(p.bytes) || 0 }));
         } else {
             document.getElementById('modalTitle').textContent = '上架案件';
+            document.getElementById('mRoomHint').textContent = '';
+            fillLayout('');
+            fillUtility('Water', '');
+            fillUtility('Power', '');
+            fillEquip('');
             setParkingChecks('');
             document.getElementById('mMgrYear').value = '';
             document.getElementById('mMgrNo').value = '';
@@ -2071,6 +2417,8 @@ notify pgrst, 'reload schema';`;
 
         toggleParkingFeeField();
         updateAreaHint();
+        updateDepositHint();
+        document.getElementById('formSchemaNote').classList.toggle('show', listingsMissingCols.length > 0);
         renderPhotoPreviews();
         document.getElementById('listingModal').classList.add('open');
         syncBodyScrollLock();
@@ -2410,7 +2758,15 @@ notify pgrst, 'reload schema';`;
                 parking: parkingVal,
                 parking_fee: parkingFeeVal,
                 allow_altar: document.getElementById('mAltar').value,
-                allow_household: document.getElementById('mHousehold').value,
+                allow_household: editingItem ? (editingItem.allow_household ?? '') : '', // 欄位已停用，保留舊值
+                layout: readLayout(),
+                area_ping: document.getElementById('mPing').value.trim(),
+                floor_info: document.getElementById('mFloor').value.trim(),
+                elevator: document.getElementById('mElevator').value,
+                water_fee: readUtility('Water'),
+                electric_fee: readUtility('Power'),
+                min_lease: document.getElementById('mMinLease').value.trim(),
+                equipment: readEquip(),
                 allow_cooking: document.getElementById('mCooking').value,
                 contact: contactVal,
                 owner_name: ownerName,
@@ -2462,6 +2818,21 @@ notify pgrst, 'reload schema';`;
         await loadListings();
     }
 
+    async function togglePause(id) {
+        const target = allListings.find(x => x.id === id);
+        if (!sb || !target || !canEdit(target)) return;
+        const pause = !target.is_paused;
+        const { error } = await sb.from(TABLE_NAME)
+            .update(pause ? { is_paused: true } : { is_paused: false, updated_at: new Date().toISOString() })
+            .eq('id', id);
+        if (error) {
+            alert(/is_paused/.test(error.message || '') ? '資料庫尚未升級，暫停招租還不能用，請先通知開發者' : '更新失敗：' + error.message);
+            return;
+        }
+        showToast(pause ? '已暫停招租，租客與其他業務看不到' : '已恢復招租');
+        await loadListings();
+    }
+
     async function deleteListing(id) {
         const item = allListings.find(x => x.id === id);
         if (!item || !canEdit(item)) return;
@@ -2505,8 +2876,9 @@ notify pgrst, 'reload schema';`;
             `【${item.category}招租案件】${item.address}`,
             `💰 租金：${Number(item.rent).toLocaleString()} 元/月`,
             mgmtText ? `🏢 管理費：${mgmtText}` : null,
-            `🏠 房型：${item.room_type}`,
-            `📌 條件：${item.allow_pet}｜${parkingCond}｜${item.allow_altar}｜${item.allow_household}｜${item.allow_cooking}`,
+            `🏠 房型：${roomTypeLabel(item.room_type)}`,
+            ...listingSpecs(item).map(([k, v]) => `▪️ ${k}：${v}`),
+            `📌 條件：${item.allow_pet}｜${parkingCond}｜${item.allow_altar}｜${item.allow_cooking}`,
             item.details ? `📝 說明：${item.details}` : null,
             `📞 聯繫：${ownerContactText(item)}`,
             '',
@@ -2585,6 +2957,74 @@ notify pgrst, 'reload schema';`;
         wrap.addEventListener('pointercancel', endDrag);
     })();
 
+    // ─── 租客收藏與觀看統計 ───
+    // 收藏存在租客裝置，並同步到雲端供業務看收藏數；訪客只用隨機代號識別
+    function getVisitorId() {
+        let v = localStorage.getItem('xf_visitor');
+        if (!v) { v = crypto.randomUUID(); localStorage.setItem('xf_visitor', v); }
+        return v;
+    }
+    function favCount(id) { return Number(siteStats?.favorites?.[id]) || 0; }
+
+    let favSync = Promise.resolve();
+    function syncFavorites() {
+        // 排隊送出，避免連續點愛心時先後順序錯亂
+        favSync = favSync.then(async () => {
+            if (!sb || getRole() !== 'tenant') return;
+            const { error } = await sb.rpc('sync_favorites', { p_visitor: getVisitorId(), p_listings: [...favorites] });
+            if (error) console.warn('收藏同步失敗', error);
+        }).catch(err => console.warn('收藏同步失敗', err));
+        return favSync;
+    }
+
+    function toggleFavorite(e, id, btn) {
+        e.stopPropagation();
+        const on = !favorites.has(id);
+        if (on) favorites.add(id); else favorites.delete(id);
+        localStorage.setItem('xf_favorites', JSON.stringify([...favorites]));
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', String(on));
+        if (viewMode === 'own') refreshViews(); else updateOwnCount();
+        showToast(on ? '已加入最愛' : '已移除最愛');
+        syncFavorites();
+    }
+
+    async function trackAudience() {
+        if (!sb || document.hidden || statsState === 'missing') return;
+        const role = getRole();
+        if (role === 'tenant') {
+            const { error } = await sb.rpc('track_visit', { p_visitor: getVisitorId() });
+            if (error) markStatsError(error);
+        } else if (isAgent()) {
+            const { data, error } = await sb.rpc('listing_stats');
+            if (error) { markStatsError(error); return; }
+            statsState = 'ok';
+            siteStats = data || null;
+            renderSiteStats();
+        }
+    }
+    function markStatsError(error) {
+        console.warn('觀看統計失敗', error);
+        statsState = error.code === 'PGRST202' || /Could not find the function/i.test(error.message || '') ? 'missing' : 'error';
+        refreshSchemaBanner();
+    }
+    function renderSiteStats() {
+        document.getElementById('viewerStats').hidden = !siteStats;
+        if (!siteStats) return;
+        document.getElementById('viewerStatsText').textContent =
+            `目前觀看 ${Number(siteStats.online) || 0} 人 · 累計 ${Number(siteStats.total) || 0} 人`;
+        document.querySelectorAll('[data-fav-count]').forEach(el => {
+            el.hidden = false;
+            el.lastElementChild.textContent = favCount(el.dataset.favCount);
+        });
+    }
+    // 登入或重新整理後呼叫：租客回報在線並補同步收藏，業務讀統計
+    function startAudience() {
+        if (statsState === 'missing') statsState = 'unknown';
+        trackAudience();
+        if (getRole() === 'tenant') syncFavorites();
+    }
+
     // ─── 寫入資料庫 ───
     async function writeListingRow(editId, payload) {
         const body = { ...payload };
@@ -2613,6 +3053,7 @@ notify pgrst, 'reload schema';`;
         const missing = [...listingsMissingCols];
         if (agentsState === 'missing') missing.push('sales_agents 表');
         else if (agentsMissingLicCols) missing.push('業務證號欄位');
+        if (statsState === 'missing') missing.push('觀看與收藏統計');
         const box = document.getElementById('schemaBanner');
         if (missing.length === 0) { box.classList.remove('show'); return; }
         document.getElementById('schemaMissing').textContent = missing.join('、');
@@ -2666,7 +3107,7 @@ notify pgrst, 'reload schema';`;
         const prev = sel.value;
         const counts = {};
         let none = 0;
-        allListings.forEach(item => {
+        baseListings().forEach(item => {
             const c = (item.__area || {}).county;
             if (c) counts[c] = (counts[c] || 0) + 1; else none += 1;
         });
@@ -2686,7 +3127,7 @@ notify pgrst, 'reload schema';`;
             return;
         }
         const counts = {};
-        allListings.forEach(item => {
+        baseListings().forEach(item => {
             const a = item.__area || {};
             if (a.county === county && a.town) counts[a.town] = (counts[a.town] || 0) + 1;
         });
@@ -2903,7 +3344,8 @@ notify pgrst, 'reload schema';`;
             saveMe({ ...me, id: a.id, name: a.name, region: a.region, contact: a.contact });
         }
         applyRole();
-        if (listingsLoaded) renderListings();
+        if (listingsLoaded) refreshViews();
+        startAudience();
     }
 
     function applyRole() {
@@ -2930,9 +3372,16 @@ notify pgrst, 'reload schema';`;
             document.getElementById('pillStale').classList.remove('warn-on');
         }
         if (role !== 'dev') toggleDevPanel(false);
+        const hasOwnView = role === 'editor' || role === 'tenant';
+        document.getElementById('viewSeg').hidden = !hasOwnView;
+        document.getElementById('viewOwnLabel').textContent = role === 'tenant' ? '我的最愛' : '我的物件';
+        if (!hasOwnView) {
+            viewMode = 'all';
+            document.querySelectorAll('#viewSeg .seg-btn').forEach(b => b.classList.toggle('on', b.dataset.view === 'all'));
+        }
         updateMyLicIndicator();
         refreshSchemaBanner();
-        requestAnimationFrame(() => updateSegThumb('catSeg', true));
+        requestAnimationFrame(() => { updateSegThumb('catSeg', true); updateSegThumb('viewSeg', true); });
     }
 
     function enterPage() {
@@ -2940,8 +3389,8 @@ notify pgrst, 'reload schema';`;
         syncBodyScrollLock();
         applyRole();
         renderAgentList();
-        if (listingsLoaded) renderListings();
-        requestAnimationFrame(() => updateSegThumb('catSeg', true));
+        if (listingsLoaded) { refreshViews(); startAudience(); }
+        requestAnimationFrame(() => { updateSegThumb('catSeg', true); updateSegThumb('viewSeg', true); });
     }
 
     function initRoleGate() {
@@ -3198,6 +3647,8 @@ notify pgrst, 'reload schema';`;
             if (fillTenantLink()) await gateTenantSubmit(new Event('submit'));
             await loadListings();
             syncSession();
+            setInterval(trackAudience, HEARTBEAT_MS);
+            document.addEventListener('visibilitychange', trackAudience);
         }
     };
 </script>
