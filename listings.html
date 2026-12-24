@@ -222,6 +222,61 @@
         .agent-info .meta { color: var(--muted); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
         .agent-info .lic-meta { color: var(--text2); font-size: 11px; font-weight: 500; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
+        /* ── 開發者：業務上架數量與天數統計 ── */
+        .dev-stats-summary {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+        }
+        @media (min-width: 680px) {
+            .dev-stats-summary { grid-template-columns: repeat(4, 1fr); }
+        }
+        .dev-stat-kpi {
+            background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+            padding: 10px 12px;
+        }
+        .dev-stat-kpi .k-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+        .dev-stat-kpi .k-val { font-size: 20px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 2px; }
+        .dev-stat-kpi.warn .k-val { color: var(--orange); }
+        .dev-agent-card {
+            background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+            overflow: hidden;
+        }
+        .dev-agent-head {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 10px 12px; cursor: pointer;
+        }
+        .dev-agent-head:hover { background: var(--seg); }
+        .dev-agent-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+        .dev-agent-metrics {
+            display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        .dev-metric-pill {
+            padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--text2);
+        }
+        .dev-metric-pill.warn { background: var(--gold-soft); border-color: transparent; color: var(--gold-text); }
+        .dev-agent-items {
+            border-top: 1px solid var(--border); padding: 8px 12px;
+            display: flex; flex-direction: column; gap: 6px; background: var(--card);
+        }
+        .dev-agent-card.is-collapsed .dev-agent-items { display: none; }
+        .dev-item-row {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+            font-size: 12px; padding: 6px 8px; border-radius: 8px; background: var(--card2);
+            font-variant-numeric: tabular-nums;
+        }
+        .dev-item-addr { font-weight: 700; color: var(--text); min-width: 0; flex: 1 1 200px; }
+        .dev-item-dates { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .dev-first-listed { font-size: 11px; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+        .stale-modal-list { display: flex; flex-direction: column; gap: 10px; }
+        .stale-modal-item {
+            background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+            padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .stale-modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .stale-modal-addr { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.4; }
+        .stale-modal-rent { font-size: 14px; font-weight: 900; color: var(--gold-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .stale-modal-meta { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
         /* ── 設定精靈（未硬編碼時才出現） ── */
         .setup-card {
             background: var(--gold-soft); border: 1px solid rgba(255,214,10,.38);
@@ -805,16 +860,8 @@
             <button type="submit" class="btn btn-primary gate-go" id="gPwBtn">進入</button>
         </form>
         <form id="gateTenant" onsubmit="gateTenantSubmit(event)" autocomplete="off" hidden>
-            <div class="gate-pair">
-                <div>
-                    <label for="gRegion">地區</label>
-                    <input type="text" id="gRegion" class="input" maxlength="10" placeholder="例：台中" autocapitalize="none" enterkeyhint="next">
-                </div>
-                <div>
-                    <label for="gRef">業務全名</label>
-                    <input type="text" id="gRef" class="input" maxlength="20" placeholder="例：吳震" enterkeyhint="go">
-                </div>
-            </div>
+            <label for="gRef">業務全名</label>
+            <input type="text" id="gRef" class="input" maxlength="20" placeholder="例：吳震" enterkeyhint="go">
             <div class="gate-err" id="gRefErr"></div>
             <button type="submit" class="btn btn-green gate-go" id="gRefBtn">開始看屋</button>
         </form>
@@ -856,6 +903,7 @@
                     <span class="status-dot" id="myLicDot"></span>我的證號
                 </button>
                 <button type="button" class="btn btn-gold dev-only" onclick="toggleDevPanel()">業務帳號</button>
+                <button type="button" class="btn btn-gold dev-only" onclick="toggleDevStatsPanel()">上架統計</button>
                 <button type="button" class="btn btn-gold" id="btnUnlock" onclick="switchRole()" hidden>登入編輯</button>
                 <button type="button" class="btn btn-ghost btn-icon agent-only" onclick="reloadAll()" title="重新整理" aria-label="重新整理">
                     <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
@@ -909,6 +957,19 @@
         <div class="agent-list" id="agentList"></div>
     </section>
     <datalist id="regionList"></datalist>
+
+    <!-- 開發者：業務上架數量與天數統計 -->
+    <section class="dev-panel dev-only" id="devStatsPanel" aria-label="業務上架數量與天數統計">
+        <div class="dev-head">
+            <h3>業務上架與天數統計</h3>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" onclick="copy7DayLineRemind()">複製 7 天催單訊息</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="toggleDevStatsPanel(false)">收起</button>
+            </div>
+        </div>
+        <div class="dev-stats-summary" id="devStatsKpis"></div>
+        <div class="agent-list" id="devStatsList"></div>
+    </section>
 
     <!-- Supabase 首次連線精靈（未硬編碼時才出現） -->
     <div class="setup-card agent-only dev-only" id="setupBox" style="display:none;">
@@ -1097,16 +1158,20 @@ create policy "Public delete listing photos" on storage.objects for delete using
             <button type="button" class="pill-check" data-pill="parking" onclick="togglePill(this, 'parking')">有車位</button>
             <button type="button" class="pill-check" data-pill="altar" onclick="togglePill(this, 'altar')">可神明</button>
             <button type="button" class="pill-check" data-pill="cooking" onclick="togglePill(this, 'cooking')">可開火</button>
-            <button type="button" class="pill-check agent-only" id="pillStale" data-pill="stale" onclick="togglePill(this, 'stale')" hidden>逾14天 (<span id="cntStale">0</span>)</button>
+            <button type="button" class="pill-check agent-only" id="pillStale" data-pill="stale" onclick="togglePill(this, 'stale')" hidden>滿7天 (<span id="cntStale">0</span>)</button>
             <button type="button" class="pill-check agent-only" id="pillPaused" data-pill="paused" onclick="togglePill(this, 'paused')" hidden>暫停中 (<span id="cntPaused">0</span>)</button>
             <button type="button" class="btn btn-text btn-sm" id="btnResetFilters" style="margin-left:auto;" onclick="resetFilters()" hidden>重設</button>
         </div>
     </section>
 
-    <!-- 逾 14 天未更新提醒 -->
+    <!-- 滿 7 天未確認提醒 -->
     <div class="notice-bar notice-warn agent-only" id="staleBanner">
         <span id="staleBannerText"></span>
-        <button type="button" class="btn btn-gold btn-sm" onclick="focusStaleListings()">只看這些</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green btn-sm editor-only" id="btnOpenStaleModal" onclick="openStaleConfirmModal()" hidden>立即確認</button>
+            <button type="button" class="btn btn-gold btn-sm dev-only" onclick="copy7DayLineRemind()">複製 LINE 催單</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="focusStaleListings()">只看這些</button>
+        </div>
     </div>
 
     <!-- 筆數摘要 -->
@@ -1342,7 +1407,7 @@ create policy "Public delete listing photos" on storage.objects for delete using
                 </div>
 
                 <div class="field">
-                    <label>照片（最多 12 張）</label>
+                    <label id="photoCountLabel">照片（已選 0 / 12 張，最多 12 張）</label>
                     <div class="upload-zone" role="button" tabindex="0" onclick="document.getElementById('mPhotoInput').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('mPhotoInput').click();}">
                         <svg class="ic" style="width:22px;height:22px;color:var(--muted);" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-4.5-4.5L7 19"/></svg>
                         <span>選擇或拍攝照片</span>
@@ -1404,6 +1469,27 @@ create policy "Public delete listing photos" on storage.objects for delete using
     </div>
 </div>
 
+<!-- 7 天出租狀態確認提醒 Modal（業務登入自動跳出） -->
+<div class="modal-backdrop modal-top" id="staleConfirmModal" onclick="if(event.target===this) dismissStaleConfirmModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="staleModalTitle">
+        <span class="sheet-grabber" aria-hidden="true"></span>
+        <div class="modal-header">
+            <h3 id="staleModalTitle">⏰ 案件已滿 7 天，請確認是否仍在出租</h3>
+            <button type="button" class="modal-close" onclick="dismissStaleConfirmModal()" aria-label="關閉">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p class="lic-sub-hint">以下您負責的物件距離上次確認已滿 7 天，請確認目前狀態；若已出租請刪除以釋放照片空間。</p>
+            <div class="stale-modal-list" id="staleConfirmList"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="dismissStaleConfirmModal()">今天先略過</button>
+            <button type="button" class="btn btn-green" id="btnConfirmAllStale" onclick="confirmAllMyStale()">✅ 全部仍在出租</button>
+        </div>
+    </div>
+</div>
+
 <!-- 圖片放大 Lightbox -->
 <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
     <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="關閉">
@@ -1426,7 +1512,8 @@ create policy "Public delete listing photos" on storage.objects for delete using
     const TABLE_NAME = 'rental_listings';
     const AGENTS_TABLE = 'sales_agents';
     const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB
-    const STALE_DAYS = 14;
+    const STALE_DAYS = 7;
+    const MAX_PHOTOS_PER_LISTING = 12;
 
     // 證照字號：留空時使用公司預設證號
     const DEFAULT_MGR_LICENSE = '（113）登字第018948號';
@@ -1771,7 +1858,11 @@ notify pgrst, 'reload schema';`;
         }
         refreshSchemaBanner();
         renderAgentList();
+        renderDevStats();
         refreshViews();
+        if (document.getElementById('staleConfirmModal').classList.contains('open')) {
+            renderStaleConfirmModal();
+        }
         return true;
     }
 
@@ -1797,11 +1888,34 @@ notify pgrst, 'reload schema';`;
         refreshViews();
     }
 
+    function daysSince(iso) {
+        const ts = new Date(iso).getTime();
+        if (!ts || Number.isNaN(ts)) return 0;
+        return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+    }
+
+    function formatFullDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}/${m}/${day}`;
+    }
+
+    function listedDays(item) {
+        return daysSince(item.created_at || item.updated_at);
+    }
+
     function isListingStale(item) {
         if (item.is_paused) return false;
-        const ts = new Date(item.updated_at || item.created_at).getTime();
-        if (!ts) return false;
-        return Math.floor((Date.now() - ts) / 86400000) > STALE_DAYS;
+        return daysSince(item.updated_at || item.created_at) >= STALE_DAYS;
+    }
+
+    function getMyStaleListings() {
+        const me = getMe();
+        if (!isEditor() || !me.name) return [];
+        return allListings.filter(x => normName(x.owner_name) === normName(me.name) && isListingStale(x));
     }
 
     function updateStatsAndStorage() {
@@ -1810,6 +1924,7 @@ notify pgrst, 'reload schema';`;
         const social = base.filter(x => catMatches(x.category, '社宅')).length;
         const normal = base.filter(x => catMatches(x.category, '一般宅')).length;
         const staleCount = base.filter(isListingStale).length;
+        const myStaleCount = getMyStaleListings().length;
         const pausedCount = base.filter(x => x.is_paused).length;
         document.getElementById('cntPaused').textContent = pausedCount;
         document.getElementById('pillPaused').hidden = pausedCount === 0;
@@ -1826,11 +1941,16 @@ notify pgrst, 'reload schema';`;
         document.getElementById('pillStale').hidden = !isAgent() || staleCount === 0;
 
         const staleBanner = document.getElementById('staleBanner');
+        const btnOpenStale = document.getElementById('btnOpenStaleModal');
         if (staleCount > 0 && isAgent()) {
-            document.getElementById('staleBannerText').textContent = `${staleCount} 筆逾 ${STALE_DAYS} 天未更新`;
+            document.getElementById('staleBannerText').textContent = isEditor() && myStaleCount > 0
+                ? `您有 ${myStaleCount} 筆案件上架／確認已滿 ${STALE_DAYS} 天（全體共 ${staleCount} 筆），請確認是否仍在出租`
+                : `目前有 ${staleCount} 筆案件已滿 ${STALE_DAYS} 天未確認出租狀態`;
+            if (btnOpenStale) btnOpenStale.hidden = !(isEditor() && myStaleCount > 0);
             staleBanner.classList.add('show');
         } else {
             staleBanner.classList.remove('show');
+            if (btnOpenStale) btnOpenStale.hidden = true;
         }
 
         let usedBytes = 0;
@@ -2252,7 +2372,7 @@ notify pgrst, 'reload schema';`;
         const diffDays = Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
         const md = `${d.getMonth() + 1}/${d.getDate()}`;
         if (diffDays === 0) return { label: `今天更新`, stale: false };
-        if (diffDays <= STALE_DAYS) return { label: `${diffDays} 天前更新 (${md})`, stale: false };
+        if (diffDays < STALE_DAYS) return { label: `${diffDays} 天前更新 (${md})`, stale: false };
         return { label: `${diffDays} 天前更新 (${md})`, stale: true };
     }
 
@@ -2307,14 +2427,16 @@ notify pgrst, 'reload schema';`;
 
         let bottomHtml;
         if (isAgent()) {
+            const firstDate = formatFullDate(item.created_at || item.updated_at);
+            const totalDays = listedDays(item);
             bottomHtml = `
                 <div class="card-contact-line">
                     <div class="contact-info">
                         <span class="contact-name">${escapeHtml(ownerLineText(item))}</span>
                         <span class="contact-time">${escapeHtml(timeInfo.label)}</span>
+                        <span class="dev-first-listed dev-only">首次上架：${escapeHtml(firstDate)}（已上架 ${totalDays} 天）</span>
                     </div>
                     <span class="fav-count" data-fav-count="${safeId}" title="收藏數" ${siteStats ? '' : 'hidden'}>${ICONS.heart}<span>${favCount(item.id)}</span></span>
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="copyListingInfo('${safeId}', this)">${ICONS.copy}複製文案</button>
                 </div>
                 ${editable ? `<div class="card-actions">
                     ${item.is_paused
@@ -2332,7 +2454,6 @@ notify pgrst, 'reload schema';`;
                     ${phone
                         ? `<a class="tenant-contact-pill" href="tel:${escapeAttr(phone)}">${ICONS.phone}聯繫業務：${escapeHtml(tText)}</a>`
                         : `<span class="tenant-contact-pill">${ICONS.phone}聯繫業務：${escapeHtml(tText)}</span>`}
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="copyTextWithFallback(${escapeAttr(JSON.stringify(tText))}, '已複製聯繫方式')">${ICONS.copy}複製</button>
                 </div>`;
         }
 
@@ -2341,7 +2462,7 @@ notify pgrst, 'reload schema';`;
             <div class="card-media" onclick="openLightboxFor('${safeId}', 0)">
                 ${coverHtml}
                 <span class="media-badge-cat ${catBadge[0]}">${catBadge[1]}</span>
-                ${timeInfo.stale && isAgent() ? '<span class="media-badge-stale">逾14天</span>' : ''}
+                ${timeInfo.stale && isAgent() ? '<span class="media-badge-stale">滿7天待確認</span>' : ''}
                 ${item.is_paused ? '<span class="media-badge-paused">暫停招租（僅負責業務與開發者可見）</span>' : ''}
                 ${isAgent() ? '' : `<button type="button" class="fav-btn ${isFav ? 'on' : ''}" aria-pressed="${isFav}" aria-label="收藏" onclick="toggleFavorite(event, '${safeId}', this)">${ICONS.heart}</button>`}
                 ${photos.length > 0 ? `<span class="media-badge-count">${photos.length} 張</span>` : ''}
@@ -2446,6 +2567,7 @@ notify pgrst, 'reload schema';`;
         const locked = !document.getElementById('gate').hidden
             || document.getElementById('listingModal').classList.contains('open')
             || document.getElementById('licenseModal').classList.contains('open')
+            || document.getElementById('staleConfirmModal').classList.contains('open')
             || document.getElementById('lightbox').classList.contains('open');
         document.body.style.overflow = locked ? 'hidden' : '';
     }
@@ -2595,10 +2717,10 @@ notify pgrst, 'reload schema';`;
         e.target.value = '';
         if (!files.length) return;
 
-        const maxAllowed = 12 - photoItems.length;
-        if (maxAllowed <= 0) { alert('最多 12 張照片'); return; }
+        const maxAllowed = MAX_PHOTOS_PER_LISTING - photoItems.length;
+        if (maxAllowed <= 0) { alert(`每個物件最多只能上傳 ${MAX_PHOTOS_PER_LISTING} 張照片`); return; }
         const selected = files.slice(0, maxAllowed);
-        if (files.length > maxAllowed) showToast(`最多 12 張，已保留前 ${maxAllowed} 張`);
+        if (files.length > maxAllowed) showToast(`每個物件限 ${MAX_PHOTOS_PER_LISTING} 張，已保留前 ${maxAllowed} 張`);
 
         for (const file of selected) {
             try {
@@ -2656,6 +2778,8 @@ notify pgrst, 'reload schema';`;
     }
 
     function renderPhotoPreviews() {
+        const lbl = document.getElementById('photoCountLabel');
+        if (lbl) lbl.textContent = `照片（已選 ${photoItems.length} / ${MAX_PHOTOS_PER_LISTING} 張，最多 ${MAX_PHOTOS_PER_LISTING} 張）`;
         const grid = document.getElementById('photoPreviewGrid');
         grid.innerHTML = photoItems.map((p, idx) => {
             const imgSrc = p.previewUrl || p.url;
@@ -2718,6 +2842,7 @@ notify pgrst, 'reload schema';`;
             agentLicense = formatLicense(ay, an);
         }
 
+        if (photoItems.length > MAX_PHOTOS_PER_LISTING) { alert(`每個物件照片最多只能上傳 ${MAX_PHOTOS_PER_LISTING} 張`); return; }
         if (photoItems.length === 0 && !confirm('尚未上傳照片，確定發布？')) return;
 
         const btn = document.getElementById('btnSubmitListing');
@@ -3247,7 +3372,7 @@ notify pgrst, 'reload schema';`;
         document.getElementById('gateAgent').hidden = tab !== 'agent';
         document.getElementById('gateTenant').hidden = tab !== 'tenant';
         requestAnimationFrame(() => updateSegThumb('gateSeg'));
-        setTimeout(() => document.getElementById(tab === 'agent' ? 'gPw' : 'gRegion').focus(), 0);
+        setTimeout(() => document.getElementById(tab === 'agent' ? 'gPw' : 'gRef').focus(), 0);
     }
 
     async function sha256Hex(text) {
@@ -3296,20 +3421,18 @@ notify pgrst, 'reload schema';`;
         e.preventDefault();
         const err = document.getElementById('gRefErr');
         const btn = document.getElementById('gRefBtn');
-        const region = document.getElementById('gRegion').value.trim();
         const name = document.getElementById('gRef').value.trim();
-        if (!region) { err.textContent = '請填地區'; document.getElementById('gRegion').focus(); return; }
         if (!name) { err.textContent = '請填業務全名'; document.getElementById('gRef').focus(); return; }
         btn.disabled = true;
         const st = await ensureAgents();
         btn.disabled = false;
         let me;
         if (st === 'ok') {
-            const a = salesAgents.find(x => normRegion(x.region) === normRegion(region) && normName(x.name) === normName(name));
-            if (!a) { err.textContent = '地區或業務姓名不正確'; return; }
+            const a = salesAgents.find(x => normName(x.name) === normName(name));
+            if (!a) { err.textContent = '查無此業務姓名'; return; }
             me = { id: a.id, name: a.name, region: a.region, contact: a.contact };
         } else if (st === 'missing') {
-            me = { id: '', name, region, contact: '' };
+            me = { id: '', name, region: '', contact: '' };
         } else {
             err.textContent = '無法連線資料庫';
             return;
@@ -3325,7 +3448,9 @@ notify pgrst, 'reload schema';`;
         localStorage.removeItem('xf_me');
         if (document.getElementById('listingModal').classList.contains('open')) closeListingModal();
         if (document.getElementById('licenseModal').classList.contains('open')) closeLicenseModal();
+        if (document.getElementById('staleConfirmModal').classList.contains('open')) dismissStaleConfirmModal(true);
         toggleDevPanel(false);
+        toggleDevStatsPanel(false);
         document.getElementById('gate').hidden = false;
         applyRole();
         setGateTab(tab);
@@ -3340,7 +3465,6 @@ notify pgrst, 'reload schema';`;
         forceGate(wasTenant ? 'tenant' : 'agent', '');
         localStorage.removeItem('xf_referrer');
         if (wasTenant) {
-            document.getElementById('gRegion').value = me.region || '';
             document.getElementById('gRef').value = me.name || '';
         }
     }
@@ -3362,17 +3486,19 @@ notify pgrst, 'reload schema';`;
             }
         } else if (role === 'tenant' && agentsState === 'ok') {
             const a = me.id ? salesAgents.find(x => x.id === me.id)
-                : salesAgents.find(x => normRegion(x.region) === normRegion(me.region) && normName(x.name) === normName(me.name));
+                : salesAgents.find(x => normName(x.name) === normName(me.name));
             if (!a) {
                 forceGate('tenant', '業務資料已變更，請重新輸入');
-                document.getElementById('gRegion').value = me.region || '';
                 document.getElementById('gRef').value = me.name || '';
                 return;
             }
             saveMe({ ...me, id: a.id, name: a.name, region: a.region, contact: a.contact });
         }
         applyRole();
-        if (listingsLoaded) refreshViews();
+        if (listingsLoaded) {
+            refreshViews();
+            maybeAutoPromptStaleConfirm();
+        }
         startAudience();
     }
 
@@ -3399,7 +3525,10 @@ notify pgrst, 'reload schema';`;
             pillState.stale = false;
             document.getElementById('pillStale').classList.remove('warn-on');
         }
-        if (role !== 'dev') toggleDevPanel(false);
+        if (role !== 'dev') {
+            toggleDevPanel(false);
+            toggleDevStatsPanel(false);
+        }
         const hasOwnView = role === 'editor' || role === 'tenant';
         document.getElementById('viewSeg').hidden = !hasOwnView;
         document.getElementById('viewOwnLabel').textContent = role === 'tenant' ? '我的最愛' : '我的物件';
@@ -3417,7 +3546,12 @@ notify pgrst, 'reload schema';`;
         syncBodyScrollLock();
         applyRole();
         renderAgentList();
-        if (listingsLoaded) { refreshViews(); startAudience(); }
+        renderDevStats();
+        if (listingsLoaded) {
+            refreshViews();
+            startAudience();
+            maybeAutoPromptStaleConfirm();
+        }
         requestAnimationFrame(() => { updateSegThumb('catSeg', true); updateSegThumb('viewSeg', true); });
     }
 
@@ -3491,6 +3625,242 @@ notify pgrst, 'reload schema';`;
         if (open && isDev()) { renderAgentList(); panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
 
+    function toggleDevStatsPanel(force) {
+        const panel = document.getElementById('devStatsPanel');
+        if (!panel) return;
+        const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+        panel.classList.toggle('open', open && isDev());
+        if (open && isDev()) { renderDevStats(); panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+
+    function toggleDevAgentCard(el) {
+        const card = el.closest('.dev-agent-card');
+        if (card) card.classList.toggle('is-collapsed');
+    }
+
+    function renderDevStats() {
+        const kpiBox = document.getElementById('devStatsKpis');
+        const listBox = document.getElementById('devStatsList');
+        if (!kpiBox || !listBox || !isDev()) return;
+
+        const total = allListings.length;
+        const active = allListings.filter(x => !x.is_paused).length;
+        const paused = allListings.filter(x => x.is_paused).length;
+        const stale = allListings.filter(isListingStale).length;
+
+        kpiBox.innerHTML = `
+            <div class="dev-stat-kpi"><div class="k-lbl">總上架案件</div><div class="k-val">${total}</div></div>
+            <div class="dev-stat-kpi"><div class="k-lbl">招租中</div><div class="k-val">${active}</div></div>
+            <div class="dev-stat-kpi"><div class="k-lbl">暫停招租</div><div class="k-val">${paused}</div></div>
+            <div class="dev-stat-kpi warn"><div class="k-lbl">滿 ${STALE_DAYS} 天待確認</div><div class="k-val">${stale}</div></div>
+        `;
+
+        if (total === 0 && salesAgents.length === 0) {
+            listBox.innerHTML = '<div class="empty-state">尚無案件與業務資料</div>';
+            return;
+        }
+
+        const groups = new Map();
+        salesAgents.forEach(a => {
+            const key = normName(a.name);
+            groups.set(key, {
+                name: a.name,
+                region: normRegion(a.region),
+                contact: a.contact || '',
+                items: []
+            });
+        });
+
+        allListings.forEach(item => {
+            const rawOwner = String(item.owner_name || '').trim();
+            const key = normName(rawOwner) || '__unassigned__';
+            if (!groups.has(key)) {
+                groups.set(key, {
+                    name: rawOwner || '未指派負責人',
+                    region: '',
+                    contact: item.contact || '',
+                    items: []
+                });
+            }
+            groups.get(key).items.push(item);
+        });
+
+        const sortedGroups = Array.from(groups.values()).sort((a, b) => {
+            if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+            const maxA = a.items.reduce((m, x) => Math.max(m, listedDays(x)), 0);
+            const maxB = b.items.reduce((m, x) => Math.max(m, listedDays(x)), 0);
+            return maxB - maxA || a.name.localeCompare(b.name, 'zh-Hant');
+        });
+
+        listBox.innerHTML = sortedGroups.map(g => {
+            const cnt = g.items.length;
+            const activeCnt = g.items.filter(x => !x.is_paused).length;
+            const pausedCnt = cnt - activeCnt;
+            const staleCnt = g.items.filter(isListingStale).length;
+            const daysArr = g.items.map(listedDays);
+            const maxDays = daysArr.length ? Math.max(...daysArr) : 0;
+            const avgDays = daysArr.length ? Math.round(daysArr.reduce((s, d) => s + d, 0) / daysArr.length) : 0;
+            const title = g.region ? `${g.region}－${g.name}` : g.name;
+
+            const sortedItems = [...g.items].sort((a, b) => listedDays(b) - listedDays(a));
+            const itemsHtml = sortedItems.length === 0
+                ? '<div class="dev-item-row"><span class="dev-item-dates">目前尚無上架案件</span></div>'
+                : sortedItems.map(item => {
+                    const d = listedDays(item);
+                    const firstDate = formatFullDate(item.created_at || item.updated_at);
+                    const updDays = daysSince(item.updated_at || item.created_at);
+                    const statusLabel = item.is_paused
+                        ? '<span class="dev-metric-pill">暫停中</span>'
+                        : isListingStale(item)
+                            ? `<span class="dev-metric-pill warn">滿${STALE_DAYS}天待確認</span>`
+                            : '<span class="dev-metric-pill">招租中</span>';
+                    const id = escapeAttr(item.id);
+                    return `
+                        <div class="dev-item-row">
+                            <span class="dev-item-addr">${escapeHtml(item.address)}（${escapeHtml(item.category)} · $${Number(item.rent).toLocaleString()}）</span>
+                            <span class="dev-item-dates">
+                                ${statusLabel}
+                                <span>首次上架：<b>${escapeHtml(firstDate)}</b></span>
+                                <span>已上架 <b>${d}</b> 天</span>
+                                <span>上次確認 ${updDays} 天前</span>
+                                <button type="button" class="btn btn-ghost btn-sm" onclick="openListingModal('${id}')">編輯</button>
+                            </span>
+                        </div>`;
+                }).join('');
+
+            return `
+                <div class="dev-agent-card ${cnt === 0 ? 'is-collapsed' : ''}">
+                    <div class="dev-agent-head" onclick="toggleDevAgentCard(this)">
+                        <div class="dev-agent-title">${escapeHtml(title)}</div>
+                        <div class="dev-agent-metrics">
+                            <span class="dev-metric-pill">共 ${cnt} 筆（招租 ${activeCnt}${pausedCnt ? ` / 暫停 ${pausedCnt}` : ''}）</span>
+                            ${cnt > 0 ? `<span class="dev-metric-pill">最久 ${maxDays} 天 · 均 ${avgDays} 天</span>` : ''}
+                            ${staleCnt > 0 ? `<span class="dev-metric-pill warn">滿${STALE_DAYS}天 ${staleCnt} 筆</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="dev-agent-items">${itemsHtml}</div>
+                </div>`;
+        }).join('');
+    }
+
+    function copy7DayLineRemind() {
+        const staleItems = allListings.filter(isListingStale);
+        if (staleItems.length === 0) {
+            showToast(`目前沒有滿 ${STALE_DAYS} 天待確認的案件`);
+            return;
+        }
+        const byOwner = new Map();
+        staleItems.forEach(item => {
+            const owner = String(item.owner_name || '').trim() || '未指派負責人';
+            if (!byOwner.has(owner)) byOwner.set(owner, []);
+            byOwner.get(owner).push(item);
+        });
+        const lines = [
+            `⏰【招租案件滿 ${STALE_DAYS} 天狀態確認提醒】`,
+            `以下案件距離上次確認已滿 ${STALE_DAYS} 天，請負責業務登入系統點選「仍在租 / 暫停招租 / 刪除（釋放空間）」：`,
+            ''
+        ];
+        byOwner.forEach((items, owner) => {
+            lines.push(`👤 ${owner}（${items.length} 筆）`);
+            items.forEach(x => {
+                const upd = daysSince(x.updated_at || x.created_at);
+                const first = formatFullDate(x.created_at || x.updated_at);
+                lines.push(`• ${x.address}（$${Number(x.rent).toLocaleString()}｜首次 ${first}｜已 ${upd} 天未確認）`);
+            });
+            lines.push('');
+        });
+        copyTextWithFallback(lines.join('\n').trim(), `已複製 ${staleItems.length} 筆 7 天催單訊息`);
+    }
+
+    // ─── 業務登入：滿 7 天自動跳出確認彈窗 ───
+    function getTodayStamp() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function staleAckKey() {
+        const me = getMe();
+        return `xf_7d_ack_${getTodayStamp()}_${normName(me.name || '')}`;
+    }
+
+    function maybeAutoPromptStaleConfirm() {
+        if (!isEditor() || !listingsLoaded) return;
+        const myStale = getMyStaleListings();
+        if (myStale.length === 0) return;
+        if (localStorage.getItem(staleAckKey()) === '1') return;
+        openStaleConfirmModal();
+    }
+
+    function openStaleConfirmModal() {
+        renderStaleConfirmModal();
+        document.getElementById('staleConfirmModal').classList.add('open');
+        syncBodyScrollLock();
+    }
+
+    function dismissStaleConfirmModal(silent = false) {
+        if (!silent && isEditor()) {
+            try { localStorage.setItem(staleAckKey(), '1'); } catch (e) {}
+        }
+        document.getElementById('staleConfirmModal').classList.remove('open');
+        syncBodyScrollLock();
+    }
+
+    function renderStaleConfirmModal() {
+        const box = document.getElementById('staleConfirmList');
+        const btnAll = document.getElementById('btnConfirmAllStale');
+        if (!box) return;
+        const list = getMyStaleListings().sort((a, b) => daysSince(b.updated_at || b.created_at) - daysSince(a.updated_at || a.created_at));
+        if (list.length === 0) {
+            box.innerHTML = '<div class="empty-state">您名下目前沒有滿 7 天未確認的案件！</div>';
+            if (btnAll) btnAll.hidden = true;
+            return;
+        }
+        if (btnAll) btnAll.hidden = false;
+        box.innerHTML = list.map(item => {
+            const safeId = escapeAttr(item.id);
+            const first = formatFullDate(item.created_at || item.updated_at);
+            const totalD = listedDays(item);
+            const updD = daysSince(item.updated_at || item.created_at);
+            return `
+                <div class="stale-modal-item">
+                    <div class="stale-modal-top">
+                        <div class="stale-modal-addr">${escapeHtml(item.address)}</div>
+                        <div class="stale-modal-rent">$${Number(item.rent).toLocaleString()}/月</div>
+                    </div>
+                    <div class="stale-modal-meta">首次上架：${escapeHtml(first)}（已上架 ${totalD} 天）｜距離上次確認：${updD} 天</div>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-green btn-sm" onclick="refreshListingDate('${safeId}')">${ICONS.refresh}仍在出租</button>
+                        <button type="button" class="btn btn-gold btn-sm" onclick="togglePause('${safeId}')">${ICONS.pause}暫停招租</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteListing('${safeId}')">${ICONS.trash}已出租刪除</button>
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    async function confirmAllMyStale() {
+        const list = getMyStaleListings();
+        if (!sb || list.length === 0) return;
+        const btn = document.getElementById('btnConfirmAllStale');
+        btn.disabled = true;
+        btn.textContent = '更新中…';
+        try {
+            const ids = list.map(x => x.id);
+            const { error } = await sb
+                .from(TABLE_NAME)
+                .update({ updated_at: new Date().toISOString() })
+                .in('id', ids);
+            if (error) throw error;
+            showToast(`已確認全部 ${ids.length} 筆仍在出租`);
+            dismissStaleConfirmModal(true);
+            await loadListings();
+        } catch (err) {
+            alert('批次確認失敗：' + (err.message || err));
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '✅ 全部仍在出租';
+        }
+    }
+
     function buildRegionDatalist() {
         const names = COUNTY_ORDER.map(c => c.replace(/[市縣]$/, ''));
         salesAgents.forEach(a => { const r = normRegion(a.region); if (r && !names.includes(r)) names.push(r); });
@@ -3508,16 +3878,20 @@ notify pgrst, 'reload schema';`;
         const sorted = [...salesAgents].sort((a, b) =>
             normRegion(a.region).localeCompare(normRegion(b.region), 'zh-Hant') || a.name.localeCompare(b.name, 'zh-Hant'));
         box.innerHTML = sorted.map(a => {
-            const cnt = allListings.filter(x => normName(x.owner_name) === normName(a.name)).length;
+            const mine = allListings.filter(x => normName(x.owner_name) === normName(a.name));
+            const cnt = mine.length;
+            const maxDays = cnt ? Math.max(...mine.map(listedDays)) : 0;
+            const staleCnt = mine.filter(isListingStale).length;
             const bound = getAgentLicenses(a);
             const licText = bound.configured
                 ? `管：${bound.mgr || '預設'} ｜ 營：${bound.agent || '預設'}`
                 : '證號：使用預設';
             const id = escapeAttr(a.id);
+            const dayNote = cnt ? ` · 最久 ${maxDays} 天${staleCnt ? ` · 滿${STALE_DAYS}天 ${staleCnt} 筆` : ''}` : '';
             return `<div class="agent-row">
                 <div class="agent-info">
                     <b>${escapeHtml(normRegion(a.region))}－${escapeHtml(a.name)}</b>
-                    <div class="meta">${escapeHtml(a.contact || '未填電話')} · ${cnt} 筆物件</div>
+                    <div class="meta">${escapeHtml(a.contact || '未填電話')} · ${cnt} 筆物件${escapeHtml(dayNote)}</div>
                     <div class="lic-meta">${escapeHtml(licText)}</div>
                 </div>
                 <div class="card-actions">
@@ -3559,6 +3933,7 @@ notify pgrst, 'reload schema';`;
         }
         document.getElementById('agentForm').reset();
         await loadAgents();
+        renderDevStats();
         renderListings();
         showToast(`已新增 ${region}－${name}`);
     }
@@ -3600,6 +3975,7 @@ notify pgrst, 'reload schema';`;
         const { error } = await sb.from(AGENTS_TABLE).delete().eq('id', id);
         if (error) { alert('刪除失敗：' + error.message); return; }
         await loadAgents();
+        renderDevStats();
         renderListings();
         showToast(`已刪除 ${a.name}`);
     }
@@ -3628,6 +4004,8 @@ notify pgrst, 'reload schema';`;
             if (e.key === 'Escape') closeLightbox();
             else if (e.key === 'ArrowLeft') moveLightbox(-1);
             else if (e.key === 'ArrowRight') moveLightbox(1);
+        } else if (e.key === 'Escape' && document.getElementById('staleConfirmModal').classList.contains('open')) {
+            dismissStaleConfirmModal();
         } else if (e.key === 'Escape' && document.getElementById('licenseModal').classList.contains('open')) {
             closeLicenseModal();
         } else if (e.key === 'Escape' && document.getElementById('listingModal').classList.contains('open')) {
@@ -3650,17 +4028,15 @@ notify pgrst, 'reload schema';`;
         return ok;
     }
 
-    // 外部連結帶 ?region=地區&agent=業務全名 時，自動選「租客看屋」並進入；已登入的業務不受影響
+    // 外部連結帶 ?agent=業務全名（亦相容舊版 ?region=...&agent=...）時，自動選「租客看屋」並進入；已登入的業務不受影響
     const tenantLink = (() => {
         const q = new URLSearchParams(location.search);
-        const region = (q.get('region') || '').trim().slice(0, 10);
         const agent = (q.get('agent') || '').trim().slice(0, 20);
-        return region && agent ? { region, agent } : null;
+        return agent ? { agent } : null;
     })();
     function fillTenantLink() {
         if (!tenantLink || isAgent()) return false;
         setGateTab('tenant');
-        document.getElementById('gRegion').value = tenantLink.region;
         document.getElementById('gRef').value = tenantLink.agent;
         return true;
     }
