@@ -1,9 +1,15 @@
 ﻿<#
 .SYNOPSIS
-    從星鴻社宅網站專案（HTML/JS）自動萃取業務知識，產出乾淨的 Markdown 檔案至 notebooklm_docs/。
+    從星鴻社宅網站專案（HTML/JS）自動萃取業務知識，依「五大業務實戰階段」產出 5 份乾淨的 Markdown 檔案至 notebooklm_docs/。
 .DESCRIPTION
+    產出檔案：
+      01_業務開發話術.md
+      02_業務帶看使用.md
+      03_房客資格審查.md
+      04_房東物件資料.md
+      05_媒合簽呈.md
     本腳本僅使用 Windows 內建 PowerShell 5.1 與 .NET，無須安裝 Python 或 Node.js。
-    每次更新網站內容後，執行此腳本（或雙擊「更新NotebookLM知識庫.bat」）即可同步更新所有 .md 檔。
+    每次更新網站內容後，執行此腳本（或雙擊「更新NotebookLM知識庫.bat」）即可同步重新產出。
 #>
 
 $ErrorActionPreference = 'Stop'
@@ -13,8 +19,10 @@ $OutDir  = Join-Path $RootDir 'notebooklm_docs'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 if (-not (Test-Path $OutDir)) {
-    New-Object System.IO.DirectoryInfo($OutDir) | Out-Null
     New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+} else {
+    # 清除舊版 .md 避免殘留過時檔名
+    Get-ChildItem -Path $OutDir -Filter '*.md' -File | Remove-Item -Force
 }
 
 function Read-Utf8File([string]$RelativePath) {
@@ -49,7 +57,6 @@ function Clean-InlineHtml([string]$html) {
     $s = [regex]::Replace($s, '<i[^>]*>[\s\S]*?</i>', '', 'IgnoreCase')
     $s = [regex]::Replace($s, '<img[^>]*>', '', 'IgnoreCase')
 
-    # 外部連結轉 Markdown，內部錨點或圖片連結僅留文字
     $s = [regex]::Replace($s, '<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)</a>', {
         param($m)
         $href = $m.Groups[1].Value.Trim()
@@ -91,7 +98,6 @@ function Clean-InlineHtml([string]$html) {
     $s = [regex]::Replace($s, '<[^>]+>', '')
     $s = Decode-Html $s
     $s = $s -replace "`r`n", "`n"
-    # 每行清理多餘縮排空白，保留換行結構
     $lines = $s -split "`n" | ForEach-Object { ($_ -replace '[ \t]{2,}', ' ').Trim() }
     return (($lines -join "`n") -replace "`n{3,}", "`n`n").Trim()
 }
@@ -106,7 +112,6 @@ function Convert-ListHtmlToMd([string]$ulHtml, [int]$indentLevel = 0) {
         if (-not $m.Success) { break }
         $attrs = $m.Groups[1].Value
         $startInner = $m.Index + $m.Length
-        # 尋找對應閉合 </li>（支援巢狀 <ul><li>）
         $depth = 1
         $scan = $startInner
         $endInner = $len
@@ -129,7 +134,6 @@ function Convert-ListHtmlToMd([string]$ulHtml, [int]$indentLevel = 0) {
         if ($attrs -match 'data-only="lease"') { $onlyTag = '（僅招租件）' }
         elseif ($attrs -match 'data-only="direct"') { $onlyTag = '（僅直媒件）' }
 
-        # 拆出巢狀 <ul ...>...</ul> 與 <div class="alert-box..."> / <div class="copy-block">
         $subLists = New-Object System.Collections.Generic.List[string]
         $work = $liInner
         $ulOpenRx = [regex]'<ul\b[^>]*>'
@@ -248,199 +252,99 @@ function Get-TextById([string]$html, [string]$id) {
     return (Decode-Html $inner).Trim()
 }
 
-# ═══════════════════════════════════════════════════════
-# 1. 匯出 01_新人業績地圖與案件流程.md（來源：quest.html）
-# ═══════════════════════════════════════════════════════
-function Export-QuestDoc {
-    $html = Read-Utf8File 'quest.html'
-    $sb = New-Object System.Text.StringBuilder
+function Extract-IndexCard([string]$indexHtml, [string]$headerKeyword) {
+    $cardOpenRx = [regex]'<div class="card">'
+    foreach ($cm in $cardOpenRx.Matches($indexHtml)) {
+        $cardHtml = Find-MatchingDiv $indexHtml $cm.Index
+        $title = if ($cardHtml -match '<div class="icon-group">[\s\S]*?<span>([\s\S]*?)</span>') { Clean-InlineHtml $Matches[1] } else { '' }
+        if ($title -notlike "*$headerKeyword*") { continue }
+        $bodyOpen = [regex]::Match($cardHtml, '<div class="card-body">')
+        if (-not $bodyOpen.Success) { continue }
+        $bodyDiv = Find-MatchingDiv $cardHtml $bodyOpen.Index
+        $ulOpen = [regex]::Match($bodyDiv, '<ul\b[^>]*>')
+        if (-not $ulOpen.Success) { continue }
+        $ulHtml = $bodyDiv.Substring($ulOpen.Index, $bodyDiv.Length - $ulOpen.Index - 6)
+        return @{ title = $title; md = (Convert-ListHtmlToMd $ulHtml 0) }
+    }
+    return $null
+}
 
-    [void]$sb.AppendLine('# 星鴻新人業績地圖與案件流程（32 天實戰路線）')
-    [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('> 資料來源：`quest.html`｜適用對象：星鴻包租代管業務同仁')
-    [void]$sb.AppendLine('> 核心標語：結訓後 **32 天**，從零到第一張合約完成｜唯一信條：「誠信」')
-    [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('## 案件類型說明')
-    [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('- **招租件**：還沒有房客，需走完整 STEP 01～10（含刊登招租廣告與帶看篩選租客）。')
-    [void]$sb.AppendLine('- **直媒件**：屋主已有房客，免帶看，略過 STEP 04（刊登招租廣告）與 STEP 05（帶看並篩選租客），STEP 03 確認條件後直接跳至 STEP 06 並走「直媒前置」檢核。')
-    [void]$sb.AppendLine('')
-
-    # 解析 STEP 1..10
-    $stepRx = [regex]'<div class="step-card[^"]*" id="step(\d+)"([^>]*)>'
-    $stepMatches = $stepRx.Matches($html)
-    foreach ($sm in $stepMatches) {
-        $num = $sm.Groups[1].Value
-        $stepAttrs = $sm.Groups[2].Value
+function Extract-QuestSteps([string]$questHtml, [int[]]$stepNumbers) {
+    $out = New-Object System.Text.StringBuilder
+    foreach ($n in $stepNumbers) {
+        $sm = [regex]::Match($questHtml, "<div class=""step-card[^""]*"" id=""step$n""([^>]*)>")
+        if (-not $sm.Success) { continue }
+        $stepAttrs = $sm.Groups[1].Value
         $onlyNote = ''
         if ($stepAttrs -match 'data-only="lease"') { $onlyNote = '（僅招租件）' }
         elseif ($stepAttrs -match 'data-only="direct"') { $onlyNote = '（僅直媒件）' }
 
-        $cardHtml = Find-MatchingDiv $html $sm.Index
-        $day = if ($cardHtml -match '<div class="step-day">([\s\S]*?)</div>') { Clean-InlineHtml $Matches[1] } else { "STEP $num" }
+        $cardHtml = Find-MatchingDiv $questHtml $sm.Index
+        $day = if ($cardHtml -match '<div class="step-day">([\s\S]*?)</div>') { Clean-InlineHtml $Matches[1] } else { "STEP $n" }
         $title = if ($cardHtml -match '<div class="step-title">([\s\S]*?)</div>') { Clean-InlineHtml $Matches[1] } else { '' }
         $concept = if ($cardHtml -match '<div class="concept-box">([\s\S]*?)</div>') { Clean-InlineHtml $Matches[1] } else { '' }
 
-        [void]$sb.AppendLine("## $day — $title$onlyNote")
-        [void]$sb.AppendLine('')
+        [void]$out.AppendLine("### $day — $title$onlyNote")
+        [void]$out.AppendLine('')
         if ($concept) {
-            [void]$sb.AppendLine("**關卡重點：** $concept")
-            [void]$sb.AppendLine('')
+            [void]$out.AppendLine("**重點：** $concept")
+            [void]$out.AppendLine('')
         }
 
-        # 直媒前置區塊
         $subMatch = [regex]::Match($cardHtml, '<div class="sub-block"[^>]*>')
         if ($subMatch.Success) {
             $subBlock = Find-MatchingDiv $cardHtml $subMatch.Index
-            [void]$sb.AppendLine('### 直媒前置：先確認原房客（僅直媒件）')
-            [void]$sb.AppendLine('')
+            [void]$out.AppendLine('#### 直媒前置：先確認原房客（僅直媒件）')
+            [void]$out.AppendLine('')
             $subUl = [regex]::Match($subBlock, '<ul class="checklist"[^>]*>([\s\S]*?)</ul>')
             if ($subUl.Success) {
-                [void]$sb.AppendLine((Convert-ListHtmlToMd $subUl.Value 0))
-                [void]$sb.AppendLine('')
+                [void]$out.AppendLine((Convert-ListHtmlToMd $subUl.Value 0))
+                [void]$out.AppendLine('')
             }
-            $subAlerts = [regex]::Matches($subBlock, '<div class="alert-box[^"]*"[^>]*>([\s\S]*?)</div>')
-            foreach ($sa in $subAlerts) {
+            foreach ($sa in [regex]::Matches($subBlock, '<div class="alert-box[^"]*"[^>]*>([\s\S]*?)</div>')) {
                 foreach ($line in ((Clean-InlineHtml $sa.Groups[1].Value) -split "`n")) {
-                    [void]$sb.AppendLine("> $line")
+                    [void]$out.AppendLine("> $line")
                 }
-                [void]$sb.AppendLine('')
+                [void]$out.AppendLine('')
             }
             $cardWithoutSub = $cardHtml.Remove($subMatch.Index, $subBlock.Length)
         } else {
             $cardWithoutSub = $cardHtml
         }
 
-        # 主執行檢核清單
         $mainUl = [regex]::Match($cardWithoutSub, '<ul class="checklist"[^>]*>([\s\S]*?)</ul>')
         if ($mainUl.Success) {
-            [void]$sb.AppendLine('### 執行檢核清單')
-            [void]$sb.AppendLine('')
-            [void]$sb.AppendLine((Convert-ListHtmlToMd $mainUl.Value 0))
-            [void]$sb.AppendLine('')
+            [void]$out.AppendLine((Convert-ListHtmlToMd $mainUl.Value 0))
+            [void]$out.AppendLine('')
         }
-
-        # Alert boxes
-        $alerts = [regex]::Matches($cardWithoutSub, '<div class="alert-box[^"]*"[^>]*>([\s\S]*?)</div>')
-        foreach ($al in $alerts) {
+        foreach ($al in [regex]::Matches($cardWithoutSub, '<div class="alert-box[^"]*"[^>]*>([\s\S]*?)</div>')) {
             $txt = Clean-InlineHtml $al.Groups[1].Value
             if ($txt) {
                 foreach ($line in ($txt -split "`n")) {
-                    [void]$sb.AppendLine("> $line")
+                    [void]$out.AppendLine("> $line")
                 }
-                [void]$sb.AppendLine('')
+                [void]$out.AppendLine('')
             }
         }
-
-        # 任務資源連結（只保留有文字標題或外部連結）
-        $resLinks = [regex]::Matches($cardWithoutSub, '<a[^>]*class="res-btn[^"]*"[^>]*href="([^"]*)"[^>]*>[\s\S]*?<span class="rt">([\s\S]*?)</span>[\s\S]*?</a>')
-        if ($resLinks.Count -gt 0) {
-            [void]$sb.AppendLine('### 任務資源與參考連結')
-            [void]$sb.AppendLine('')
-            foreach ($rl in $resLinks) {
-                $href = $rl.Groups[1].Value.Trim()
-                $rt = Clean-InlineHtml $rl.Groups[2].Value
-                if ($href -match '^https?://') {
-                    [void]$sb.AppendLine("- $rt ：$href")
-                } else {
-                    [void]$sb.AppendLine("- $rt（站內對應頁面：``$href``）")
-                }
-            }
-            [void]$sb.AppendLine('')
-        }
-
-        # 完成條件
         if ($cardWithoutSub -match '<div class="goal-box">([\s\S]*?)</div>') {
-            $goal = Clean-InlineHtml $Matches[1]
-            [void]$sb.AppendLine("**$goal**")
-            [void]$sb.AppendLine('')
+            [void]$out.AppendLine('**' + (Clean-InlineHtml $Matches[1]) + '**')
+            [void]$out.AppendLine('')
         }
     }
-
-    # 本案收件清單規則（從 JS DOC_GROUPS & DOC_RULES 擷取）
-    [void]$sb.AppendLine('## 本案收件清單條件總表（依案件條件動態收件項目）')
-    [void]$sb.AppendLine('')
-    $groupsLine = if ($html -match "const DOC_GROUPS\s*=\s*\[([^\]]+)\]") { $Matches[1] } else { '' }
-    $groupNames = @()
-    if ($groupsLine) {
-        $groupNames = [regex]::Matches($groupsLine, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value }
-    }
-    $condMap = @{
-        "c.tax === 'ok'"       = '有當年度房屋稅單時'
-        "c.tax === 'lost'"     = '找不到房屋稅單時'
-        "c.tax === 'exempt'"   = '免稅、沒有繳納證明時'
-        "c.tax === 'newhouse'" = '新屋或當年度過戶時'
-        "c.tax === 'biz'"      = '稅單為營業用或非住非營時'
-        "c.co"                 = '房子有多位所有權人（共有）時'
-        "c.agent"              = '由代理人出面時'
-        "m === 'lease'"        = '僅招租件'
-        "m === 'direct'"       = '僅直媒件'
-        "c.cotenant"           = '共同承租（多位承租人）時'
-        "c.split"              = '配偶或未成年子女不同戶籍時'
-        "c.foreign"            = '有外籍配偶時'
-        "c.payee"              = '租補使用非本人帳戶時'
-        "c.preg"               = '弱勢身分：懷孕第二胎時'
-        "c.disab"              = '弱勢身分：身心障礙時'
-        "c.low"                = '弱勢身分：低收／中低收入戶時'
-        "c.single"             = '弱勢身分：特殊境遇家庭時'
-        "c.elder"              = '弱勢身分：滿 65 歲時'
-        "c.aborig"             = '弱勢身分：原住民時'
-        "c.plan === 'bao'"     = '方案為「包租」時'
-        "c.plan === 'bao' && c.six === 'full'" = '包租且具完整六個月轉帳證明時'
-        "c.plan === 'bao' && c.six === 'part'" = '包租且缺部分月份或信任租 C 含以下時'
-        "c.plan === 'bao' && c.six === 'none'" = '包租且完全無法提供六個月轉帳證明時'
-        "c.plan === 'dai' && c.oneyear"        = '代管一年期時'
-    }
-
-    if ($html -match 'const DOC_RULES\s*=\s*\[([\s\S]*?)\];') {
-        $rulesBlock = $Matches[1]
-        $ruleRx = [regex]"\{\s*id:\s*'[^']+',\s*g:\s*(\d+),\s*t:\s*'((?:\\'|[^'])*)'(?:,\s*w:\s*(?:\([^)]*\)|c)\s*=>\s*([^}]+))?\s*\}"
-        $ruleMatches = $ruleRx.Matches($rulesBlock)
-        for ($gi = 0; $gi -lt $groupNames.Count; $gi++) {
-            [void]$sb.AppendLine("### $($groupNames[$gi])")
-            [void]$sb.AppendLine('')
-            foreach ($rm in $ruleMatches) {
-                if ([int]$rm.Groups[1].Value -ne $gi) { continue }
-                $text = $rm.Groups[2].Value
-                $condExpr = $rm.Groups[3].Value.Trim()
-                $condLabel = if (-not $condExpr) { '必備文件' } elseif ($condMap.ContainsKey($condExpr)) { $condMap[$condExpr] } else { $condExpr }
-                [void]$sb.AppendLine("- **[$condLabel]** $text")
-            }
-            [void]$sb.AppendLine('')
-        }
-    }
-
-    # 常用工具（外部系統連結與提醒）
-    if ($html -match '<section class="tools" id="tools">([\s\S]*?)</section>') {
-        $toolsHtml = $Matches[1]
-        [void]$sb.AppendLine('## 常用外部作業系統與查詢入口')
-        [void]$sb.AppendLine('')
-        $toolLinks = [regex]::Matches($toolsHtml, '<a class="tool ext"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)</a>')
-        foreach ($tl in $toolLinks) {
-            $url = $tl.Groups[1].Value.Trim()
-            $inner = $tl.Groups[2].Value
-            $tt = if ($inner -match '<span class="tt">([\s\S]*?)</span>') { Clean-InlineHtml $Matches[1] } else { '' }
-            $ts = if ($inner -match '<span class="ts">([\s\S]*?)</span>') { Clean-InlineHtml $Matches[1] } else { '' }
-            $note = if ($ts) { "（$ts）" } else { '' }
-            [void]$sb.AppendLine("- **$tt**$note：$url")
-        }
-        [void]$sb.AppendLine('')
-    }
-
-    Write-Utf8File '01_新人業績地圖與案件流程.md' $sb.ToString()
+    return $out.ToString().Trim()
 }
 
 # ═══════════════════════════════════════════════════════
-# 2. 匯出 02_業務開發話術與行銷表單資源.md（來源：download.html + quest.html 話術）
+# 01_業務開發話術.md
 # ═══════════════════════════════════════════════════════
-function Export-SalesResourcesDoc {
+function Export-01-DevScripts {
     $dlHtml = Read-Utf8File 'download.html'
     $qHtml  = Read-Utf8File 'quest.html'
     $sb = New-Object System.Text.StringBuilder
 
-    [void]$sb.AppendLine('# 業務開發話術、信任租問卷與行銷表單資源')
+    [void]$sb.AppendLine('# 01｜業務開發話術與查證資源')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('> 資料來源：`download.html`、`quest.html`｜適用對象：星鴻包租代管－彰一處 內部同仁')
+    [void]$sb.AppendLine('> 資料來源：`download.html`、`quest.html`｜適用階段：開發房東、電話拜訪、加 LINE 追蹤與建立信任')
     [void]$sb.AppendLine('')
 
     if ($dlHtml -match '<div class="welcome-box">([\s\S]*?)</div>') {
@@ -473,205 +377,169 @@ function Export-SalesResourcesDoc {
     [void]$sb.AppendLine('```')
     [void]$sb.AppendLine('')
 
-    [void]$sb.AppendLine('## 三、房東疑慮查證與官方得標名單')
+    [void]$sb.AppendLine('## 三、房東疑慮防呆查證話術與官方得標名單')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('### 防呆查證話術')
     [void]$sb.AppendLine('```text')
     [void]$sb.AppendLine((Get-TextById $dlHtml 'sc-verify'))
     [void]$sb.AppendLine('```')
     [void]$sb.AppendLine('')
-    $hurcVerify = [regex]::Match($dlHtml, '<a href="(https://www\.hurc\.org\.tw[^"]+)"[^>]*>([\s\S]*?)</a>')
+    $hurcVerify = [regex]::Match($dlHtml, '<a href="(https://www\.hurc\.org\.tw[^"]+)"')
     if ($hurcVerify.Success) {
-        [void]$sb.AppendLine("- 國家住宅及都市更新中心【第五期】彰化縣得標名單官方網址：$($hurcVerify.Groups[1].Value)")
+        [void]$sb.AppendLine("- **國家住宅及都市更新中心【第五期】彰化縣得標名單官方網址**：$($hurcVerify.Groups[1].Value)")
         [void]$sb.AppendLine('')
     }
 
-    [void]$sb.AppendLine('## 四、信任租對話話術稿與租客預問表單')
+    # 其他開發用行銷 DM（不含信任租 DM，信任租 DM 收錄於 02_業務帶看使用.md）
+    if ($dlHtml -match '<div id="dm-tab"[^>]*>([\s\S]*?)<!-- 選單三 -->') {
+        $dmHtml = $Matches[1]
+        [void]$sb.AppendLine('## 四、開發用行銷 DM 下載（電子／保險／中位數 DM）')
+        [void]$sb.AppendLine('')
+        $cardRx = [regex]'<div class="res-title">([\s\S]*?)</div>\s*<div class="res-desc"[^>]*>([\s\S]*?)</div>\s*<a href="([^"]+)"'
+        foreach ($cm in $cardRx.Matches($dmHtml)) {
+            $t = Clean-InlineHtml $cm.Groups[1].Value
+            if ($t -like '*信任租*') { continue }
+            $d = Clean-InlineHtml $cm.Groups[2].Value
+            $u = $cm.Groups[3].Value.Trim()
+            [void]$sb.AppendLine("- **$t**：$d")
+            [void]$sb.AppendLine("  - 下載連結：$u")
+        }
+        [void]$sb.AppendLine('')
+    }
+
+    [void]$sb.AppendLine('## 五、新人開發前置流程（STEP 01～03）')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('### 向房東說明「信任租」對話話術稿')
+    [void]$sb.AppendLine((Extract-QuestSteps $qHtml @(1, 2, 3)))
+    [void]$sb.AppendLine('')
+
+    Write-Utf8File '01_業務開發話術.md' $sb.ToString()
+}
+
+# ═══════════════════════════════════════════════════════
+# 02_業務帶看使用.md
+# ═══════════════════════════════════════════════════════
+function Export-02-Viewing {
+    $dlHtml  = Read-Utf8File 'download.html'
+    $qHtml   = Read-Utf8File 'quest.html'
+    $idxHtml = Read-Utf8File 'index.html'
+    $lstHtml = Read-Utf8File 'listings.html'
+    $sb = New-Object System.Text.StringBuilder
+
+    [void]$sb.AppendLine('# 02｜業務帶看使用（信任租話術、預問表單與帶看配案）')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('> 資料來源：`quest.html`、`download.html`、`index.html`、`listings.html`｜適用階段：刊登招租、預約帶看、向房客／房東說明信任租')
+    [void]$sb.AppendLine('')
+
+    [void]$sb.AppendLine('## 一、向房東說明「信任租」對話話術稿')
+    [void]$sb.AppendLine('')
     [void]$sb.AppendLine('```text')
     [void]$sb.AppendLine((Get-TextById $qHtml 'trustScriptText'))
     [void]$sb.AppendLine('```')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('### 租客資訊預問表單')
+
+    [void]$sb.AppendLine('## 二、向房客說明「信任租」口頭話術與帶看留意事項')
+    [void]$sb.AppendLine('')
+    $interCard = Extract-IndexCard $idxHtml '間媒'
+    if ($interCard) {
+        [void]$sb.AppendLine($interCard.md)
+        [void]$sb.AppendLine('')
+    }
+
+    [void]$sb.AppendLine('## 三、租客資訊預問表單（11 項）')
+    [void]$sb.AppendLine('')
     [void]$sb.AppendLine('```text')
     [void]$sb.AppendLine((Get-TextById $qHtml 'tenantTemplateText'))
     [void]$sb.AppendLine('```')
     [void]$sb.AppendLine('')
 
-    # 行銷 DM 專區
+    # 業務資源內行銷 DM 的信任租 DM + 雲端資料夾
+    [void]$sb.AppendLine('## 四、業務資源內行銷 DM：信任租 DM 與專區連結')
+    [void]$sb.AppendLine('')
     if ($dlHtml -match '<div id="dm-tab"[^>]*>([\s\S]*?)<!-- 選單三 -->') {
         $dmHtml = $Matches[1]
-        [void]$sb.AppendLine('## 五、行銷 DM 下載專區')
-        [void]$sb.AppendLine('')
-        $dmCards = [regex]::Matches($dmHtml, '<div class="res-card">([\s\S]*?)</div>\s*(?=(?:<!--|<div class="res-card">|</div>))')
-        # 使用穩定正則擷取每張 res-card 內的標題、說明與連結
         $cardRx = [regex]'<div class="res-title">([\s\S]*?)</div>\s*<div class="res-desc"[^>]*>([\s\S]*?)</div>\s*<a href="([^"]+)"'
         foreach ($cm in $cardRx.Matches($dmHtml)) {
             $t = Clean-InlineHtml $cm.Groups[1].Value
+            if ($t -notlike '*信任租*') { continue }
             $d = Clean-InlineHtml $cm.Groups[2].Value
             $u = $cm.Groups[3].Value.Trim()
             [void]$sb.AppendLine("- **$t**：$d")
             [void]$sb.AppendLine("  - 下載連結：$u")
         }
-        [void]$sb.AppendLine('')
     }
-
-    # 合約與委託書範本
-    if ($dlHtml -match '<div id="doc-tab"[^>]*>([\s\S]*?)</div>\s*</div>\s*</div>') {
-        $docHtml = $Matches[1]
-        [void]$sb.AppendLine('## 六、合約與委託書範本下載專區')
-        [void]$sb.AppendLine('')
-        $cardRx = [regex]'<div class="res-title">([\s\S]*?)</div>\s*<div class="res-desc"[^>]*>([\s\S]*?)</div>\s*<a href="([^"]+)"'
-        foreach ($cm in $cardRx.Matches($docHtml)) {
-            $t = Clean-InlineHtml $cm.Groups[1].Value
-            $d = Clean-InlineHtml $cm.Groups[2].Value
-            $u = $cm.Groups[3].Value.Trim()
-            [void]$sb.AppendLine("- **$t**：$d")
-            [void]$sb.AppendLine("  - 下載連結：$u")
-        }
-        [void]$sb.AppendLine('')
+    foreach ($rb in [regex]::Matches($qHtml, '<a href="(https://drive\.google\.com[^"]+)"[^>]*class="res-btn[^"]*"[^>]*>[\s\S]*?<span class="rt">([\s\S]*?)</span>')) {
+        $u = $rb.Groups[1].Value.Trim()
+        $t = Clean-InlineHtml $rb.Groups[2].Value
+        [void]$sb.AppendLine("- **$t**：$u")
     }
+    [void]$sb.AppendLine('')
 
-    Write-Utf8File '02_業務開發話術與行銷表單資源.md' $sb.ToString()
+    [void]$sb.AppendLine('## 五、招租與帶看流程檢核（STEP 04～05）')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine((Extract-QuestSteps $qHtml @(4, 5)))
+    [void]$sb.AppendLine('')
+
+    # 招租案件配案系統摘要（從 listings.html 提取）
+    $staleDays = if ($lstHtml -match 'const STALE_DAYS\s*=\s*(\d+)') { $Matches[1] } else { '7' }
+    $maxPhotos = if ($lstHtml -match 'const MAX_PHOTOS_PER_LISTING\s*=\s*(\d+)') { $Matches[1] } else { '12' }
+    $depositMonths = if ($lstHtml -match 'const DEPOSIT_MONTHS\s*=\s*(\d+)') { $Matches[1] } else { '2' }
+    $roomTypes = if ($lstHtml -match "const ROOM_TYPES\s*=\s*\[([^\]]+)\]") {
+        ([regex]::Matches($Matches[1], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value }) -join '、'
+    } else { '' }
+    $parkingOpts = if ($lstHtml -match "const PARKING_OPTIONS\s*=\s*\[([^\]]+)\]") {
+        ([regex]::Matches($Matches[1], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value }) -join '、'
+    } else { '' }
+    $equipOpts = if ($lstHtml -match "const EQUIP_OPTIONS\s*=\s*\[([^\]]+)\]") {
+        ([regex]::Matches($Matches[1], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value }) -join '、'
+    } else { '' }
+    $defMgr = if ($lstHtml -match "const DEFAULT_MGR_LICENSE\s*=\s*'([^']+)'") { $Matches[1] } else { '' }
+    $defAgent = if ($lstHtml -match "const DEFAULT_AGENT_LICENSE\s*=\s*'([^']+)'") { $Matches[1] } else { '' }
+
+    [void]$sb.AppendLine('## 六、站內招租案件系統與配案規範')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('- **宅別分類**：`社宅`、`一般宅`、`可一般可社宅`')
+    [void]$sb.AppendLine("- **房型選項**：$roomTypes")
+    [void]$sb.AppendLine("- **押金預設**：固定 **$depositMonths 個月租金**")
+    [void]$sb.AppendLine("- **條件篩選項目**：可寵（可寵／不可寵／可議）、車位可複選（$parkingOpts，有車位可填車位租金）、神明（可神明／不可神明／可議）、開火（可開火／僅限電器／不可開火）")
+    [void]$sb.AppendLine("- **設備選項**：$equipOpts")
+    [void]$sb.AppendLine("- **照片與時效規則**：每物件最多上傳 **$maxPhotos 張**照片（自動壓縮、刪案同步釋放雲端 1 GB 空間）；上架滿 **$staleDays 天**未確認會提醒業務確認是否仍在出租。")
+    [void]$sb.AppendLine('- **租客看屋入口**：租客僅需輸入**業務全名**即可瀏覽，系統會自動遮罩門牌（僅顯示至路段或巷，隱藏弄、號、樓層）。')
+    [void]$sb.AppendLine("- **公司預設法定標註**：`星鴻股份有限公司（112）彰縣租賃字第028號`、不動產經紀人 `（105）中市經紀字第01733號`、預設管理人 ``$defMgr``、預設營業員 ``$defAgent``；社宅案件另標註免仲介服務費與 13 都租屋補助。")
+    [void]$sb.AppendLine('')
+
+    Write-Utf8File '02_業務帶看使用.md' $sb.ToString()
 }
 
 # ═══════════════════════════════════════════════════════
-# 3. 匯出 03_收件審查規範與房東客資料範本.md（來源：index.html）
+# 03_房客資格審查.md
 # ═══════════════════════════════════════════════════════
-function Export-IntakeRulesDoc {
-    $html = Read-Utf8File 'index.html'
-    $sb = New-Object System.Text.StringBuilder
-
-    [void]$sb.AppendLine('# 收件流程、審查規範與房東客資料範本')
-    [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('> 資料來源：`index.html`｜星鴻包租代管－彰一處 內部進件防呆指南')
-    [void]$sb.AppendLine('')
-
-    $cardRx = [regex]'<div class="card">\s*<div class="card-header[^>]*>[\s\S]*?<span>([\s\S]*?)</span>[\s\S]*?<div class="card-body">([\s\S]*?)</div>\s*</div>\s*</div>'
-    # 改用 Find-MatchingDiv 精確擷取每張 .card，避免嵌套 div 截斷
-    $cardOpenRx = [regex]'<div class="card">'
-    foreach ($cm in $cardOpenRx.Matches($html)) {
-        $cardHtml = Find-MatchingDiv $html $cm.Index
-        $title = if ($cardHtml -match '<div class="icon-group">[\s\S]*?<span>([\s\S]*?)</span>') { Clean-InlineHtml $Matches[1] } else { '收件規範' }
-        $bodyOpen = [regex]::Match($cardHtml, '<div class="card-body">')
-        if (-not $bodyOpen.Success) { continue }
-        $bodyDiv = Find-MatchingDiv $cardHtml $bodyOpen.Index
-        # 取得首層 <ul ...>...</ul>
-        $ulOpen = [regex]::Match($bodyDiv, '<ul\b[^>]*>')
-        if (-not $ulOpen.Success) { continue }
-        $ulHtml = $bodyDiv.Substring($ulOpen.Index, $bodyDiv.Length - $ulOpen.Index - 6)
-
-        [void]$sb.AppendLine("## $title")
-        [void]$sb.AppendLine('')
-        [void]$sb.AppendLine((Convert-ListHtmlToMd $ulHtml 0))
-        [void]$sb.AppendLine('')
-    }
-
-    Write-Utf8File '03_收件審查規範與房東客資料範本.md' $sb.ToString()
-}
-
-# ═══════════════════════════════════════════════════════
-# 4. 匯出 04_社宅收件拍照規範與熱水器滅火器指南.md（來源：photo.html）
-# ═══════════════════════════════════════════════════════
-function Export-PhotoGuideDoc {
-    $html = Read-Utf8File 'photo.html'
-    $sb = New-Object System.Text.StringBuilder
-
-    [void]$sb.AppendLine('# 社宅收件拍照規範與指南（六大拍照要點）')
-    [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('> 資料來源：`photo.html`｜星鴻包租代管 六大拍照要點審核規範')
-    [void]$sb.AppendLine('')
-
-    $photoCardRx = [regex]'<div class="photo-card[^"]*"[^>]*id="card(\d+)"[^>]*>'
-    foreach ($pm in $photoCardRx.Matches($html)) {
-        $cardNum = $pm.Groups[1].Value
-        $cardHtml = Find-MatchingDiv $html $pm.Index
-        $cat = if ($cardHtml -match '<div class="card-cat">([\s\S]*?)</div>') { Clean-InlineHtml $Matches[1] } else { '' }
-        $title = if ($cardHtml -match '<div class="card-title">([\s\S]*?)</div>') { Clean-InlineHtml $Matches[1] } else { "項目 $cardNum" }
-
-        [void]$sb.AppendLine("## $title（$cat）")
-        [void]$sb.AppendLine('')
-
-        $ulMatch = [regex]::Match($cardHtml, '<ul class="rule-list">([\s\S]*?)</ul>')
-        if ($ulMatch.Success) {
-            [void]$sb.AppendLine((Convert-ListHtmlToMd $ulMatch.Value 0))
-            [void]$sb.AppendLine('')
-        }
-
-        $alerts = [regex]::Matches($cardHtml, '<div class="alert-box[^"]*">([\s\S]*?)</div>')
-        foreach ($al in $alerts) {
-            $txt = Clean-InlineHtml $al.Groups[1].Value
-            if ($txt) {
-                foreach ($line in ($txt -split "`n")) {
-                    [void]$sb.AppendLine("> $line")
-                }
-                [void]$sb.AppendLine('')
-            }
-        }
-
-        # ITEM 4：滅火器 4 大拍法範例說明
-        if ($cardNum -eq '4') {
-            [void]$sb.AppendLine('### 滅火器拍照範例（4 大必拍角度）')
-            [void]$sb.AppendLine('')
-            $exRx = [regex]'<div style="font-size:11px;font-weight:900;[^"]*">([\s\S]*?)</div>\s*<div style="font-size:10px;[^"]*">([\s\S]*?)</div>([\s\S]*?)</div>\s*</div>'
-            foreach ($em in $exRx.Matches($cardHtml)) {
-                $exTitle = Clean-InlineHtml $em.Groups[1].Value
-                $exDesc = Clean-InlineHtml $em.Groups[2].Value
-                $exExtra = Clean-InlineHtml $em.Groups[3].Value
-                $line = "- **$exTitle**：$exDesc"
-                if ($exExtra) { $line += "（$exExtra）" }
-                [void]$sb.AppendLine($line)
-            }
-            if ($cardHtml -match '📅 製造日期 ＋ 地址（5 張範本）[\s\S]*?<div style="font-size:10px;[^"]*margin-left:auto;">([\s\S]*?)</div>') {
-                $note4 = Clean-InlineHtml $Matches[1]
-                [void]$sb.AppendLine("- **📅 製造日期 ＋ 地址（5 張範本）**：$note4")
-            }
-            [void]$sb.AppendLine('')
-        }
-
-        # ITEM 5：從 shopeeData 解析熱水器三大類型 11 種情境拍法
-        if ($cardNum -eq '5' -and $html -match 'const shopeeData\s*=\s*\{([\s\S]*?)\n\s*\};') {
-            $sData = $Matches[1]
-            [void]$sb.AppendLine('### 熱水器拍照標準圖卡（三大類型 · 11 種情境拍法）')
-            [void]$sb.AppendLine('')
-            [void]$sb.AppendLine('- 類型一：**☀️ 1. 室外（5 種拍法）**')
-            [void]$sb.AppendLine('- 類型二：**🏠 2. 室內／強排（3 種拍法）**')
-            [void]$sb.AppendLine('- 類型三：**⚡ 3. 電熱水器（3 種拍法：一般立式／天花板／太陽能）**')
-            [void]$sb.AppendLine('')
-
-            $entryRx = [regex]"(\d+)\s*:\s*\{\s*title:\s*'([^']+)',\s*img:\s*'[^']+',\s*points:\s*\[([\s\S]*?)\]\s*\}"
-            foreach ($em in $entryRx.Matches($sData)) {
-                $sTitle = $em.Groups[2].Value.Trim()
-                $ptsBlock = $em.Groups[3].Value
-                [void]$sb.AppendLine("#### $sTitle")
-                [void]$sb.AppendLine('')
-                foreach ($pm2 in [regex]::Matches($ptsBlock, "'((?:\\'|[^'])*)'")) {
-                    [void]$sb.AppendLine("- $($pm2.Groups[1].Value)")
-                }
-                [void]$sb.AppendLine('')
-            }
-        }
-    }
-
-    Write-Utf8File '04_社宅收件拍照規範與熱水器滅火器指南.md' $sb.ToString()
-}
-
-# ═══════════════════════════════════════════════════════
-# 5. 匯出 05_五期社宅共住親屬規定與招租配案系統規範.md（來源：relation.html + listings.html）
-# ═══════════════════════════════════════════════════════
-function Export-RelationAndListingsDoc {
+function Export-03-TenantQualification {
+    $idxHtml = Read-Utf8File 'index.html'
     $relHtml = Read-Utf8File 'relation.html'
-    $lstHtml = Read-Utf8File 'listings.html'
+    $qHtml   = Read-Utf8File 'quest.html'
     $sb = New-Object System.Text.StringBuilder
 
-    [void]$sb.AppendLine('# 五期社宅共住親屬規定與招租配案系統規範')
+    [void]$sb.AppendLine('# 03｜房客資格審查、應備資料與共住親屬規定')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('> 資料來源：`relation.html`、`listings.html`')
+    [void]$sb.AppendLine('> 資料來源：`index.html`、`relation.html`、`quest.html`｜適用階段：房客資料收集、一般戶與弱勢戶審查、共住親等試算')
     [void]$sb.AppendLine('')
 
-    # ── Part A：五期社宅共住親屬規範 ──
-    [void]$sb.AppendLine('## 一、五期社宅共住親屬資格規範（§30 條規）')
+    $tenantCard = Extract-IndexCard $idxHtml '【房客】通用資料'
+    if ($tenantCard) {
+        [void]$sb.AppendLine("## 一、$($tenantCard.title)")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine($tenantCard.md)
+        [void]$sb.AppendLine('')
+    }
+
+    $weakCard = Extract-IndexCard $idxHtml '弱勢戶'
+    if ($weakCard) {
+        [void]$sb.AppendLine("## 二、$($weakCard.title)")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine($weakCard.md)
+        [void]$sb.AppendLine('')
+    }
+
+    [void]$sb.AppendLine('## 三、五期社宅共住親屬資格規範（§30 條規）')
     [void]$sb.AppendLine('')
     if ($relHtml -match '<div class="rule-banner">([\s\S]*?)</div>') {
         foreach ($line in ((Clean-InlineHtml $Matches[1]) -split "`n")) {
@@ -705,7 +573,6 @@ function Export-RelationAndListingsDoc {
     }
     [void]$sb.AppendLine('')
 
-    # 從 relationData JS 解析 17 種詳細稱謂判別
     if ($relHtml -match 'const relationData\s*=\s*\{([\s\S]*?)\n\s*\};') {
         $rData = $Matches[1]
         [void]$sb.AppendLine('### 常見親屬稱謂詳細試算一覽（17 類）')
@@ -720,66 +587,246 @@ function Export-RelationAndListingsDoc {
         [void]$sb.AppendLine('')
     }
 
-    # ── Part B：招租案件上架與配案系統規範（從 listings.html 提取） ──
-    [void]$sb.AppendLine('## 二、招租案件上架與配案系統規範')
-    [void]$sb.AppendLine('')
+    # 300 億試算與申請常用入口
+    if ($qHtml -match '<section class="tools" id="tools">([\s\S]*?)</section>') {
+        $toolsHtml = $Matches[1]
+        [void]$sb.AppendLine('## 四、租補資格查詢與試算工具連結')
+        [void]$sb.AppendLine('')
+        foreach ($tl in [regex]::Matches($toolsHtml, '<a class="tool ext"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)</a>')) {
+            $url = $tl.Groups[1].Value.Trim()
+            $inner = $tl.Groups[2].Value
+            $tt = if ($inner -match '<span class="tt">([\s\S]*?)</span>') { Clean-InlineHtml $Matches[1] } else { '' }
+            if ($tt -match '300 億|法源網') {
+                [void]$sb.AppendLine("- **$tt**：$url")
+            }
+        }
+        [void]$sb.AppendLine('')
+    }
 
-    $staleDays = if ($lstHtml -match 'const STALE_DAYS\s*=\s*(\d+)') { $Matches[1] } else { '7' }
-    $maxPhotos = if ($lstHtml -match 'const MAX_PHOTOS_PER_LISTING\s*=\s*(\d+)') { $Matches[1] } else { '12' }
-    $depositMonths = if ($lstHtml -match 'const DEPOSIT_MONTHS\s*=\s*(\d+)') { $Matches[1] } else { '2' }
-    $defMgr = if ($lstHtml -match "const DEFAULT_MGR_LICENSE\s*=\s*'([^']+)'") { $Matches[1] } else { '' }
-    $defAgent = if ($lstHtml -match "const DEFAULT_AGENT_LICENSE\s*=\s*'([^']+)'") { $Matches[1] } else { '' }
-
-    $roomTypes = if ($lstHtml -match "const ROOM_TYPES\s*=\s*\[([^\]]+)\]") {
-        ([regex]::Matches($Matches[1], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value }) -join '、'
-    } else { '' }
-    $parkingOpts = if ($lstHtml -match "const PARKING_OPTIONS\s*=\s*\[([^\]]+)\]") {
-        ([regex]::Matches($Matches[1], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value }) -join '、'
-    } else { '' }
-    $equipOpts = if ($lstHtml -match "const EQUIP_OPTIONS\s*=\s*\[([^\]]+)\]") {
-        ([regex]::Matches($Matches[1], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value }) -join '、'
-    } else { '' }
-
-    [void]$sb.AppendLine('### 上架欄位與條件規範')
-    [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('- **宅別分類**：`社宅`、`一般宅`、`可一般可社宅`')
-    [void]$sb.AppendLine("- **房型選項**：$roomTypes")
-    [void]$sb.AppendLine('- **格局與規格欄位**：房／廳／衛／陽台、坪數、樓層、是否有電梯、水費計算（台水自行繳納或自填）、電費計算（台電自行繳納或自填）、最短租期、管理費')
-    [void]$sb.AppendLine("- **押金標準**：固定為 **$depositMonths 個月租金**")
-    [void]$sb.AppendLine("- **條件欄位**：是否可寵（可寵／不可寵／可議）、車位可複選（$parkingOpts，有車位時可填車位租金）、是否可神明（可神明／不可神明／可議）、是否可開火（可開火／僅限電器／不可開火）")
-    [void]$sb.AppendLine("- **預設設備選項（可複選與自訂新增）**：$equipOpts")
-    [void]$sb.AppendLine("- **照片限制**：每筆物件最多上傳 **$maxPhotos 張** 照片（系統自動縮圖壓縮為寬度上限 1280px WebP/JPEG）；全團隊共用 1 GB 雲端空間，編輯刪照或刪除案件時會同步清除雲端圖檔釋放空間。")
-    [void]$sb.AppendLine('')
-
-    [void]$sb.AppendLine('### 定期確認、權限與租客隱私規則')
-    [void]$sb.AppendLine('')
-    [void]$sb.AppendLine("- **滿 $staleDays 天出租狀態確認**：上架或上次確認後滿 **$staleDays 天** 未更新者會標記「滿${staleDays}天待確認」，業務登入時會跳出確認視窗（可一鍵確認仍在出租、暫停招租或已出租刪除）。")
-    [void]$sb.AppendLine('- **暫停招租**：暫停後僅負責業務本人與開發者看得到，租客與其他業務無法瀏覽。')
-    [void]$sb.AppendLine('- **三種登入與使用權限**：')
-    [void]$sb.AppendLine('  - **業務帳號（專屬密碼）**：可瀏覽全部招租中物件、上架新案件、編輯／暫停／刪除自己名下物件，並可綁定個人證照字號。')
-    [void]$sb.AppendLine('  - **共用瀏覽模式（共用密碼）**：僅供業務瀏覽全部招租案件。')
-    [void]$sb.AppendLine('  - **開發者權限**：可管理業務帳號、檢視每筆物件首次上架日期與上架天數統計，並可編輯／刪除任何案件。')
-    [void]$sb.AppendLine('  - **租客看屋入口**：僅需輸入**業務全名**（無須地區、無須密碼），系統會自動遮罩物件門牌號碼（僅顯示至路段或巷，隱藏弄、號、樓層），並將聯繫窗口顯示為該負責業務。')
-    [void]$sb.AppendLine('')
-
-    [void]$sb.AppendLine('### 公司法定資訊與預設證號（自動帶入招租文案頁尾）')
-    [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('- **公司名稱與租賃業登記字號**：`星鴻股份有限公司（112）彰縣租賃字第028號`')
-    [void]$sb.AppendLine('- **不動產經紀人**：`（105）中市經紀字第01733號`')
-    if ($defMgr) { [void]$sb.AppendLine("- **預設租賃住宅管理人證號**（業務未自訂時套用）：``$defMgr``") }
-    if ($defAgent) { [void]$sb.AppendLine("- **預設不動產營業員證號**（業務未自訂時套用）：``$defAgent``") }
-    [void]$sb.AppendLine('- **社宅案件額外法定標註**：')
-    [void]$sb.AppendLine('  - `👑本案件為社會住宅包租代管計畫，免仲介服務費👑`')
-    [void]$sb.AppendLine('  - `社會住宅 / 13都租屋補助 /代租代管 / 物業管理`')
-    [void]$sb.AppendLine('')
-
-    Write-Utf8File '05_五期社宅共住親屬規定與招租配案系統規範.md' $sb.ToString()
+    Write-Utf8File '03_房客資格審查.md' $sb.ToString()
 }
 
-Write-Host '開始萃取星鴻社宅網站知識庫至 notebooklm_docs/ ...' -ForegroundColor Cyan
-Export-QuestDoc
-Export-SalesResourcesDoc
-Export-IntakeRulesDoc
-Export-PhotoGuideDoc
-Export-RelationAndListingsDoc
-Write-Host '全部 Markdown 知識庫匯出完成！' -ForegroundColor Cyan
+# ═══════════════════════════════════════════════════════
+# 04_房東物件資料.md
+# ═══════════════════════════════════════════════════════
+function Export-04-LandlordAndProperty {
+    $idxHtml   = Read-Utf8File 'index.html'
+    $photoHtml = Read-Utf8File 'photo.html'
+    $dlHtml    = Read-Utf8File 'download.html'
+    $qHtml     = Read-Utf8File 'quest.html'
+    $sb = New-Object System.Text.StringBuilder
+
+    [void]$sb.AppendLine('# 04｜房東應備資料、物件六大拍照規範與熱水器滅火器指南')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('> 資料來源：`index.html`、`photo.html`、`download.html`、`quest.html`｜適用階段：向房東收件、代辦稅單謄本、拍攝符合審核標準之物件照片')
+    [void]$sb.AppendLine('')
+
+    $landlordCard = Extract-IndexCard $idxHtml '【房東】所需資料'
+    if ($landlordCard) {
+        [void]$sb.AppendLine("## 一、$($landlordCard.title)")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine($landlordCard.md)
+        [void]$sb.AppendLine('')
+    }
+
+    [void]$sb.AppendLine('## 二、社宅收件拍照規範與指南（六大拍照要點）')
+    [void]$sb.AppendLine('')
+
+    $photoCardRx = [regex]'<div class="photo-card[^"]*"[^>]*id="card(\d+)"[^>]*>'
+    foreach ($pm in $photoCardRx.Matches($photoHtml)) {
+        $cardNum = $pm.Groups[1].Value
+        $cardHtml = Find-MatchingDiv $photoHtml $pm.Index
+        $cat = if ($cardHtml -match '<div class="card-cat">([\s\S]*?)</div>') { Clean-InlineHtml $Matches[1] } else { '' }
+        $title = if ($cardHtml -match '<div class="card-title">([\s\S]*?)</div>') { Clean-InlineHtml $Matches[1] } else { "項目 $cardNum" }
+
+        [void]$sb.AppendLine("### $title（$cat）")
+        [void]$sb.AppendLine('')
+
+        $ulMatch = [regex]::Match($cardHtml, '<ul class="rule-list">([\s\S]*?)</ul>')
+        if ($ulMatch.Success) {
+            [void]$sb.AppendLine((Convert-ListHtmlToMd $ulMatch.Value 0))
+            [void]$sb.AppendLine('')
+        }
+
+        foreach ($al in [regex]::Matches($cardHtml, '<div class="alert-box[^"]*">([\s\S]*?)</div>')) {
+            $txt = Clean-InlineHtml $al.Groups[1].Value
+            if ($txt) {
+                foreach ($line in ($txt -split "`n")) {
+                    [void]$sb.AppendLine("> $line")
+                }
+                [void]$sb.AppendLine('')
+            }
+        }
+
+        if ($cardNum -eq '4') {
+            [void]$sb.AppendLine('#### 滅火器拍照範例（4 大必拍角度）')
+            [void]$sb.AppendLine('')
+            $exRx = [regex]'<div style="font-size:11px;font-weight:900;[^"]*">([\s\S]*?)</div>\s*<div style="font-size:10px;[^"]*">([\s\S]*?)</div>([\s\S]*?)</div>\s*</div>'
+            foreach ($em in $exRx.Matches($cardHtml)) {
+                $exTitle = Clean-InlineHtml $em.Groups[1].Value
+                $exDesc = Clean-InlineHtml $em.Groups[2].Value
+                $exExtra = Clean-InlineHtml $em.Groups[3].Value
+                $line = "- **$exTitle**：$exDesc"
+                if ($exExtra) { $line += "（$exExtra）" }
+                [void]$sb.AppendLine($line)
+            }
+            if ($cardHtml -match '📅 製造日期 ＋ 地址（5 張範本）[\s\S]*?<div style="font-size:10px;[^"]*margin-left:auto;">([\s\S]*?)</div>') {
+                $note4 = Clean-InlineHtml $Matches[1]
+                [void]$sb.AppendLine("- **📅 製造日期 ＋ 地址（5 張範本）**：$note4")
+            }
+            [void]$sb.AppendLine('')
+        }
+
+        if ($cardNum -eq '5' -and $photoHtml -match 'const shopeeData\s*=\s*\{([\s\S]*?)\n\s*\};') {
+            $sData = $Matches[1]
+            [void]$sb.AppendLine('#### 熱水器拍照標準圖卡（三大類型 · 11 種情境拍法）')
+            [void]$sb.AppendLine('')
+            [void]$sb.AppendLine('- 類型一：**☀️ 1. 室外（5 種拍法）**')
+            [void]$sb.AppendLine('- 類型二：**🏠 2. 室內／強排（3 種拍法）**')
+            [void]$sb.AppendLine('- 類型三：**⚡ 3. 電熱水器（3 種拍法：一般立式／天花板／太陽能）**')
+            [void]$sb.AppendLine('')
+
+            $entryRx = [regex]"(\d+)\s*:\s*\{\s*title:\s*'([^']+)',\s*img:\s*'[^']+',\s*points:\s*\[([\s\S]*?)\]\s*\}"
+            foreach ($em in $entryRx.Matches($sData)) {
+                $sTitle = $em.Groups[2].Value.Trim()
+                $ptsBlock = $em.Groups[3].Value
+                [void]$sb.AppendLine("##### $sTitle")
+                [void]$sb.AppendLine('')
+                foreach ($pm2 in [regex]::Matches($ptsBlock, "'((?:\\'|[^'])*)'")) {
+                    [void]$sb.AppendLine("- $($pm2.Groups[1].Value)")
+                }
+                [void]$sb.AppendLine('')
+            }
+        }
+    }
+
+    # 合約與委託書下載、房東查詢外部系統
+    if ($dlHtml -match '<div id="doc-tab"[^>]*>([\s\S]*?)</div>\s*</div>\s*</div>') {
+        $docHtml = $Matches[1]
+        [void]$sb.AppendLine('## 三、合約與各式委託書／授權書範本連結')
+        [void]$sb.AppendLine('')
+        $cardRx = [regex]'<div class="res-title">([\s\S]*?)</div>\s*<div class="res-desc"[^>]*>([\s\S]*?)</div>\s*<a href="([^"]+)"'
+        foreach ($cm in $cardRx.Matches($docHtml)) {
+            $t = Clean-InlineHtml $cm.Groups[1].Value
+            $d = Clean-InlineHtml $cm.Groups[2].Value
+            $u = $cm.Groups[3].Value.Trim()
+            [void]$sb.AppendLine("- **$t**：$d")
+            [void]$sb.AppendLine("  - 下載連結：$u")
+        }
+        [void]$sb.AppendLine('')
+    }
+
+    if ($qHtml -match '<section class="tools" id="tools">([\s\S]*?)</section>') {
+        $toolsHtml = $Matches[1]
+        [void]$sb.AppendLine('## 四、房東物件作業常用外部查詢系統')
+        [void]$sb.AppendLine('')
+        foreach ($tl in [regex]::Matches($toolsHtml, '<a class="tool ext"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)</a>')) {
+            $url = $tl.Groups[1].Value.Trim()
+            $inner = $tl.Groups[2].Value
+            $tt = if ($inner -match '<span class="tt">([\s\S]*?)</span>') { Clean-InlineHtml $Matches[1] } else { '' }
+            $ts = if ($inner -match '<span class="ts">([\s\S]*?)</span>') { Clean-InlineHtml $Matches[1] } else { '' }
+            if ($tt -notmatch '300 億|法源網') {
+                $note = if ($ts) { "（$ts）" } else { '' }
+                [void]$sb.AppendLine("- **$tt**$note：$url")
+            }
+        }
+        [void]$sb.AppendLine('')
+    }
+
+    Write-Utf8File '04_房東物件資料.md' $sb.ToString()
+}
+
+# ═══════════════════════════════════════════════════════
+# 05_媒合簽呈.md
+# ═══════════════════════════════════════════════════════
+function Export-05-MatchAndPetitions {
+    $idxHtml = Read-Utf8File 'index.html'
+    $qHtml   = Read-Utf8File 'quest.html'
+    $sb = New-Object System.Text.StringBuilder
+
+    [void]$sb.AppendLine('# 05｜媒合簽呈規範、範本與收件進審流程')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('> 資料來源：`index.html`、`quest.html`｜適用階段：包租六個月繳租證明審查、緊急聯絡人、包租／代管簽呈、系統預審、公證簽約與紙本複審')
+    [void]$sb.AppendLine('')
+
+    $baoCard = Extract-IndexCard $idxHtml '包租案件必須收集資料'
+    if ($baoCard) {
+        [void]$sb.AppendLine("## 一、$($baoCard.title)")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine($baoCard.md)
+        [void]$sb.AppendLine('')
+    }
+
+    $daiCard = Extract-IndexCard $idxHtml '代管案件注意事項'
+    if ($daiCard) {
+        [void]$sb.AppendLine("## 二、$($daiCard.title)")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine($daiCard.md)
+        [void]$sb.AppendLine('')
+    }
+
+    [void]$sb.AppendLine('## 三、收齊資料、系統預審、簽約公證與繳回複審流程（STEP 06～10）')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine((Extract-QuestSteps $qHtml @(6, 7, 8, 9, 10)))
+    [void]$sb.AppendLine('')
+
+    # 動態收件清單條件總表（特別是簽呈與附件）
+    $groupsLine = if ($qHtml -match "const DOC_GROUPS\s*=\s*\[([^\]]+)\]") { $Matches[1] } else { '' }
+    $groupNames = if ($groupsLine) { [regex]::Matches($groupsLine, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value } } else { @() }
+    $condMap = @{
+        "c.tax === 'ok'"       = '有當年度房屋稅單時'
+        "c.tax === 'lost'"     = '找不到房屋稅單時'
+        "c.tax === 'exempt'"   = '免稅、沒有繳納證明時'
+        "c.tax === 'newhouse'" = '新屋或當年度過戶時'
+        "c.tax === 'biz'"      = '稅單為營業用或非住非營時'
+        "c.co"                 = '房子有多位所有權人（共有）時'
+        "c.agent"              = '由代理人出面時'
+        "m === 'lease'"        = '僅招租件'
+        "m === 'direct'"       = '僅直媒件'
+        "c.cotenant"           = '共同承租（多位承租人）時'
+        "c.split"              = '配偶或未成年子女不同戶籍時'
+        "c.foreign"            = '有外籍配偶時'
+        "c.payee"              = '租補使用非本人帳戶時'
+        "c.preg"               = '弱勢身分：懷孕第二胎時'
+        "c.disab"              = '弱勢身分：身心障礙時'
+        "c.low"                = '弱勢身分：低收／中低收入戶時'
+        "c.single"             = '弱勢身分：特殊境遇家庭時'
+        "c.elder"              = '弱勢身分：滿 65 歲時'
+        "c.aborig"             = '弱勢身分：原住民時'
+        "c.plan === 'bao'"     = '方案為「包租」時'
+        "c.plan === 'bao' && c.six === 'full'" = '包租且具完整六個月轉帳證明時'
+        "c.plan === 'bao' && c.six === 'part'" = '包租且缺部分月份或信任租 C 含以下時'
+        "c.plan === 'bao' && c.six === 'none'" = '包租且完全無法提供六個月轉帳證明時'
+        "c.plan === 'dai' && c.oneyear"        = '代管一年期時'
+    }
+
+    if ($qHtml -match 'const DOC_RULES\s*=\s*\[([\s\S]*?)\];') {
+        $rulesBlock = $Matches[1]
+        $ruleRx = [regex]"\{\s*id:\s*'[^']+',\s*g:\s*(\d+),\s*t:\s*'((?:\\'|[^'])*)'(?:,\s*w:\s*(?:\([^)]*\)|c)\s*=>\s*([^}]+))?\s*\}"
+        $ruleMatches = $ruleRx.Matches($rulesBlock)
+        [void]$sb.AppendLine('## 四、本案送審應備文件檢核條件總表')
+        [void]$sb.AppendLine('')
+        for ($gi = 0; $gi -lt $groupNames.Count; $gi++) {
+            [void]$sb.AppendLine("### $($groupNames[$gi])")
+            [void]$sb.AppendLine('')
+            foreach ($rm in $ruleMatches) {
+                if ([int]$rm.Groups[1].Value -ne $gi) { continue }
+                $text = $rm.Groups[2].Value
+                $condExpr = $rm.Groups[3].Value.Trim()
+                $condLabel = if (-not $condExpr) { '必備文件' } elseif ($condMap.ContainsKey($condExpr)) { $condMap[$condExpr] } else { $condExpr }
+                [void]$sb.AppendLine("- **[$condLabel]** $text")
+            }
+            [void]$sb.AppendLine('')
+        }
+    }
+
+    Write-Utf8File '05_媒合簽呈.md' $sb.ToString()
+}
+
+Write-Host '開始依五大業務階段重新產出 NotebookLM 知識庫至 notebooklm_docs/ ...' -ForegroundColor Cyan
+Export-01-DevScripts
+Export-02-Viewing
+Export-03-TenantQualification
+Export-04-LandlordAndProperty
+Export-05-MatchAndPetitions
+Write-Host '全部 5 份 Markdown 知識庫匯出完成！' -ForegroundColor Cyan
