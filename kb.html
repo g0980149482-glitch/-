@@ -287,7 +287,7 @@ function doPost(e) {
         if (answer) break;
       } else {
         lastErr = 'HTTP ' + code + ' (' + model + '): ' + bodyText.slice(0, 200);
-        if (code !== 404) break;
+        if (code !== 404 && code !== 503 && code !== 429) break;
       }
     }
 
