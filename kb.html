@@ -296,7 +296,7 @@ function doPost(e) {
         role: 'user',
         parts: [{ text: '【公司知識庫內容】\n' + kbText + '\n\n【業務提問】\n' + question }]
       }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 1600 }
+      generationConfig: { temperature: 0.2, maxOutputTokens: 8192 }
     };
 
     let answer = '';
@@ -316,7 +316,7 @@ function doPost(e) {
         const data = JSON.parse(bodyText);
         const cand = data.candidates && data.candidates[0];
         const parts = cand && cand.content && cand.content.parts;
-        answer = parts ? parts.map(function (p) { return p.text || ''; }).join('').trim() : '';
+        answer = parts ? parts.filter(function (p) { return !p.thought && p.text; }).map(function (p) { return p.text; }).join('').trim() : '';
         if (answer) break;
       } else {
         lastErr = 'HTTP ' + code + ' (' + model + '): ' + bodyText.slice(0, 200);
@@ -337,7 +337,7 @@ function doPost(e) {
 
 function loadKnowledgeDocs_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('xinghong_kb_v1');
+  const cached = cache.get('xinghong_kb_v2');
   if (cached) {
     try { return JSON.parse(cached); } catch (e) {}
   }
@@ -350,7 +350,7 @@ function loadKnowledgeDocs_() {
   });
   try {
     const serialized = JSON.stringify(docs);
-    if (serialized.length < 95000) cache.put('xinghong_kb_v1', serialized, 1800);
+    if (serialized.length < 95000) cache.put('xinghong_kb_v2', serialized, 1800);
   } catch (e) {}
   return docs;
 }
