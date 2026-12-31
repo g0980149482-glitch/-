@@ -603,6 +603,15 @@ function Export-03-TenantQualification {
         [void]$sb.AppendLine('')
     }
 
+    [void]$sb.AppendLine('## 五、信任租螢幕簽名板（承租同意書）圖片下載')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('- **檔案名稱**：`信任租螢幕簽名板.jpg`（承租同意書空白簽名圖）')
+    [void]$sb.AppendLine('- **站內直接開啟／下載圖片**：https://g0980149482-glitch.github.io/-/img/trust_rent_signboard.jpg')
+    [void]$sb.AppendLine('- **Google 雲端直接下載**：https://drive.google.com/uc?export=download&id=1XAJts3wZFuv3Sujff0wjAu3I-yH7JjtU')
+    [void]$sb.AppendLine('- **Google 雲端預覽連結**：https://drive.google.com/file/d/1XAJts3wZFuv3Sujff0wjAu3I-yH7JjtU/view')
+    [void]$sb.AppendLine('- **業務資源下載頁（含手機長按存圖與一鍵下載按鈕）**：https://g0980149482-glitch.github.io/-/download.html')
+    [void]$sb.AppendLine('')
+
     Write-Utf8File '03_房客資格審查.md' $sb.ToString()
 }
 
