@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>📚 AI 知識庫問答與搜尋｜星鴻包租代管</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme.css">
+    <style id="page-theme">
+        .container { max-width: 860px; margin: 0 auto; padding: 16px 16px 48px; }
+
+        .top-actions {
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .mode-tabs {
+            display: inline-flex; gap: 6px; background: var(--seg); padding: 4px; border-radius: 12px;
+        }
+        .mode-tab {
+            border: 0; background: transparent; color: var(--muted); font-family: inherit;
+            font-size: 13px; font-weight: 800; padding: 8px 14px; border-radius: 9px; cursor: pointer;
+            transition: background .15s, color .15s;
+        }
+        .mode-tab.active {
+            background: var(--card); color: var(--text); box-shadow: var(--shadow);
+        }
+        .ext-links { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .btn {
+            border: 1px solid transparent; border-radius: 10px; min-height: 36px; padding: 0 13px;
+            font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            text-decoration: none; white-space: nowrap;
+        }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+        .btn-primary { background: var(--accent-solid); color: var(--accent-ink); }
+        .btn-ghost { background: var(--card2); color: var(--text); border-color: var(--border); }
+        .btn-gold { background: var(--gold-soft); color: var(--gold-text); border-color: rgba(255,214,10,.35); }
+        .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(48,209,88,.35); }
+        .btn-sm { min-height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+
+        /* ── AI 設定精靈 ── */
+        .setup-card {
+            background: var(--gold-soft); border: 1px solid rgba(255,214,10,.4);
+            border-radius: var(--r-md); padding: 15px 16px; margin-bottom: 14px;
+        }
+        .setup-card h3 { font-size: 14.5px; font-weight: 900; color: var(--gold-text); margin: 0 0 8px; }
+        .setup-card p, .setup-card li { font-size: 12.5px; color: var(--text2); line-height: 1.7; }
+        .setup-card ol { padding-left: 18px; margin: 6px 0 10px; }
+        .setup-row {
+            display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px;
+        }
+        @media (min-width: 600px) {
+            .setup-row { grid-template-columns: 1fr auto; }
+        }
+        .code-box {
+            background: var(--pre-bg); border: 1px solid var(--border); border-radius: var(--r-sm);
+            padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px; color: var(--text); max-height: 160px; overflow: auto; white-space: pre;
+            margin-top: 8px;
+        }
+
+        .input, .textarea {
+            width: 100%; background: var(--card2); border: 1px solid var(--border);
+            color: var(--text); padding: 10px 12px; border-radius: 10px;
+            font-size: 14px; font-family: inherit;
+        }
+        .input:focus, .textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+        /* ── AI 問答卡片 ── */
+        .panel-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 16px;
+        }
+        .quick-qs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .q-chip {
+            border: 1px solid var(--border); background: var(--card2); color: var(--text2);
+            border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+            cursor: pointer; font-family: inherit; text-align: left;
+        }
+        .q-chip:hover { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+
+        .chat-list {
+            display: flex; flex-direction: column; gap: 12px;
+            margin-bottom: 14px; min-height: 120px;
+        }
+        .chat-empty {
+            text-align: center; padding: 28px 14px; color: var(--muted);
+            font-size: 13px; line-height: 1.75; background: var(--card2); border-radius: 12px;
+        }
+        .msg {
+            border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.72;
+            word-break: break-word;
+        }
+        .msg-user {
+            align-self: flex-end; max-width: 88%;
+            background: var(--accent-solid); color: var(--accent-ink); font-weight: 600;
+        }
+        .msg-ai {
+            align-self: stretch;
+            background: var(--card2); border: 1px solid var(--border); color: var(--text);
+        }
+        .msg-ai-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            font-size: 11.5px; font-weight: 800; color: var(--accent); margin-bottom: 6px;
+        }
+        .msg-ai h4 { margin: 10px 0 4px; font-size: 14px; color: var(--text); }
+        .msg-ai ul { margin: 4px 0 8px 18px; }
+        .msg-ai li { margin-bottom: 3px; }
+        .msg-ai pre {
+            background: var(--pre-bg); border: 1px solid var(--border); border-radius: 9px;
+            padding: 10px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; margin: 6px 0;
+        }
+        .msg-ai code {
+            background: var(--seg); padding: 1px 5px; border-radius: 5px; font-size: 12.5px;
+        }
+        .msg-sources {
+            margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+            font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px;
+        }
+        .src-pill {
+            background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+            padding: 2px 9px; font-weight: 700; color: var(--text2);
+        }
+
+        .ask-form { display: flex; gap: 8px; align-items: flex-end; }
+        .ask-form .textarea { min-height: 46px; max-height: 140px; resize: vertical; }
+
+        /* ── 關鍵字速查 ── */
+        .search-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .search-bar .input { flex: 1 1 220px; }
+        .doc-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .doc-pill {
+            border: 1px solid var(--border); background: var(--card2); color: var(--text2);
+            border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+        }
+        .doc-pill.active { background: var(--accent-solid); color: var(--accent-ink); border-color: var(--accent-solid); }
+        .kb-results { display: flex; flex-direction: column; gap: 10px; }
+        .kb-item {
+            background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+            padding: 12px 14px;
+        }
+        .kb-item-head {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+            margin-bottom: 6px;
+        }
+        .kb-item-title { font-size: 14px; font-weight: 900; color: var(--text); }
+        .kb-item-file {
+            font-size: 11px; font-weight: 700; color: var(--accent);
+            background: var(--accent-soft); padding: 2px 8px; border-radius: 999px;
+        }
+        .kb-item-body {
+            font-size: 13px; color: var(--text2); line-height: 1.7;
+            white-space: pre-wrap; word-break: break-word;
+        }
+        mark {
+            background: rgba(255,214,10,.45); color: inherit; border-radius: 3px; padding: 0 2px;
+        }
+
+        .toast {
+            position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+            background: var(--card); color: var(--text); border: 1.5px solid var(--accent);
+            padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+            box-shadow: 0 10px 26px rgba(0,0,0,.35); z-index: 1200; display: none;
+        }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="site-hero">
+    <div class="site-eyebrow">🤖 AI KNOWLEDGE BASE</div>
+    <h1>星鴻社宅 AI 知識庫與速查</h1>
+    <p>整合開發話術、帶看信任租、房客資格審查、拍照規範與媒合簽呈（與 NotebookLM 同步）</p>
+</div>
+
+<nav class="site-nav" aria-label="網站導覽">
+    <div class="site-nav-in">
+        <a href="quest.html">🌟 新人地圖</a>
+        <a href="download.html">⚔️ 業務資源</a>
+        <a href="index.html">📋 收件流程</a>
+        <a href="photo.html">📷 拍照規範</a>
+        <a href="relation.html">⚖️ 親屬試算</a>
+        <a href="listings.html">🏘️ 招租案件</a>
+        <a href="kb.html" aria-current="page">📚 AI 知識庫</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div class="top-actions">
+        <div class="mode-tabs" role="tablist">
+            <button type="button" class="mode-tab active" id="tabAi" onclick="switchMode('ai')">🤖 AI 問答</button>
+            <button type="button" class="mode-tab" id="tabSearch" onclick="switchMode('search')">🔍 關鍵字速查</button>
+        </div>
+        <div class="ext-links">
+            <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://notebook.google.com/notebook/2e076f46-10e2-4538-8307-3b8d12ed3410">✨ 開啟 NotebookLM ↗</a>
+            <button type="button" class="btn btn-gold btn-sm" onclick="toggleSetup()">⚙️ AI 連線設定</button>
+        </div>
+    </div>
+
+    <!-- AI 後端首次設定精靈（未設定 AI_API_URL 或手動開啟時顯示） -->
+    <section class="setup-card" id="setupCard" style="display:none;">
+        <h3>🛠️ 啟用「網頁內建 AI 問答」（Gemini API ＋ Google Apps Script）</h3>
+        <p>為了避免 API Key 外洩在公開 GitHub 網頁中，AI 問答會透過您個人帳號底下的 Google Apps Script 轉接 Gemini API，並自動讀取最新的 5 份 <code>notebooklm_docs/*.md</code> 知識庫回答業務問題。</p>
+        <ol>
+            <li>至 <strong>aistudio.google.com</strong> 免費取得一組 <strong>Gemini API Key</strong>。</li>
+            <li>至 <strong>script.google.com</strong> 新增專案（例：<code>星鴻社宅AI問答</code>），清空編輯器並貼上以下程式碼，填入您的 <code>GEMINI_API_KEY</code>：
+                <button type="button" class="btn btn-gold btn-sm" style="margin-left:6px;" onclick="copyGasCode()">📋 複製 Apps Script 程式碼</button>
+            </li>
+        </ol>
+        <div class="code-box" id="gasTemplate">// ═══════════════════════════════════════════════════════
+// 星鴻社宅 AI 知識庫問答後端（Google Apps Script）
+// ═══════════════════════════════════════════════════════
+
+// ★ 1. 貼上從 Google AI Studio (aistudio.google.com) 取得的 Gemini API Key
+const GEMINI_API_KEY = '請貼上您的_GEMINI_API_KEY';
+
+// ★ 2. 模型名稱（若未來改版可於此替換）
+const GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+
+// ★ 3. 自動讀取 GitHub 最新的 5 份知識庫 Markdown 檔案
+const KB_BASE_URL = 'https://raw.githubusercontent.com/g0980149482-glitch/-/main/notebooklm_docs/';
+const KB_FILES = [
+  '01_業務開發話術.md',
+  '02_業務帶看使用.md',
+  '03_房客資格審查.md',
+  '04_房東物件資料.md',
+  '05_媒合簽呈.md'
+];
+
+function doPost(e) {
+  try {
+    if (!GEMINI_API_KEY || GEMINI_API_KEY.indexOf('請貼上') === 0) {
+      return jsonOut_({ ok: false, error: '尚未設定 GEMINI_API_KEY' });
+    }
+    const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const question = String(req.question || '').trim();
+    if (!question) {
+      return jsonOut_({ ok: false, error: '請輸入問題' });
+    }
+
+    const docs = loadKnowledgeDocs_();
+    const kbText = docs.map(function (d) {
+      return '=== 檔案：' + d.name + ' ===\n' + d.content;
+    }).join('\n\n');
+
+    const systemPrompt = [
+      '你是「星鴻包租代管－彰一處」的內部社宅業務 AI 知識庫助手。',
+      '規則：',
+      '1. 只能依據下方提供的內部知識庫文件回答，不可自行編造金額、天數、法規或公司規定。',
+      '2. 若知識庫沒有記載，請明確回答：「目前知識庫中尚未記載此項目，建議向直屬主管或審核同仁確認。」',
+      '3. 所有數字、金額、條件限制、證件壓字與簽呈內容務必完整正確保留。',
+      '4. 使用繁體中文，條列清晰；若有話術或簽呈範本請用程式碼區塊列出方便業務複製。',
+      '5. 回答最後請註明參考來源檔案名稱（例如：03_房客資格審查.md）。'
+    ].join('\n');
+
+    const payload = {
+      system_instruction: { parts: [{ text: systemPrompt }] },
+      contents: [{
+        role: 'user',
+        parts: [{ text: '【公司知識庫內容】\n' + kbText + '\n\n【業務提問】\n' + question }]
+      }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 1600 }
+    };
+
+    let answer = '';
+    let lastErr = '';
+    for (let i = 0; i < GEMINI_MODELS.length; i++) {
+      const model = GEMINI_MODELS[i];
+      const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(GEMINI_API_KEY);
+      const res = UrlFetchApp.fetch(apiUrl, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true
+      });
+      const code = res.getResponseCode();
+      const bodyText = res.getContentText();
+      if (code >= 200 && code < 300) {
+        const data = JSON.parse(bodyText);
+        const cand = data.candidates && data.candidates[0];
+        const parts = cand && cand.content && cand.content.parts;
+        answer = parts ? parts.map(function (p) { return p.text || ''; }).join('').trim() : '';
+        if (answer) break;
+      } else {
+        lastErr = 'HTTP ' + code + ' (' + model + '): ' + bodyText.slice(0, 200);
+        if (code !== 404) break;
+      }
+    }
+
+    if (!answer) {
+      return jsonOut_({ ok: false, error: 'Gemini 回應失敗：' + (lastErr || '無內容') });
+    }
+
+    const usedSources = KB_FILES.filter(function (f) { return answer.indexOf(f) !== -1; });
+    return jsonOut_({ ok: true, answer: answer, sources: usedSources.length ? usedSources : KB_FILES });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  }
+}
+
+function loadKnowledgeDocs_() {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get('xinghong_kb_v1');
+  if (cached) {
+    try { return JSON.parse(cached); } catch (e) {}
+  }
+  const docs = KB_FILES.map(function (name) {
+    const res = UrlFetchApp.fetch(KB_BASE_URL + encodeURIComponent(name), { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) {
+      throw new Error('讀取知識庫失敗：' + name + ' (HTTP ' + res.getResponseCode() + ')');
+    }
+    return { name: name, content: res.getContentText('UTF-8') };
+  });
+  try {
+    const serialized = JSON.stringify(docs);
+    if (serialized.length < 95000) cache.put('xinghong_kb_v1', serialized, 1800);
+  } catch (e) {}
+  return docs;
+}
+
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+        <ol start="3">
+            <li>點 <strong>「部署」→「新增部署作業」→ 網頁應用程式</strong>（執行身分：<strong>我</strong>、誰可以存取：<strong>所有人</strong>），取得 <code>/exec</code> 網址貼到下方測試（正式上線建議貼回給助手寫入網頁，全體業務即可免設定直接用！）：</li>
+        </ol>
+        <div class="setup-row">
+            <input type="text" id="cfgApiUrl" class="input" placeholder="https://script.google.com/macros/s/xxxxx/exec">
+            <button type="button" class="btn btn-green" onclick="saveApiUrl()">💾 儲存連線網址</button>
+        </div>
+    </section>
+
+    <!-- 模式一：AI 問答 -->
+    <section class="panel-card" id="panelAi">
+        <div class="quick-qs">
+            <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">弱勢戶特殊境遇家庭可以交公所核定函嗎？</button>
+            <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">房客想跟舅舅或兄弟姊妹合租可以嗎？</button>
+            <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">強排熱水器怎麼拍才會過？</button>
+            <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">滅火器有哪 4 種必拍角度？</button>
+            <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">包租缺六個月轉帳證明要準備哪些畫面？</button>
+            <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">房客提前入戶籍沒寫遷入時間會怎樣？</button>
+        </div>
+
+        <div class="chat-list" id="chatList">
+            <div class="chat-empty" id="chatEmpty">
+                輸入任何社宅業務問題，AI 會依據 5 份內部知識庫即時整理答案。<br>
+                （如果還沒設定 AI 連線網址，可先切換到右上角「🔍 關鍵字速查」離線秒查全部資料！）
+            </div>
+        </div>
+
+        <form class="ask-form" onsubmit="submitQuestion(event)">
+            <textarea id="askInput" class="textarea" rows="1" placeholder="輸入問題，例如：房客可以用 LINE Bank 帳戶領租補嗎？" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitQuestion(event);}"></textarea>
+            <button type="submit" class="btn btn-primary" id="btnAsk">送出提問</button>
+        </form>
+    </section>
+
+    <!-- 模式二：免金鑰關鍵字速查 -->
+    <section class="panel-card" id="panelSearch" style="display:none;">
+        <div class="search-bar">
+            <input type="text" id="kbSearchInput" class="input" placeholder="🔍 輸入關鍵字（例：網銀、強排、滅火器、核定函、遷入時間、一等親）" oninput="renderSearch()">
+            <button type="button" class="btn btn-ghost" onclick="clearSearch()">清除</button>
+        </div>
+        <div class="doc-filters" id="docFilters"></div>
+        <div class="kb-results" id="kbResults">
+            <div class="chat-empty">載入知識庫檔案中…</div>
+        </div>
+    </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // ★ 部署完成 Google Apps Script 後，把 /exec 網址填入下方引號內，全體業務即可免設定直接使用 AI 問答
+    const HARDCODED_AI_API_URL = '';
+
+    const KB_FILES = [
+        '01_業務開發話術.md',
+        '02_業務帶看使用.md',
+        '03_房客資格審查.md',
+        '04_房東物件資料.md',
+        '05_媒合簽呈.md'
+    ];
+
+    let kbSections = []; // [{ file, title, body }]
+    let kbLoaded = false;
+    let activeFileFilter = 'all';
+
+    function getApiUrl() {
+        return (HARDCODED_AI_API_URL || localStorage.getItem('xf_kb_ai_url') || '').trim();
+    }
+
+    function toggleSetup(force) {
+        const box = document.getElementById('setupCard');
+        const show = typeof force === 'boolean' ? force : box.style.display === 'none';
+        box.style.display = show ? 'block' : 'none';
+        if (show) document.getElementById('cfgApiUrl').value = getApiUrl();
+    }
+
+    function saveApiUrl() {
+        const url = document.getElementById('cfgApiUrl').value.trim();
+        if (!url.startsWith('https://script.google.com/')) {
+            alert('請填入正確的 Google Apps Script 網頁應用程式網址（https://script.google.com/.../exec）');
+            return;
+        }
+        localStorage.setItem('xf_kb_ai_url', url);
+        toggleSetup(false);
+        showToast('已儲存 AI 問答連線網址');
+    }
+
+    function copyGasCode() {
+        const code = document.getElementById('gasTemplate').textContent;
+        navigator.clipboard.writeText(code).then(() => showToast('已複製 Apps Script 程式碼'));
+    }
+
+    function switchMode(mode) {
+        const isAi = mode === 'ai';
+        document.getElementById('tabAi').classList.toggle('active', isAi);
+        document.getElementById('tabSearch').classList.toggle('active', !isAi);
+        document.getElementById('panelAi').style.display = isAi ? '' : 'none';
+        document.getElementById('panelSearch').style.display = isAi ? 'none' : '';
+        if (!isAi && !kbLoaded) loadLocalKb();
+    }
+
+    function quickAsk(text) {
+        document.getElementById('askInput').value = text;
+        submitQuestion(new Event('submit'));
+    }
+
+    async function submitQuestion(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const apiUrl = getApiUrl();
+        const inp = document.getElementById('askInput');
+        const question = inp.value.trim();
+        if (!question) return;
+
+        if (!apiUrl) {
+            toggleSetup(true);
+            showToast('請先填入 Apps Script 網址，或改用「關鍵字速查」');
+            return;
+        }
+
+        const empty = document.getElementById('chatEmpty');
+        if (empty) empty.remove();
+
+        const list = document.getElementById('chatList');
+        const userEl = document.createElement('div');
+        userEl.className = 'msg msg-user';
+        userEl.textContent = question;
+        list.appendChild(userEl);
+
+        const aiEl = document.createElement('div');
+        aiEl.className = 'msg msg-ai';
+        aiEl.innerHTML = '<div class="msg-ai-head"><span>🤖 AI 知識庫助手</span></div><div>正在查詢公司知識庫中…</div>';
+        list.appendChild(aiEl);
+        aiEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+        inp.value = '';
+        const btn = document.getElementById('btnAsk');
+        btn.disabled = true;
+        btn.textContent = '查詢中…';
+
+        try {
+            // 使用 text/plain 避免 Google Apps Script CORS preflight 失敗
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ question })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || '查詢失敗');
+
+            const answerHtml = renderSimpleMarkdown(data.answer || '');
+            const srcHtml = Array.isArray(data.sources) && data.sources.length
+                ? `<div class="msg-sources"><span>參考來源：</span>${data.sources.map(s => `<span class="src-pill">${escapeHtml(s)}</span>`).join('')}</div>`
+                : '';
+
+            aiEl.innerHTML = `
+                <div class="msg-ai-head">
+                    <span>🤖 AI 知識庫助手</span>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="copyText(this)">📋 複製回答</button>
+                </div>
+                <div class="ai-answer-body">${answerHtml}</div>
+                ${srcHtml}
+            `;
+            aiEl.querySelector('.btn').dataset.raw = data.answer || '';
+        } catch (err) {
+            aiEl.innerHTML = `<div class="msg-ai-head"><span>⚠️ 查詢失敗</span></div><div>${escapeHtml(err.message || String(err))}</div>`;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '送出提問';
+            aiEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+    }
+
+    function copyText(btn) {
+        const raw = btn.dataset.raw || '';
+        navigator.clipboard.writeText(raw).then(() => showToast('已複製回答'));
+    }
+
+    // ─── 安全簡易 Markdown 渲染 ───
+    function renderSimpleMarkdown(md) {
+        let safe = escapeHtml(md);
+        // 程式碼區塊
+        const codeBlocks = [];
+        safe = safe.replace(/```(?:[a-zA-Z0-9_-]+)?\n([\s\S]*?)```/g, (_, code) => {
+            const idx = codeBlocks.length;
+            codeBlocks.push(`<pre>${code.trim()}</pre>`);
+            return `@@CODEBLOCK_${idx}@@`;
+        });
+        // 行內樣式
+        safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+        const lines = safe.split('\n');
+        const out = [];
+        let inList = false;
+        lines.forEach(line => {
+            const t = line.trim();
+            if (/^@@CODEBLOCK_\d+@@$/.test(t)) {
+                if (inList) { out.push('</ul>'); inList = false; }
+                out.push(t);
+            } else if (/^#{1,4}\s+/.test(t)) {
+                if (inList) { out.push('</ul>'); inList = false; }
+                out.push(`<h4>${t.replace(/^#{1,4}\s+/, '')}</h4>`);
+            } else if (/^[-*•]\s+/.test(t)) {
+                if (!inList) { out.push('<ul>'); inList = true; }
+                out.push(`<li>${t.replace(/^[-*•]\s+/, '')}</li>`);
+            } else if (t === '') {
+                if (inList) { out.push('</ul>'); inList = false; }
+            } else {
+                if (inList) { out.push('</ul>'); inList = false; }
+                out.push(`<p style="margin:4px 0;">${t}</p>`);
+            }
+        });
+        if (inList) out.push('</ul>');
+
+        return out.join('\n').replace(/@@CODEBLOCK_(\d+)@@/g, (_, i) => codeBlocks[Number(i)] || '');
+    }
+
+    // ─── 免金鑰關鍵字速查（讀取 notebooklm_docs/*.md） ───
+    async function loadLocalKb() {
+        const resBox = document.getElementById('kbResults');
+        try {
+            const loaded = await Promise.all(KB_FILES.map(async name => {
+                const res = await fetch(`notebooklm_docs/${encodeURIComponent(name)}`);
+                if (!res.ok) throw new Error(`無法讀取 ${name}`);
+                return { name, text: await res.text() };
+            }));
+            kbSections = [];
+            loaded.forEach(doc => {
+                const parts = doc.text.split(/\n(?=##\s+)/);
+                parts.forEach(part => {
+                    const clean = part.trim();
+                    if (!clean) return;
+                    const lines = clean.split('\n');
+                    const title = lines[0].replace(/^#{1,3}\s+/, '').trim();
+                    const body = lines.slice(1).join('\n').trim();
+                    kbSections.push({ file: doc.name, title, body });
+                });
+            });
+            kbLoaded = true;
+            buildDocFilters();
+            renderSearch();
+        } catch (err) {
+            resBox.innerHTML = `<div class="chat-empty">讀取知識庫失敗：${escapeHtml(err.message)}</div>`;
+        }
+    }
+
+    function buildDocFilters() {
+        const box = document.getElementById('docFilters');
+        box.innerHTML = `<button type="button" class="doc-pill active" onclick="setFileFilter('all', this)">全部檔案</button>` +
+            KB_FILES.map(f => `<button type="button" class="doc-pill" onclick="setFileFilter('${escapeAttr(f)}', this)">${escapeHtml(f.replace('.md', ''))}</button>`).join('');
+    }
+
+    function setFileFilter(file, btn) {
+        activeFileFilter = file;
+        document.querySelectorAll('.doc-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderSearch();
+    }
+
+    function clearSearch() {
+        document.getElementById('kbSearchInput').value = '';
+        renderSearch();
+    }
+
+    function renderSearch() {
+        const kw = document.getElementById('kbSearchInput').value.trim();
+        const box = document.getElementById('kbResults');
+        const terms = kw ? kw.toLowerCase().split(/\s+/).filter(Boolean) : [];
+
+        const matched = kbSections.filter(sec => {
+            if (activeFileFilter !== 'all' && sec.file !== activeFileFilter) return false;
+            if (!terms.length) return true;
+            const hay = `${sec.title}\n${sec.body}`.toLowerCase();
+            return terms.every(t => hay.includes(t));
+        });
+
+        if (matched.length === 0) {
+            box.innerHTML = '<div class="chat-empty">找不到符合的段落，請試試其他關鍵字。</div>';
+            return;
+        }
+
+        box.innerHTML = matched.map(sec => {
+            let titleHtml = escapeHtml(sec.title);
+            let bodyHtml = escapeHtml(sec.body);
+            terms.forEach(t => {
+                const re = new RegExp(`(${escapeRegex(escapeHtml(t))})`, 'gi');
+                titleHtml = titleHtml.replace(re, '<mark>$1</mark>');
+                bodyHtml = bodyHtml.replace(re, '<mark>$1</mark>');
+            });
+            return `
+                <article class="kb-item">
+                    <div class="kb-item-head">
+                        <span class="kb-item-title">${titleHtml}</span>
+                        <span class="kb-item-file">${escapeHtml(sec.file.replace('.md', ''))}</span>
+                    </div>
+                    <div class="kb-item-body">${bodyHtml}</div>
+                </article>`;
+        }).join('');
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+    function escapeAttr(str) { return escapeHtml(str); }
+    function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    window.onload = function () {
+        if (!getApiUrl()) {
+            document.getElementById('setupCard').style.display = 'block';
+        }
+    };
+</script>
+</body>
+</html>
