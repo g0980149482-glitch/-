@@ -115,6 +115,37 @@
         .msg-ai code {
             background: var(--seg); padding: 1px 5px; border-radius: 5px; font-size: 12.5px;
         }
+        .msg-ai blockquote {
+            margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--accent);
+            background: var(--card); border-radius: 0 8px 8px 0; color: var(--text2); font-size: 13px;
+        }
+        .msg-ai a.kb-link, .kb-item-body a.kb-link {
+            color: var(--accent); text-decoration: underline; word-break: break-all; font-weight: 600;
+        }
+        .kb-img-card {
+            margin: 8px 0; padding: 10px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 12px; max-width: 440px;
+        }
+        .kb-img-card img {
+            width: 100%; height: auto; display: block; border-radius: 8px;
+            border: 1px solid var(--border); background: #fff;
+        }
+        .kb-img-actions {
+            display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center;
+        }
+        .kb-table-wrap {
+            overflow-x: auto; margin: 8px 0; border-radius: 10px; border: 1px solid var(--border);
+        }
+        .kb-table {
+            width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--card);
+        }
+        .kb-table th, .kb-table td {
+            padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
+        }
+        .kb-table th {
+            background: var(--seg); font-weight: 800; color: var(--text);
+        }
+        .kb-table tr:last-child td { border-bottom: 0; }
         .msg-sources {
             margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
             font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px;
@@ -254,8 +285,9 @@ function doPost(e) {
       '1. 只能依據下方提供的內部知識庫文件回答，不可自行編造金額、天數、法規或公司規定。',
       '2. 若知識庫沒有記載，請明確回答：「目前知識庫中尚未記載此項目，建議向直屬主管或審核同仁確認。」',
       '3. 所有數字、金額、條件限制、證件壓字與簽呈內容務必完整正確保留。',
-      '4. 使用繁體中文，條列清晰；若有話術或簽呈範本請用程式碼區塊列出方便業務複製。',
-      '5. 回答最後請註明參考來源檔案名稱（例如：03_房客資格審查.md）。'
+      '4. 使用繁體中文，條列清晰；若有話術或簽呈範本請用程式碼區塊列出方便業務複製；若有表格請使用 Markdown 表格完整呈現。',
+      '5. 若問題涉及圖片、簽名板、DM 或資格表圖片，請務必原封不動附上知識庫中的圖片直連網址（如 https://g0980149482-glitch.github.io/-/img/...），讓前端自動顯示圖片與下載按鈕。',
+      '6. 回答最後請註明參考來源檔案名稱（例如：03_房客資格審查.md）。'
     ].join('\n');
 
     const payload = {
@@ -506,7 +538,77 @@ function jsonOut_(obj) {
         navigator.clipboard.writeText(raw).then(() => showToast('已複製回答'));
     }
 
-    // ─── 安全簡易 Markdown 渲染 ───
+    // ─── 安全簡易 Markdown 渲染（含表格、超連結、圖片預覽與下載按鈕） ───
+    function isDirectImageUrl(url) {
+        return /^https?:\/\/[^\s"'<>]+\.(?:jpe?g|png|webp|gif)(?:\?[^\s"'<>]*)?$/i.test(url);
+    }
+
+    function buildImageCardHtml(url, altText) {
+        const cleanUrl = url.replace(/[.,;，。、）)]+$/, '');
+        const fileName = (() => {
+            try { return decodeURIComponent(new URL(cleanUrl).pathname.split('/').pop() || 'image.jpg'); }
+            catch (_) { return 'image.jpg'; }
+        })();
+        const safeUrl = escapeAttr(cleanUrl);
+        const safeAlt = escapeAttr(altText || fileName);
+        const safeName = escapeAttr(fileName);
+        return `
+            <div class="kb-img-card">
+                <a href="${safeUrl}" target="_blank" rel="noopener">
+                    <img src="${safeUrl}" alt="${safeAlt}" loading="lazy">
+                </a>
+                <div class="kb-img-actions">
+                    <a href="${safeUrl}" download="${safeName}" class="btn btn-green btn-sm">📥 下載圖片</a>
+                    <a href="${safeUrl}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">↗ 開啟原圖</a>
+                    <span style="font-size:11px;color:var(--muted);">手機可長按圖片存相簿</span>
+                </div>
+            </div>`;
+    }
+
+    function linkifyTextHtml(safeHtml, collectedImages) {
+        // 1. Markdown 圖片 ![alt](url)
+        let res = safeHtml.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (_, alt, url) => {
+            const unescUrl = url.replace(/&amp;/g, '&');
+            if (collectedImages) {
+                const idx = collectedImages.length;
+                collectedImages.push(buildImageCardHtml(unescUrl, alt));
+                return `@@IMGCARD_${idx}@@`;
+            }
+            return buildImageCardHtml(unescUrl, alt);
+        });
+        // 2. Markdown 連結 [label](url)
+        res = res.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+            const unescUrl = url.replace(/&amp;/g, '&');
+            const safeHref = escapeAttr(unescUrl);
+            if (isDirectImageUrl(unescUrl) && collectedImages) {
+                const idx = collectedImages.length;
+                collectedImages.push(buildImageCardHtml(unescUrl, label));
+                return `<a class="kb-link" href="${safeHref}" target="_blank" rel="noopener">${label}</a>@@IMGCARD_${idx}@@`;
+            }
+            return `<a class="kb-link" href="${safeHref}" target="_blank" rel="noopener">${label}</a>`;
+        });
+        // 3. 純文字網址 https://...（避開已在 href/src 內的網址）
+        res = res.replace(/(^|[\s(>：:])(https?:\/\/[^\s<>"'`）)]+)/g, (full, prefix, rawUrl) => {
+            const trimmed = rawUrl.replace(/[.,;，。、；]+$/, '');
+            const tail = rawUrl.slice(trimmed.length);
+            const unescUrl = trimmed.replace(/&amp;/g, '&');
+            const safeHref = escapeAttr(unescUrl);
+            let html = `${prefix}<a class="kb-link" href="${safeHref}" target="_blank" rel="noopener">${trimmed}</a>${tail}`;
+            if (isDirectImageUrl(unescUrl)) {
+                const card = buildImageCardHtml(unescUrl, '');
+                if (collectedImages) {
+                    const idx = collectedImages.length;
+                    collectedImages.push(card);
+                    html += `@@IMGCARD_${idx}@@`;
+                } else {
+                    html += card;
+                }
+            }
+            return html;
+        });
+        return res;
+    }
+
     function renderSimpleMarkdown(md) {
         let safe = escapeHtml(md);
         // 程式碼區塊
@@ -516,34 +618,72 @@ function jsonOut_(obj) {
             codeBlocks.push(`<pre>${code.trim()}</pre>`);
             return `@@CODEBLOCK_${idx}@@`;
         });
-        // 行內樣式
+        // 收集圖片預覽卡（避免包在 <p> 或 <ul> 內破壞排版）
+        const imgCards = [];
+        // 行內樣式（先處理連結/圖片，避免 ** 或 ` 干擾網址）
         safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
         safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
         const lines = safe.split('\n');
         const out = [];
         let inList = false;
-        lines.forEach(line => {
-            const t = line.trim();
+        let i = 0;
+
+        function closeList() {
+            if (inList) { out.push('</ul>'); inList = false; }
+        }
+
+        while (i < lines.length) {
+            const t = lines[i].trim();
             if (/^@@CODEBLOCK_\d+@@$/.test(t)) {
-                if (inList) { out.push('</ul>'); inList = false; }
+                closeList();
                 out.push(t);
-            } else if (/^#{1,4}\s+/.test(t)) {
-                if (inList) { out.push('</ul>'); inList = false; }
-                out.push(`<h4>${t.replace(/^#{1,4}\s+/, '')}</h4>`);
+                i++;
+                continue;
+            }
+            // Markdown 表格
+            if (t.startsWith('|') && i + 1 < lines.length && /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(lines[i + 1].trim())) {
+                closeList();
+                const parseRow = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => linkifyTextHtml(c.trim(), imgCards));
+                const headers = parseRow(lines[i]);
+                i += 2;
+                const rows = [];
+                while (i < lines.length && lines[i].trim().startsWith('|')) {
+                    rows.push(parseRow(lines[i]));
+                    i++;
+                }
+                let tbl = '<div class="kb-table-wrap"><table class="kb-table"><thead><tr>' +
+                    headers.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
+                    rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') +
+                    '</tbody></table></div>';
+                out.push(tbl);
+                continue;
+            }
+            if (/^#{1,4}\s+/.test(t)) {
+                closeList();
+                out.push(`<h4>${linkifyTextHtml(t.replace(/^#{1,4}\s+/, ''), imgCards)}</h4>`);
+            } else if (/^&gt;\s?/.test(t)) {
+                closeList();
+                out.push(`<blockquote>${linkifyTextHtml(t.replace(/^&gt;\s?/, ''), imgCards)}</blockquote>`);
             } else if (/^[-*•]\s+/.test(t)) {
                 if (!inList) { out.push('<ul>'); inList = true; }
-                out.push(`<li>${t.replace(/^[-*•]\s+/, '')}</li>`);
+                const liContent = linkifyTextHtml(t.replace(/^[-*•]\s+/, ''), imgCards);
+                out.push(`<li>${liContent}</li>`);
             } else if (t === '') {
-                if (inList) { out.push('</ul>'); inList = false; }
+                closeList();
             } else {
-                if (inList) { out.push('</ul>'); inList = false; }
-                out.push(`<p style="margin:4px 0;">${t}</p>`);
+                closeList();
+                out.push(`<p style="margin:4px 0;">${linkifyTextHtml(t, imgCards)}</p>`);
             }
-        });
-        if (inList) out.push('</ul>');
+            i++;
+        }
+        closeList();
 
-        return out.join('\n').replace(/@@CODEBLOCK_(\d+)@@/g, (_, i) => codeBlocks[Number(i)] || '');
+        let finalHtml = out.join('\n');
+        // 把圖片卡片從 <li>/<p> 內拉出成獨立區塊
+        finalHtml = finalHtml.replace(/@@IMGCARD_(\d+)@@/g, (_, idx) => imgCards[Number(idx)] || '');
+        finalHtml = finalHtml.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || '');
+        return finalHtml;
     }
 
     // ─── 免金鑰關鍵字速查（讀取 notebooklm_docs/*.md） ───
@@ -611,11 +751,14 @@ function jsonOut_(obj) {
 
         box.innerHTML = matched.map(sec => {
             let titleHtml = escapeHtml(sec.title);
-            let bodyHtml = escapeHtml(sec.body);
+            let bodyHtml = renderSimpleMarkdown(sec.body);
             terms.forEach(t => {
-                const re = new RegExp(`(${escapeRegex(escapeHtml(t))})`, 'gi');
-                titleHtml = titleHtml.replace(re, '<mark>$1</mark>');
-                bodyHtml = bodyHtml.replace(re, '<mark>$1</mark>');
+                const escT = escapeRegex(escapeHtml(t));
+                titleHtml = titleHtml.replace(new RegExp(`(${escT})`, 'gi'), '<mark>$1</mark>');
+                // 只高亮 HTML 標籤外的純文字，避免破壞連結與圖片屬性
+                bodyHtml = bodyHtml.replace(/(>|^)([^<]+)/g, (_, lead, txt) => {
+                    return lead + txt.replace(new RegExp(`(${escT})`, 'gi'), '<mark>$1</mark>');
+                });
             });
             return `
                 <article class="kb-item">
@@ -623,7 +766,7 @@ function jsonOut_(obj) {
                         <span class="kb-item-title">${titleHtml}</span>
                         <span class="kb-item-file">${escapeHtml(sec.file.replace('.md', ''))}</span>
                     </div>
-                    <div class="kb-item-body">${bodyHtml}</div>
+                    <div class="kb-item-body" style="white-space:normal;">${bodyHtml}</div>
                 </article>`;
         }).join('');
     }
