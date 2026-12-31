@@ -396,8 +396,14 @@ function jsonOut_(obj) {
     <!-- 模式二：免金鑰關鍵字速查 -->
     <section class="panel-card" id="panelSearch" style="display:none;">
         <div class="search-bar">
-            <input type="text" id="kbSearchInput" class="input" placeholder="🔍 輸入關鍵字（例：網銀、強排、滅火器、核定函、遷入時間、一等親）" oninput="renderSearch()">
+            <input type="text" id="kbSearchInput" class="input" placeholder="🔍 輸入關鍵字（例：行銷DM-1、行銷DM-2、公益及社宅比較表格、包租與代管差異表格）" oninput="renderSearch()">
             <button type="button" class="btn btn-ghost" onclick="clearSearch()">清除</button>
+        </div>
+        <div class="quick-qs" style="margin-bottom:10px;">
+            <button type="button" class="q-chip" onclick="quickSearch(this.textContent)">行銷DM-1</button>
+            <button type="button" class="q-chip" onclick="quickSearch(this.textContent)">行銷DM-2</button>
+            <button type="button" class="q-chip" onclick="quickSearch(this.textContent)">公益及社宅比較表格</button>
+            <button type="button" class="q-chip" onclick="quickSearch(this.textContent)">包租與代管差異表格</button>
         </div>
         <div class="doc-filters" id="docFilters"></div>
         <div class="kb-results" id="kbResults">
@@ -729,6 +735,11 @@ function jsonOut_(obj) {
 
     function clearSearch() {
         document.getElementById('kbSearchInput').value = '';
+        renderSearch();
+    }
+
+    function quickSearch(text) {
+        document.getElementById('kbSearchInput').value = text;
         renderSearch();
     }
 
