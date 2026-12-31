@@ -765,7 +765,15 @@ function Export-05-MatchAndPetitions {
         [void]$sb.AppendLine('')
     }
 
-    [void]$sb.AppendLine('## 三、收齊資料、系統預審、簽約公證與繳回複審流程（STEP 06～10）')
+    $notaryCard = Extract-IndexCard $idxHtml '公證注意事項'
+    if ($notaryCard) {
+        [void]$sb.AppendLine("## 三、$($notaryCard.title)")
+        [void]$sb.AppendLine('')
+        [void]$sb.AppendLine($notaryCard.md)
+        [void]$sb.AppendLine('')
+    }
+
+    [void]$sb.AppendLine('## 四、收齊資料、系統預審、簽約公證與繳回複審流程（STEP 06～10）')
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine((Extract-QuestSteps $qHtml @(6, 7, 8, 9, 10)))
     [void]$sb.AppendLine('')
@@ -804,7 +812,7 @@ function Export-05-MatchAndPetitions {
         $rulesBlock = $Matches[1]
         $ruleRx = [regex]"\{\s*id:\s*'[^']+',\s*g:\s*(\d+),\s*t:\s*'((?:\\'|[^'])*)'(?:,\s*w:\s*(?:\([^)]*\)|c)\s*=>\s*([^}]+))?\s*\}"
         $ruleMatches = $ruleRx.Matches($rulesBlock)
-        [void]$sb.AppendLine('## 四、本案送審應備文件檢核條件總表')
+        [void]$sb.AppendLine('## 五、本案送審應備文件檢核條件總表')
         [void]$sb.AppendLine('')
         for ($gi = 0; $gi -lt $groupNames.Count; $gi++) {
             [void]$sb.AppendLine("### $($groupNames[$gi])")

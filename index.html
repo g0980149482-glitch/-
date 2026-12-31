@@ -678,6 +678,94 @@
         </div>
     </div>
 
+    <!-- 公證注意事項 -->
+    <div class="card">
+        <div class="card-header type-代管" onclick="toggleCard(this)">
+            <div class="icon-group">
+                <i class="fa-solid fa-scale-balanced"></i>
+                <span>⚖️ 公證注意事項 & 雙方攜帶文件與公證所地址</span>
+            </div>
+            <i class="fa-solid fa-chevron-down arrow-icon"></i>
+        </div>
+        <div class="card-content">
+            <div class="card-body">
+                <ul>
+                    <li><span class="badge-warning">時段確認</span> 確定公證日期後，務必要先跟公證所確認<strong>上午或下午時段</strong>的可公證時間。</li>
+                    <li>
+                        <strong>彰化區域 3 年包租契約與公證說明（務必先與房東說明）：</strong>
+                        <div class="copy-block" id="notaryExplain">包租三年的方式，是由房東跟我們公司簽約，再由公司以轉租人的身分跟房客簽約。
+所以這次辦理公證的是我們公司跟房客，房東只需要到場確認同意將房子交給我們公司包租，並同意公司轉租給房客即可，不是由房東直接跟房客簽約公證。<button class="btn-copy" onclick="copyText('notaryExplain', this)"><i class="fa-regular fa-copy"></i> 複製話術</button></div>
+                    </li>
+
+                    <li style="margin-top: 15px;">
+                        <span class="badge-info">提醒雙方應攜帶文件（4 大情境）</span>
+                        <ul class="sub-list">
+                            <li><strong>情境 1－雙方都到場的狀況（包租／代管）：</strong><br>
+                                • 房東：✅ 身分證、✅ 印章<br>
+                                • 租客：✅ 身分證、✅ 印章
+                            </li>
+                            <li style="margin-top: 8px;"><strong>情境 2－出租方無法到場：</strong><br>
+                                • 租客：✅ 身分證、✅ 印章<br>
+                                • 房東：<br>
+                                  1. 先找房東簽名契約書<br>
+                                  2. 請房東申請<strong>印鑑證明</strong>，並多印一份<strong>轉租同意書</strong>請房東蓋印鑑章<br>
+                                  3. 提供身分證影本＋普通印章
+                            </li>
+                            <li style="margin-top: 8px;"><strong>情境 3－出租方有代理人：</strong><br>
+                                • 租客：✅ 身分證、✅ 印章<br>
+                                • 房東：<br>
+                                  1. 在系統增加代理人授權書<br>
+                                  2. 請房東申請<strong>印鑑證明</strong><br>
+                                  3. 提供房東身分證＋印鑑章與代理人身分證＋普通印章
+                                <div class="alert-box gold" style="margin: 6px 0; font-size: 14px;">
+                                    提醒：<strong>轉租契約書請直接蓋房東印鑑章即可</strong>
+                                </div>
+                            </li>
+                            <li style="margin-top: 8px;"><strong>情境 4－房客未到場：</strong><br>
+                                • 房東：✅ 身分證、✅ 印章<br>
+                                • 房客：<br>
+                                  1. 在系統增加代理人授權書<br>
+                                  2. 請房客申請<strong>印鑑證明</strong><br>
+                                  3. 提供房客身分證＋印鑑章與代理人身分證＋普通印章
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li style="margin-top: 15px;">
+                        <span class="badge-danger">保證人與節省時間提醒：</span>
+                        <ul class="sub-list">
+                            <li>若有保證人，<strong>保證人需要出席公證</strong>。</li>
+                            <li>想要節省時間，房東不到場狀況下到<strong>潭子公證所</strong>公證即可。</li>
+                            <li>若雙方都無法到場，直接簽約完畢後，收取<strong>印鑑證明及印鑑章</strong>後可到<strong>潭子公證所</strong>公證。</li>
+                        </ul>
+                    </li>
+
+                    <li style="margin-top: 15px;">
+                        <strong>📍 常用公證所地址：</strong>
+                        <ul class="sub-list">
+                            <li><strong>彰化市公證地址：</strong>彰化縣彰化市忠孝里辭修路182號四樓（隔壁有免費停車場）<br>
+                                <a href="https://maps.app.goo.gl/nWdbyaSHtr6WXRwL9?g_st=com.google.maps.preview.copy" target="_blank" rel="noopener">開啟 Google 地圖導航</a>
+                            </li>
+                            <li><strong>員林市公證地址：</strong>彰化縣員林市大饒里員林大道二段2巷47號<br>
+                                <a href="https://maps.app.goo.gl/AjfTch5HyCiiYByN7" target="_blank" rel="noopener">開啟 Google 地圖導航</a>
+                            </li>
+                            <li><strong>潭子薛任智公證地址：</strong>台中市潭子區環中東路一段195號<br>
+                                <a href="https://maps.app.goo.gl/VMsCTaUmeudjd96z9" target="_blank" rel="noopener">開啟 Google 地圖導航</a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li style="margin-top: 15px;">
+                        <span class="badge-warning">定金與公證當天金額提醒</span><br>
+                        確認好案件狀況及出席狀況後，業務要加註：<strong>於 X/X 已付定金，公證當天須現金或是轉帳 2 押 1 租，扣除定金後就是轉帳金額</strong>。
+                        <div class="copy-block" id="notaryDeposit">押金部分明天公證當下可以用現金或是轉帳的方式提供！
+45000-7500（定金）=37500<button class="btn-copy" onclick="copyText('notaryDeposit', this)"><i class="fa-regular fa-copy"></i> 複製訊息</button></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
