@@ -588,10 +588,12 @@ function Export-03-TenantQualification {
     }
 
     # 300 億試算與申請常用入口
+    [void]$sb.AppendLine('## 四、社宅房客資格、300 億租金補貼資格與試算工具連結')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('- **社宅房客資格（DM 雲端資料夾）**：https://drive.google.com/drive/folders/1ju75_ov-i90jdV3HG3_X93fgDBzw6NwN')
+    [void]$sb.AppendLine('- **300億租金補貼資格（DM 雲端資料夾）**：https://drive.google.com/drive/folders/1ju75_ov-i90jdV3HG3_X93fgDBzw6NwN')
     if ($qHtml -match '<section class="tools" id="tools">([\s\S]*?)</section>') {
         $toolsHtml = $Matches[1]
-        [void]$sb.AppendLine('## 四、租補資格查詢與試算工具連結')
-        [void]$sb.AppendLine('')
         foreach ($tl in [regex]::Matches($toolsHtml, '<a class="tool ext"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)</a>')) {
             $url = $tl.Groups[1].Value.Trim()
             $inner = $tl.Groups[2].Value
@@ -600,8 +602,8 @@ function Export-03-TenantQualification {
                 [void]$sb.AppendLine("- **$tt**：$url")
             }
         }
-        [void]$sb.AppendLine('')
     }
+    [void]$sb.AppendLine('')
 
     [void]$sb.AppendLine('## 五、信任租螢幕簽名板（承租同意書）圖片下載')
     [void]$sb.AppendLine('')
