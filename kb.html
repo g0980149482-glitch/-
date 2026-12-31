@@ -197,7 +197,7 @@
         </div>
         <div class="ext-links">
             <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://notebook.google.com/notebook/2e076f46-10e2-4538-8307-3b8d12ed3410">✨ 開啟 NotebookLM ↗</a>
-            <button type="button" class="btn btn-gold btn-sm" onclick="toggleSetup()">⚙️ AI 連線設定</button>
+            <button type="button" class="btn btn-gold btn-sm" id="btnSetupTop" onclick="toggleSetup()">⚙️ AI 連線設定</button>
         </div>
     </div>
 
@@ -338,6 +338,11 @@ function jsonOut_(obj) {
 
     <!-- 模式一：AI 問答 -->
     <section class="panel-card" id="panelAi">
+        <form class="ask-form" style="margin-bottom:12px;" onsubmit="submitQuestion(event)">
+            <textarea id="askInput" class="textarea" rows="1" placeholder="直接輸入社宅業務問題，例如：房客可以用 LINE Bank 帳戶領租補嗎？" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitQuestion(event);}"></textarea>
+            <button type="submit" class="btn btn-primary" id="btnAsk">送出提問</button>
+        </form>
+
         <div class="quick-qs">
             <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">弱勢戶特殊境遇家庭可以交公所核定函嗎？</button>
             <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">房客想跟舅舅或兄弟姊妹合租可以嗎？</button>
@@ -347,17 +352,12 @@ function jsonOut_(obj) {
             <button type="button" class="q-chip" onclick="quickAsk(this.textContent)">房客提前入戶籍沒寫遷入時間會怎樣？</button>
         </div>
 
-        <div class="chat-list" id="chatList">
+        <div class="chat-list" id="chatList" style="margin-bottom:0;">
             <div class="chat-empty" id="chatEmpty">
-                輸入任何社宅業務問題，AI 會依據 5 份內部知識庫即時整理答案。<br>
-                （如果還沒設定 AI 連線網址，可先切換到右上角「🔍 關鍵字速查」離線秒查全部資料！）
+                輸入問題或點選上方常見問題，AI 會依據公司 5 份社宅知識庫即時回答並標註來源。<br>
+                想用關鍵字瀏覽原文可切換到上方「🔍 關鍵字速查」。
             </div>
         </div>
-
-        <form class="ask-form" onsubmit="submitQuestion(event)">
-            <textarea id="askInput" class="textarea" rows="1" placeholder="輸入問題，例如：房客可以用 LINE Bank 帳戶領租補嗎？" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();submitQuestion(event);}"></textarea>
-            <button type="submit" class="btn btn-primary" id="btnAsk">送出提問</button>
-        </form>
     </section>
 
     <!-- 模式二：免金鑰關鍵字速查 -->
@@ -648,7 +648,12 @@ function jsonOut_(obj) {
     window.onload = function () {
         if (!getApiUrl()) {
             document.getElementById('setupCard').style.display = 'block';
+        } else if (HARDCODED_AI_API_URL) {
+            const btn = document.getElementById('btnSetupTop');
+            if (btn) btn.style.display = 'none';
         }
+        const ask = document.getElementById('askInput');
+        if (ask && window.matchMedia('(pointer: fine)').matches) ask.focus();
     };
 </script>
 </body>
