@@ -842,10 +842,55 @@ function Export-05-MatchAndPetitions {
     Write-Utf8File '05_媒合簽呈.md' $sb.ToString()
 }
 
-Write-Host '開始依五大業務階段重新產出 NotebookLM 知識庫至 notebooklm_docs/ ...' -ForegroundColor Cyan
+# ═══════════════════════════════════════════════════════
+# 06_行銷DM.md
+# ═══════════════════════════════════════════════════════
+function Export-06-MarketingDM {
+    $dlHtml = Read-Utf8File 'download.html'
+    $sb = New-Object System.Text.StringBuilder
+
+    [void]$sb.AppendLine('# 06｜行銷 DM 與信任租簽名素材專區')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('> 資料來源：`download.html`｜適用階段：開發房東、介紹信任租、說明保險補助與市場租金行情')
+    [void]$sb.AppendLine('')
+
+    [void]$sb.AppendLine('## 一、行銷 DM 雲端資料夾')
+    [void]$sb.AppendLine('')
+    if ($dlHtml -match '<div id="dm-tab"[^>]*>([\s\S]*?)<!-- 選單三 -->') {
+        $dmHtml = $Matches[1]
+        $cardRx = [regex]'<div class="res-title">([\s\S]*?)</div>\s*<div class="res-desc"[^>]*>([\s\S]*?)</div>\s*<a href="([^"]+)"'
+        foreach ($cm in $cardRx.Matches($dmHtml)) {
+            $t = Clean-InlineHtml $cm.Groups[1].Value
+            $d = Clean-InlineHtml $cm.Groups[2].Value
+            $u = $cm.Groups[3].Value.Trim()
+            [void]$sb.AppendLine("- **$t**：$d")
+            [void]$sb.AppendLine("  - 下載連結：$u")
+        }
+    }
+    [void]$sb.AppendLine('')
+
+    [void]$sb.AppendLine('## 二、常用整合連結（快速取用）')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('- **電子 DM／社宅房客資格／300 億租金補貼資格資料夾**：https://drive.google.com/drive/folders/1ju75_ov-i90jdV3HG3_X93fgDBzw6NwN')
+    [void]$sb.AppendLine('- **信任租 DM 與專區資料夾**：https://drive.google.com/drive/folders/12J9nTJSLzGrYfIy8xmICSox01qhnPTnI')
+    [void]$sb.AppendLine('- **信任租螢幕簽名板.jpg（站內直接開啟／下載）**：https://g0980149482-glitch.github.io/-/img/trust_rent_signboard.jpg')
+    [void]$sb.AppendLine('- **信任租螢幕簽名板.jpg（Google 雲端直接下載）**：https://drive.google.com/uc?export=download&id=1XAJts3wZFuv3Sujff0wjAu3I-yH7JjtU')
+    [void]$sb.AppendLine('')
+
+    [void]$sb.AppendLine('## 三、下載提示')
+    [void]$sb.AppendLine('')
+    [void]$sb.AppendLine('- 進入 Google 雲端資料夾後，選取圖片並點選右上角選單（三個點）即可下載。')
+    [void]$sb.AppendLine('- 業務資源頁面（含手機長按存圖與一鍵下載按鈕）：https://g0980149482-glitch.github.io/-/download.html')
+    [void]$sb.AppendLine('')
+
+    Write-Utf8File '06_行銷DM.md' $sb.ToString()
+}
+
+Write-Host '開始依六大主題重新產出 NotebookLM 知識庫至 notebooklm_docs/ ...' -ForegroundColor Cyan
 Export-01-DevScripts
 Export-02-Viewing
 Export-03-TenantQualification
 Export-04-LandlordAndProperty
 Export-05-MatchAndPetitions
-Write-Host '全部 5 份 Markdown 知識庫匯出完成！' -ForegroundColor Cyan
+Export-06-MarketingDM
+Write-Host '全部 6 份 Markdown 知識庫匯出完成！' -ForegroundColor Cyan
